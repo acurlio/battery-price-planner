@@ -1,0 +1,292 @@
+{
+  "config": {
+    "step": {
+      "battery": {
+        "title": "Batterij",
+        "description": "Bij een Growatt-batterij is zo veel mogelijk al ingevuld. Controleer de waarden.",
+        "data": {
+          "soc_sensor": "Laadniveau",
+          "capacity_kwh": "Capaciteit",
+          "max_charge_kw": "Maximaal laadvermogen",
+          "max_discharge_kw": "Maximaal ontlaadvermogen",
+          "min_soc": "Nooit verder ontladen dan",
+          "round_trip_efficiency": "Rendement",
+          "wear_per_kwh": "Slijtagekosten",
+          "allow_grid_charge": "Laden vanaf het net",
+          "allow_battery_export": "Stroom uit de batterij verkopen"
+        },
+        "data_description": {
+          "soc_sensor": "Sensor die laat zien hoe vol de batterij is, in procenten.",
+          "round_trip_efficiency": "Hoeveel er weer uitkomt van wat je erin stopt. 85 tot 90% is gebruikelijk.",
+          "wear_per_kwh": "Kosten per kWh die uit de batterij komt. Laat op 0 staan om slijtage niet mee te rekenen.",
+          "allow_grid_charge": "Zet uit om alleen met zonnestroom te laden.",
+          "allow_battery_export": "Zet uit om de batterij alleen voor je eigen huis te gebruiken."
+        }
+      },
+      "price_sensor": {
+        "title": "Prijssensor",
+        "description": "Kies de sensor met je stroomprijzen voor de komende uren. Heeft je leverancier aparte sensoren voor vandaag en morgen? Kies ze allebei.",
+        "data": {
+          "price_sensors": "Prijssensoren",
+          "buy_factor": "Vermenigvuldigen met",
+          "buy_offset": "Optellen per kWh"
+        },
+        "data_description": {
+          "buy_factor": "Voor prijzen zonder btw. Voorbeeld: 1,21 voor 21% btw. Laat op 1 staan als de prijs al compleet is.",
+          "buy_offset": "Energiebelasting, netkosten en opslag die nog niet in de prijs zitten. Laat op 0 staan als de prijs al compleet is."
+        }
+      },
+      "price_integration": {
+        "title": "Prijsintegratie",
+        "description": "Deze integraties geven prijzen zonder sensor. Bij Nord Pool zitten btw, belasting en opslag er niet in, dus vul die hieronder in.",
+        "data": {
+          "price_integration": "Integratie",
+          "buy_factor": "Vermenigvuldigen met",
+          "buy_offset": "Optellen per kWh"
+        },
+        "data_description": {
+          "buy_factor": "Voor prijzen zonder btw. Voorbeeld: 1,21 voor 21% btw.",
+          "buy_offset": "Energiebelasting, netkosten en opslag die nog niet in de prijs zitten."
+        }
+      },
+      "price_fixed": {
+        "title": "Vaste prijzen",
+        "description": "Voor contracten met één prijs, of een dag- en nachtprijs. Eén prijs? Vul die twee keer in.",
+        "data": {
+          "day_price": "Dagprijs",
+          "night_price": "Nachtprijs",
+          "night_start": "Nacht begint om",
+          "night_end": "Nacht eindigt om",
+          "weekend_is_night": "Hele weekend de nachtprijs"
+        },
+        "data_description": {}
+      },
+      "export": {
+        "title": "Terugleveren",
+        "description": "Wat krijg je voor stroom die je teruglevert?",
+        "menu_options": {
+          "export_net": "Hetzelfde als ik betaal (salderen)",
+          "export_fixed": "Een vast bedrag, of niets",
+          "export_sensor": "Een wisselende prijs, uit een sensor"
+        }
+      },
+      "house": {
+        "title": "Je huis",
+        "description": "Hiermee voorspelt de planner hoeveel stroom je huis nodig heeft.",
+        "data": {
+          "load_sensor": "Verbruik van je huis",
+          "daily_use_kwh": "Gemiddeld verbruik per dag",
+          "solar_forecasts": "Zonverwachting"
+        },
+        "data_description": {
+          "load_sensor": "Sensor met het vermogen dat je huis gebruikt, zonder de batterij. De planner leert je patroon van de afgelopen drie weken.",
+          "daily_use_kwh": "Wordt gebruikt als er geen sensor is, of nog te weinig geschiedenis.",
+          "solar_forecasts": "Laat leeg als je geen zonnepanelen hebt."
+        }
+      },
+      "prices": {
+        "title": "Stroomprijzen",
+        "description": "Waar komen je prijzen vandaan?",
+        "menu_options": {
+          "price_integration": "Van een integratie, zoals Nord Pool of Tibber",
+          "price_sensor": "Van een prijssensor",
+          "price_fixed": "Vaste prijzen, of een dag- en nachtprijs"
+        }
+      },
+      "export_fixed": {
+        "title": "Vast bedrag",
+        "description": "Vul 0 in als je niets krijgt.",
+        "data": {
+          "export_price": "Bedrag per kWh"
+        }
+      },
+      "export_sensor": {
+        "title": "Sensor voor de terugleverprijs",
+        "description": "Een sensor met de kale marktprijs kan ook.",
+        "data": {
+          "export_sensors": "Prijssensoren",
+          "export_factor": "Vermenigvuldigen met",
+          "export_offset": "Optellen per kWh"
+        },
+        "data_description": {
+          "export_offset": "Een opslag van je leverancier. Gebruik een negatief getal voor kosten."
+        }
+      }
+    },
+    "error": {
+      "no_soc": "Deze sensor heeft nu geen percentage.",
+      "no_forecast": "Deze sensor heeft geen prijzen voor de komende uren.",
+      "no_answer": "De integratie gaf geen prijzen terug. Probeer het later opnieuw."
+    },
+    "abort": {
+      "already_configured": "Deze batterij is al ingesteld."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Wat wil je aanpassen?",
+        "menu_options": {
+          "battery": "Batterij",
+          "prices": "Stroomprijzen",
+          "export": "Terugleveren",
+          "house": "Je huis"
+        }
+      },
+      "battery": {
+        "title": "Batterij",
+        "description": "Bij een Growatt-batterij is zo veel mogelijk al ingevuld. Controleer de waarden.",
+        "data": {
+          "soc_sensor": "Laadniveau",
+          "capacity_kwh": "Capaciteit",
+          "max_charge_kw": "Maximaal laadvermogen",
+          "max_discharge_kw": "Maximaal ontlaadvermogen",
+          "min_soc": "Nooit verder ontladen dan",
+          "round_trip_efficiency": "Rendement",
+          "wear_per_kwh": "Slijtagekosten",
+          "allow_grid_charge": "Laden vanaf het net",
+          "allow_battery_export": "Stroom uit de batterij verkopen"
+        },
+        "data_description": {
+          "soc_sensor": "Sensor die laat zien hoe vol de batterij is, in procenten.",
+          "round_trip_efficiency": "Hoeveel er weer uitkomt van wat je erin stopt. 85 tot 90% is gebruikelijk.",
+          "wear_per_kwh": "Kosten per kWh die uit de batterij komt. Laat op 0 staan om slijtage niet mee te rekenen.",
+          "allow_grid_charge": "Zet uit om alleen met zonnestroom te laden.",
+          "allow_battery_export": "Zet uit om de batterij alleen voor je eigen huis te gebruiken."
+        }
+      },
+      "price_sensor": {
+        "title": "Prijssensor",
+        "description": "Kies de sensor met je stroomprijzen voor de komende uren. Heeft je leverancier aparte sensoren voor vandaag en morgen? Kies ze allebei.",
+        "data": {
+          "price_sensors": "Prijssensoren",
+          "buy_factor": "Vermenigvuldigen met",
+          "buy_offset": "Optellen per kWh"
+        },
+        "data_description": {
+          "buy_factor": "Voor prijzen zonder btw. Voorbeeld: 1,21 voor 21% btw. Laat op 1 staan als de prijs al compleet is.",
+          "buy_offset": "Energiebelasting, netkosten en opslag die nog niet in de prijs zitten. Laat op 0 staan als de prijs al compleet is."
+        }
+      },
+      "price_integration": {
+        "title": "Prijsintegratie",
+        "description": "Deze integraties geven prijzen zonder sensor. Bij Nord Pool zitten btw, belasting en opslag er niet in, dus vul die hieronder in.",
+        "data": {
+          "price_integration": "Integratie",
+          "buy_factor": "Vermenigvuldigen met",
+          "buy_offset": "Optellen per kWh"
+        },
+        "data_description": {
+          "buy_factor": "Voor prijzen zonder btw. Voorbeeld: 1,21 voor 21% btw.",
+          "buy_offset": "Energiebelasting, netkosten en opslag die nog niet in de prijs zitten."
+        }
+      },
+      "price_fixed": {
+        "title": "Vaste prijzen",
+        "description": "Voor contracten met één prijs, of een dag- en nachtprijs. Eén prijs? Vul die twee keer in.",
+        "data": {
+          "day_price": "Dagprijs",
+          "night_price": "Nachtprijs",
+          "night_start": "Nacht begint om",
+          "night_end": "Nacht eindigt om",
+          "weekend_is_night": "Hele weekend de nachtprijs"
+        },
+        "data_description": {}
+      },
+      "export": {
+        "title": "Terugleveren",
+        "description": "Wat krijg je voor stroom die je teruglevert?",
+        "menu_options": {
+          "export_net": "Hetzelfde als ik betaal (salderen)",
+          "export_fixed": "Een vast bedrag, of niets",
+          "export_sensor": "Een wisselende prijs, uit een sensor"
+        }
+      },
+      "house": {
+        "title": "Je huis",
+        "description": "Hiermee voorspelt de planner hoeveel stroom je huis nodig heeft.",
+        "data": {
+          "load_sensor": "Verbruik van je huis",
+          "daily_use_kwh": "Gemiddeld verbruik per dag",
+          "solar_forecasts": "Zonverwachting"
+        },
+        "data_description": {
+          "load_sensor": "Sensor met het vermogen dat je huis gebruikt, zonder de batterij. De planner leert je patroon van de afgelopen drie weken.",
+          "daily_use_kwh": "Wordt gebruikt als er geen sensor is, of nog te weinig geschiedenis.",
+          "solar_forecasts": "Laat leeg als je geen zonnepanelen hebt."
+        }
+      },
+      "prices": {
+        "title": "Stroomprijzen",
+        "description": "Waar komen je prijzen vandaan?",
+        "menu_options": {
+          "price_integration": "Van een integratie, zoals Nord Pool of Tibber",
+          "price_sensor": "Van een prijssensor",
+          "price_fixed": "Vaste prijzen, of een dag- en nachtprijs"
+        }
+      },
+      "export_fixed": {
+        "title": "Vast bedrag",
+        "description": "Vul 0 in als je niets krijgt.",
+        "data": {
+          "export_price": "Bedrag per kWh"
+        }
+      },
+      "export_sensor": {
+        "title": "Sensor voor de terugleverprijs",
+        "description": "Een sensor met de kale marktprijs kan ook.",
+        "data": {
+          "export_sensors": "Prijssensoren",
+          "export_factor": "Vermenigvuldigen met",
+          "export_offset": "Optellen per kWh"
+        },
+        "data_description": {
+          "export_offset": "Een opslag van je leverancier. Gebruik een negatief getal voor kosten."
+        }
+      }
+    },
+    "error": {
+      "no_soc": "Deze sensor heeft nu geen percentage.",
+      "no_forecast": "Deze sensor heeft geen prijzen voor de komende uren.",
+      "no_answer": "De integratie gaf geen prijzen terug. Probeer het later opnieuw."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "planned_mode": {
+        "name": "Geplande stand",
+        "state": {
+          "self": "Normaal gebruik",
+          "hold": "Vasthouden",
+          "charge": "Laden",
+          "discharge": "Ontladen"
+        }
+      },
+      "next_change": {
+        "name": "Volgende wissel",
+        "state_attributes": {
+          "mode": {
+            "name": "Geplande stand",
+            "state": {
+              "self": "Normaal gebruik",
+              "hold": "Vasthouden",
+              "charge": "Laden",
+              "discharge": "Ontladen"
+            }
+          }
+        }
+      },
+      "expected_saving": {
+        "name": "Verwachte besparing"
+      }
+    }
+  },
+  "exceptions": {
+    "no_soc": {
+      "message": "{entity} heeft nu geen laadniveau."
+    },
+    "no_prices": {
+      "message": "Er zijn geen stroomprijzen voor de komende uren."
+    }
+  }
+}

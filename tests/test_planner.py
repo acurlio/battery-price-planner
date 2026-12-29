@@ -138,3 +138,29 @@ def test_export_tariffs():
     assert ExportTariff(ExportMode.SENSOR, offset=0.0182).prices([0.2], [0.1]) == pytest.approx([0.1182])
     with pytest.raises(ValueError):
         ExportTariff(ExportMode.SENSOR).prices([0.2])
+
+
+def test_switch_cost_removes_crumbs_and_costs_little():
+    r = random.Random(4)
+    slots = [Slot(p := REAL_DAY[i // 4] + r.uniform(-0.004, 0.004), p, 0.1) for i in range(96)]
+    nervous = make_plan(HOME, slots, soc=0.4)
+    calm = make_plan(HOME, slots, soc=0.4, switch_cost=0.025)
+    assert len(blocks(calm)) < len(blocks(nervous)) / 2
+    assert nervous.saving - 0.025 * len(blocks(nervous)) <= calm.saving + 0.02
+    assert calm.saving > nervous.saving * 0.9
+
+
+def test_stays_in_the_current_mode_when_it_hardly_matters():
+    slots = [Slot(0.30, 0.30, 0.0)] * 8
+    assert make_plan(HOME, slots, soc=0.10, switch_cost=0.02, current=Mode.HOLD).slots[0].mode is Mode.HOLD
+    assert make_plan(HOME, slots, soc=0.10, switch_cost=0.02).slots[0].mode is Mode.SELF
+
+
+def test_never_charges_a_full_battery_or_discharges_an_empty_one():
+    slots = [Slot(p := REAL_DAY[i // 4], p, 0.1) for i in range(96)]
+    plan = make_plan(HOME, slots, soc=0.4, switch_cost=0.025, current=Mode.CHARGE)
+    assert {Mode.CHARGE, Mode.DISCHARGE} <= {p.mode for p in plan.slots}
+    for p in plan.slots:
+        if p.mode in (Mode.CHARGE, Mode.DISCHARGE):
+            assert (p.soc_end > p.soc_start) is (p.mode is Mode.CHARGE)
+            assert p.soc_end != p.soc_start

@@ -1,0 +1,292 @@
+{
+  "config": {
+    "step": {
+      "battery": {
+        "title": "Battery",
+        "description": "Growatt batteries are filled in where possible. Check the values.",
+        "data": {
+          "soc_sensor": "State of charge",
+          "capacity_kwh": "Capacity",
+          "max_charge_kw": "Maximum charge power",
+          "max_discharge_kw": "Maximum discharge power",
+          "min_soc": "Never discharge below",
+          "round_trip_efficiency": "Round-trip efficiency",
+          "wear_per_kwh": "Wear cost",
+          "allow_grid_charge": "Charge from the grid",
+          "allow_battery_export": "Sell energy from the battery"
+        },
+        "data_description": {
+          "soc_sensor": "Sensor that shows how full the battery is, in percent.",
+          "round_trip_efficiency": "How much of the energy you put in comes out again. 85 to 90% is common.",
+          "wear_per_kwh": "Cost for each kWh taken out of the battery. Leave at 0 to ignore wear.",
+          "allow_grid_charge": "Turn off to charge from solar only.",
+          "allow_battery_export": "Turn off to use the battery for your own home only."
+        }
+      },
+      "price_sensor": {
+        "title": "Price sensor",
+        "description": "Choose the sensor with your electricity prices for the coming hours. Does your supplier use separate sensors for today and tomorrow? Choose both.",
+        "data": {
+          "price_sensors": "Price sensors",
+          "buy_factor": "Multiply by",
+          "buy_offset": "Add per kWh"
+        },
+        "data_description": {
+          "buy_factor": "For prices without VAT. Example: 1.21 for 21% VAT. Leave at 1 if the price is already complete.",
+          "buy_offset": "Energy tax, grid fee and supplier fee that are missing from the price. Leave at 0 if the price is already complete."
+        }
+      },
+      "price_integration": {
+        "title": "Price integration",
+        "description": "These integrations give prices without a sensor. Nord Pool prices exclude VAT, taxes and fees, so fill those in below.",
+        "data": {
+          "price_integration": "Integration",
+          "buy_factor": "Multiply by",
+          "buy_offset": "Add per kWh"
+        },
+        "data_description": {
+          "buy_factor": "For prices without VAT. Example: 1.21 for 21% VAT.",
+          "buy_offset": "Energy tax, grid fee and supplier fee that are missing from the price."
+        }
+      },
+      "price_fixed": {
+        "title": "Fixed prices",
+        "description": "For contracts with one price, or a day and night price. One price? Enter it twice.",
+        "data": {
+          "day_price": "Day price",
+          "night_price": "Night price",
+          "night_start": "Night starts at",
+          "night_end": "Night ends at",
+          "weekend_is_night": "Night price all weekend"
+        },
+        "data_description": {}
+      },
+      "export": {
+        "title": "Selling to the grid",
+        "description": "What do you get for energy you send to the grid?",
+        "menu_options": {
+          "export_net": "The same as I pay (net metering)",
+          "export_fixed": "A fixed amount, or nothing",
+          "export_sensor": "A price that changes, from a sensor"
+        }
+      },
+      "house": {
+        "title": "Your home",
+        "description": "The planner uses this to predict how much energy your home needs.",
+        "data": {
+          "load_sensor": "Home power use",
+          "daily_use_kwh": "Average use per day",
+          "solar_forecasts": "Solar forecast"
+        },
+        "data_description": {
+          "load_sensor": "Sensor with the power your home uses, without the battery. The planner learns your pattern from the past three weeks.",
+          "daily_use_kwh": "Used when there is no sensor, or not enough history yet.",
+          "solar_forecasts": "Leave empty if you have no solar panels."
+        }
+      },
+      "prices": {
+        "title": "Electricity prices",
+        "description": "Where do your prices come from?",
+        "menu_options": {
+          "price_integration": "From an integration, such as Nord Pool or Tibber",
+          "price_sensor": "From a price sensor",
+          "price_fixed": "Fixed prices, or a day and night price"
+        }
+      },
+      "export_fixed": {
+        "title": "Fixed amount",
+        "description": "Enter 0 if you get nothing.",
+        "data": {
+          "export_price": "Amount per kWh"
+        }
+      },
+      "export_sensor": {
+        "title": "Export price sensor",
+        "description": "A sensor with the bare market price works too.",
+        "data": {
+          "export_sensors": "Price sensors",
+          "export_factor": "Multiply by",
+          "export_offset": "Add per kWh"
+        },
+        "data_description": {
+          "export_offset": "A bonus from your supplier. Use a negative number for a fee."
+        }
+      }
+    },
+    "error": {
+      "no_soc": "This sensor has no percentage right now.",
+      "no_forecast": "This sensor has no prices for the coming hours.",
+      "no_answer": "The integration did not return any prices. Try again later."
+    },
+    "abort": {
+      "already_configured": "This battery is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "What do you want to change?",
+        "menu_options": {
+          "battery": "Battery",
+          "prices": "Electricity prices",
+          "export": "Selling to the grid",
+          "house": "Your home"
+        }
+      },
+      "battery": {
+        "title": "Battery",
+        "description": "Growatt batteries are filled in where possible. Check the values.",
+        "data": {
+          "soc_sensor": "State of charge",
+          "capacity_kwh": "Capacity",
+          "max_charge_kw": "Maximum charge power",
+          "max_discharge_kw": "Maximum discharge power",
+          "min_soc": "Never discharge below",
+          "round_trip_efficiency": "Round-trip efficiency",
+          "wear_per_kwh": "Wear cost",
+          "allow_grid_charge": "Charge from the grid",
+          "allow_battery_export": "Sell energy from the battery"
+        },
+        "data_description": {
+          "soc_sensor": "Sensor that shows how full the battery is, in percent.",
+          "round_trip_efficiency": "How much of the energy you put in comes out again. 85 to 90% is common.",
+          "wear_per_kwh": "Cost for each kWh taken out of the battery. Leave at 0 to ignore wear.",
+          "allow_grid_charge": "Turn off to charge from solar only.",
+          "allow_battery_export": "Turn off to use the battery for your own home only."
+        }
+      },
+      "price_sensor": {
+        "title": "Price sensor",
+        "description": "Choose the sensor with your electricity prices for the coming hours. Does your supplier use separate sensors for today and tomorrow? Choose both.",
+        "data": {
+          "price_sensors": "Price sensors",
+          "buy_factor": "Multiply by",
+          "buy_offset": "Add per kWh"
+        },
+        "data_description": {
+          "buy_factor": "For prices without VAT. Example: 1.21 for 21% VAT. Leave at 1 if the price is already complete.",
+          "buy_offset": "Energy tax, grid fee and supplier fee that are missing from the price. Leave at 0 if the price is already complete."
+        }
+      },
+      "price_integration": {
+        "title": "Price integration",
+        "description": "These integrations give prices without a sensor. Nord Pool prices exclude VAT, taxes and fees, so fill those in below.",
+        "data": {
+          "price_integration": "Integration",
+          "buy_factor": "Multiply by",
+          "buy_offset": "Add per kWh"
+        },
+        "data_description": {
+          "buy_factor": "For prices without VAT. Example: 1.21 for 21% VAT.",
+          "buy_offset": "Energy tax, grid fee and supplier fee that are missing from the price."
+        }
+      },
+      "price_fixed": {
+        "title": "Fixed prices",
+        "description": "For contracts with one price, or a day and night price. One price? Enter it twice.",
+        "data": {
+          "day_price": "Day price",
+          "night_price": "Night price",
+          "night_start": "Night starts at",
+          "night_end": "Night ends at",
+          "weekend_is_night": "Night price all weekend"
+        },
+        "data_description": {}
+      },
+      "export": {
+        "title": "Selling to the grid",
+        "description": "What do you get for energy you send to the grid?",
+        "menu_options": {
+          "export_net": "The same as I pay (net metering)",
+          "export_fixed": "A fixed amount, or nothing",
+          "export_sensor": "A price that changes, from a sensor"
+        }
+      },
+      "house": {
+        "title": "Your home",
+        "description": "The planner uses this to predict how much energy your home needs.",
+        "data": {
+          "load_sensor": "Home power use",
+          "daily_use_kwh": "Average use per day",
+          "solar_forecasts": "Solar forecast"
+        },
+        "data_description": {
+          "load_sensor": "Sensor with the power your home uses, without the battery. The planner learns your pattern from the past three weeks.",
+          "daily_use_kwh": "Used when there is no sensor, or not enough history yet.",
+          "solar_forecasts": "Leave empty if you have no solar panels."
+        }
+      },
+      "prices": {
+        "title": "Electricity prices",
+        "description": "Where do your prices come from?",
+        "menu_options": {
+          "price_integration": "From an integration, such as Nord Pool or Tibber",
+          "price_sensor": "From a price sensor",
+          "price_fixed": "Fixed prices, or a day and night price"
+        }
+      },
+      "export_fixed": {
+        "title": "Fixed amount",
+        "description": "Enter 0 if you get nothing.",
+        "data": {
+          "export_price": "Amount per kWh"
+        }
+      },
+      "export_sensor": {
+        "title": "Export price sensor",
+        "description": "A sensor with the bare market price works too.",
+        "data": {
+          "export_sensors": "Price sensors",
+          "export_factor": "Multiply by",
+          "export_offset": "Add per kWh"
+        },
+        "data_description": {
+          "export_offset": "A bonus from your supplier. Use a negative number for a fee."
+        }
+      }
+    },
+    "error": {
+      "no_soc": "This sensor has no percentage right now.",
+      "no_forecast": "This sensor has no prices for the coming hours.",
+      "no_answer": "The integration did not return any prices. Try again later."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "planned_mode": {
+        "name": "Planned mode",
+        "state": {
+          "self": "Normal use",
+          "hold": "Hold",
+          "charge": "Charge",
+          "discharge": "Discharge"
+        }
+      },
+      "next_change": {
+        "name": "Next change",
+        "state_attributes": {
+          "mode": {
+            "name": "Planned mode",
+            "state": {
+              "self": "Normal use",
+              "hold": "Hold",
+              "charge": "Charge",
+              "discharge": "Discharge"
+            }
+          }
+        }
+      },
+      "expected_saving": {
+        "name": "Expected saving"
+      }
+    }
+  },
+  "exceptions": {
+    "no_soc": {
+      "message": "{entity} has no state of charge right now."
+    },
+    "no_prices": {
+      "message": "There are no electricity prices for the coming hours."
+    }
+  }
+}

@@ -113,9 +113,21 @@ def leftover_value(b: Battery, slots: Sequence[Slot]) -> float:
 
 
 def make_plan(
-    b: Battery, slots: Sequence[Slot], *, soc: float, hours: float = 0.25, end_value: float | None = None, levels: int = 200
+    b: Battery,
+    slots: Sequence[Slot],
+    *,
+    soc: float,
+    hours: float = 0.25,
+    end_value: float | None = None,
+    levels: int = 200,
+    switch_cost: float = 0.0,
+    current: Mode | None = None,
 ) -> Plan:
-    """Plan `slots` of `hours` each, starting at state of charge `soc` (0 to 1)."""
+    """Plan `slots` of `hours` each, starting at state of charge `soc` (0 to 1).
+
+    `switch_cost` is what a change of mode must at least earn. It keeps the plan calm and is not
+    part of the costs that are reported. `current` is the mode that the battery is in now.
+    """
     if not 0 <= soc <= 1:
         raise ValueError("State of charge must be between 0 and 1")
     begin = soc * b.capacity_kwh
@@ -129,24 +141,35 @@ def make_plan(
         i = min(int(x), levels - 1)
         return table[i] + (table[i + 1] - table[i]) * (x - i)
 
-    def best(s: Slot, energy: float, table: list[float]) -> tuple[float, Mode]:
-        choice, lowest = Mode.SELF, float("inf")
+    def best(s: Slot, energy: float, after_mode: dict[Mode, list[float]]) -> dict[Mode | None, tuple[float, Mode]]:
+        """The best choice for each mode that the battery can come from."""
+        totals = {}
         for mode in Mode:
             after, _, cost = step(b, s, energy, mode, hours)
-            total = cost + ahead(table, after)
+            # A full battery is not charging and an empty one is not discharging.
+            idle = mode in (Mode.CHARGE, Mode.DISCHARGE) and abs(after - energy) < b.capacity_kwh / 1000
+            totals[mode] = float("inf") if idle else cost + ahead(after_mode[mode], after)
+        choice = Mode.SELF
+        for mode in Mode:
             # Normal self-consumption comes first; another mode has to be really cheaper.
-            if total < lowest - 1e-6:
-                choice, lowest = mode, total
-        return lowest, choice
+            if totals[mode] < totals[choice] - 1e-6:
+                choice = mode
+        found: dict[Mode | None, tuple[float, Mode]] = {None: (totals[choice], choice)}
+        for mode in Mode:
+            stay = totals[mode] <= totals[choice] + switch_cost if switch_cost else mode is choice
+            found[mode] = (totals[mode], mode) if stay else (totals[choice] + switch_cost, choice)
+        return found
 
-    tables = [[-value * e for e in grid]]
+    # For each slot and each mode before it: the lowest cost from there, per energy level.
+    tables = [{mode: [-value * e for e in grid] for mode in Mode}]
     for s in reversed(slots):
-        tables.append([best(s, e, tables[-1])[0] for e in grid])
+        rows = [best(s, e, tables[-1]) for e in grid]
+        tables.append({mode: [row[mode][0] for row in rows] for mode in Mode})
     tables.reverse()
 
     planned, energy, idle, idle_cost = [], begin, begin, 0.0
     for i, s in enumerate(slots):
-        _, mode = best(s, energy, tables[i + 1])
+        current = mode = best(s, energy, tables[i + 1])[current][1]
         after, power, cost = step(b, s, energy, mode, hours)
         planned.append(PlannedSlot(mode, energy / b.capacity_kwh, after / b.capacity_kwh, power, cost))
         energy = after
