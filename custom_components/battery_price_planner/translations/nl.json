@@ -302,6 +302,12 @@
     },
     "no_prices": {
       "message": "Er zijn geen stroomprijzen voor de komende uren."
+    },
+    "wrong_time": {
+      "message": "Kies een periode die na nu eindigt en binnen 48 uur valt."
+    },
+    "no_block": {
+      "message": "Er is op die tijd geen gepland blok."
     }
   },
   "issues": {
@@ -312,6 +318,68 @@
     "overruled": {
       "title": "Iets anders stuurt je batterij aan",
       "description": "De instellingen van je omvormer veranderden steeds. De planner is gestopt om een ander systeem niet tegen te werken. Zet de andere aansturing uit, zoals een slim schema in de Growatt-app of je energieleverancier. Zet daarna de schakelaar weer aan."
+    }
+  },
+  "services": {
+    "set_block": {
+      "name": "Blok instellen",
+      "description": "Bepaalt wat de batterij in een periode doet. De planner plant eromheen.",
+      "fields": {
+        "start": {
+          "name": "Begin",
+          "description": "Afgerond op een kwartier."
+        },
+        "end": {
+          "name": "Einde",
+          "description": "Hooguit 48 uur vooruit."
+        },
+        "mode": {
+          "name": "Stand",
+          "description": "Wat de batterij moet doen."
+        }
+      }
+    },
+    "move_block": {
+      "name": "Blok verplaatsen",
+      "description": "Verplaatst een gepland blok naar een andere tijd.",
+      "fields": {
+        "block": {
+          "name": "Blok",
+          "description": "Een tijd binnen het blok dat je wilt verplaatsen."
+        },
+        "start": {
+          "name": "Nieuw begin",
+          "description": "Afgerond op een kwartier."
+        },
+        "end": {
+          "name": "Nieuw einde",
+          "description": "Laat leeg om dezelfde lengte te houden."
+        }
+      }
+    },
+    "remove_block": {
+      "name": "Blok weghalen",
+      "description": "Laat een gepland blok vervallen.",
+      "fields": {
+        "block": {
+          "name": "Blok",
+          "description": "Een tijd binnen het blok dat je wilt weghalen."
+        }
+      }
+    },
+    "reset_plan": {
+      "name": "Terug naar het voorstel",
+      "description": "Haalt al je eigen aanpassingen weg."
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "self": "Normaal gebruik",
+        "hold": "Vasthouden",
+        "charge": "Laden",
+        "discharge": "Ontladen"
+      }
     }
   }
 }

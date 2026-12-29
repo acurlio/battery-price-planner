@@ -124,11 +124,13 @@ def make_plan(
     levels: int = 200,
     switch_cost: float = 0.0,
     current: Mode | None = None,
+    allowed: Sequence[frozenset[Mode] | None] | None = None,
 ) -> Plan:
     """Plan `slots` of `hours` each, starting at state of charge `soc` (0 to 1).
 
     `switch_cost` is what a change of mode must at least earn. It keeps the plan calm and is not
     part of the costs that are reported. `current` is the mode that the battery is in now.
+    `allowed` limits the modes per slot, for choices that the user made.
     """
     if not 0 <= soc <= 1:
         raise ValueError("State of charge must be between 0 and 1")
@@ -143,14 +145,18 @@ def make_plan(
         i = min(int(x), levels - 1)
         return table[i] + (table[i + 1] - table[i]) * (x - i)
 
-    def best(s: Slot, energy: float, after_mode: dict[Mode, list[float]]) -> dict[Mode | None, tuple[float, Mode]]:
+    def best(i: int, energy: float, after_mode: dict[Mode, list[float]]) -> dict[Mode | None, tuple[float, Mode]]:
         """The best choice for each mode that the battery can come from."""
+        s, limit = slots[i], allowed[i] if allowed else None
         kept = step(b, s, energy, Mode.HOLD, hours)[0]
         totals = {}
         for mode in Mode:
+            if limit and mode not in limit:
+                totals[mode] = float("inf")
+                continue
             after, _, cost = step(b, s, energy, mode, hours)
             # A full battery is not charging. An empty one is not discharging, unless that sells solar.
-            idle = mode in (Mode.CHARGE, Mode.DISCHARGE) and abs(after - kept) < b.capacity_kwh / 1000
+            idle = mode in (Mode.CHARGE, Mode.DISCHARGE) and limit != {mode} and abs(after - kept) < b.capacity_kwh / 1000
             totals[mode] = float("inf") if idle else cost + ahead(after_mode[mode], after)
         choice = Mode.SELF
         for mode in Mode:
@@ -165,14 +171,14 @@ def make_plan(
 
     # For each slot and each mode before it: the lowest cost from there, per energy level.
     tables = [{mode: [-value * e for e in grid] for mode in Mode}]
-    for s in reversed(slots):
-        rows = [best(s, e, tables[-1]) for e in grid]
+    for i in reversed(range(len(slots))):
+        rows = [best(i, e, tables[-1]) for e in grid]
         tables.append({mode: [row[mode][0] for row in rows] for mode in Mode})
     tables.reverse()
 
     planned, energy, idle, idle_cost = [], begin, begin, 0.0
     for i, s in enumerate(slots):
-        current = mode = best(s, energy, tables[i + 1])[current][1]
+        current = mode = best(i, energy, tables[i + 1])[current][1]
         after, power, cost = step(b, s, energy, mode, hours)
         planned.append(PlannedSlot(mode, energy / b.capacity_kwh, after / b.capacity_kwh, power, cost))
         energy = after

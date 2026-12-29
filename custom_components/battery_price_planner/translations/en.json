@@ -302,6 +302,12 @@
     },
     "no_prices": {
       "message": "There are no electricity prices for the coming hours."
+    },
+    "wrong_time": {
+      "message": "Choose a period that ends after now and within 48 hours."
+    },
+    "no_block": {
+      "message": "There is no planned block at that time."
     }
   },
   "issues": {
@@ -312,6 +318,68 @@
     "overruled": {
       "title": "Something else controls your battery",
       "description": "The settings of your inverter kept changing, so the planner has stopped to avoid working against another system. Turn off the other control, such as a smart schedule in the Growatt app or your energy supplier. Then turn the switch on again."
+    }
+  },
+  "services": {
+    "set_block": {
+      "name": "Set a block",
+      "description": "Decides what the battery does in a period. The planner plans around it.",
+      "fields": {
+        "start": {
+          "name": "Start",
+          "description": "Rounded to a quarter of an hour."
+        },
+        "end": {
+          "name": "End",
+          "description": "At most 48 hours from now."
+        },
+        "mode": {
+          "name": "Mode",
+          "description": "What the battery must do."
+        }
+      }
+    },
+    "move_block": {
+      "name": "Move a block",
+      "description": "Moves a planned block to another time.",
+      "fields": {
+        "block": {
+          "name": "Block",
+          "description": "Any time within the block that you want to move."
+        },
+        "start": {
+          "name": "New start",
+          "description": "Rounded to a quarter of an hour."
+        },
+        "end": {
+          "name": "New end",
+          "description": "Leave empty to keep the same length."
+        }
+      }
+    },
+    "remove_block": {
+      "name": "Remove a block",
+      "description": "Leaves a planned block out.",
+      "fields": {
+        "block": {
+          "name": "Block",
+          "description": "Any time within the block that you want to remove."
+        }
+      }
+    },
+    "reset_plan": {
+      "name": "Back to the suggested plan",
+      "description": "Removes all your own changes."
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "self": "Normal use",
+        "hold": "Hold",
+        "charge": "Charge",
+        "discharge": "Discharge"
+      }
     }
   }
 }

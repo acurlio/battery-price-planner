@@ -21,5 +21,19 @@
         "default": "mdi:home-lightning-bolt"
       }
     }
+  },
+  "services": {
+    "set_block": {
+      "service": "mdi:calendar-edit"
+    },
+    "move_block": {
+      "service": "mdi:calendar-arrow-right"
+    },
+    "remove_block": {
+      "service": "mdi:calendar-remove"
+    },
+    "reset_plan": {
+      "service": "mdi:restore"
+    }
   }
 }

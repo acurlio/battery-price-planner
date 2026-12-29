@@ -36,6 +36,14 @@ Only Growatt is supported for now.
 | Next change | When the planned mode changes |
 | Expected saving | Compared with normal use of the battery, over the whole plan |
 
+## Change the plan yourself
+
+Your own choice always wins. Press **Change** on the card, then drag a block to another time, or tap it to make it longer, shorter, something else, or to remove it. You can also add a block. The card shows what your change costs compared with the suggested plan, and one button brings the suggestion back.
+
+Blocks that you do not touch stay at their times, though they can become shorter when less energy is needed. A change ends when its time has passed.
+
+The same is possible in automations, with the actions `set_block`, `move_block`, `remove_block` and `reset_plan` on the sensor *Planned mode*.
+
 ## Control your battery (experimental)
 
 You need a MIN, MOD or MID model, and the Growatt integration set up with an **API token**. Other models can only use the plan.

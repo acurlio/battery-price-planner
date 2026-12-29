@@ -221,3 +221,52 @@ async def test_option_refuses_an_inverter_without_settings(home, inverter):
     flow = await options.async_configure(flow["flow_id"], {"next_step_id": "control"})
     flow = await options.async_configure(flow["flow_id"], {c.ALLOW_CONTROL: True})
     assert flow["errors"] == {"base": "not_supported"}
+
+
+PLANNED = "sensor.battery_planner_planned_mode"
+
+
+async def act(hass, name, **data):
+    await hass.services.async_call(c.DOMAIN, name, {"entity_id": PLANNED, **data}, blocking=True)
+    await hass.async_block_till_done()
+
+
+async def test_user_overrules_the_running_plan(home, inverter, freezer):
+    entry = await add_planner(home, inverter)
+    await entry.runtime_data.control.turn_on()
+    now = dt_util.utcnow().replace(minute=0, second=0)
+    await act(home, "set_block", start=now.isoformat(), end=(now + timedelta(hours=1)).isoformat(), mode="discharge")
+    assert inverter.mode == "discharge"
+    state = home.states.get(PLANNED)
+    assert state.state == "discharge" and len(state.attributes["changes"]) == 1
+    # Moved to later: the battery stops at once.
+    later = now + timedelta(hours=3)
+    await act(home, "move_block", block=now.isoformat(), start=later.isoformat())
+    assert inverter.mode != "discharge"
+    await move(home, freezer, entry, later + timedelta(minutes=5))
+    assert inverter.mode == "discharge"
+    # It survives a restart.
+    await home.config_entries.async_reload(entry.entry_id)
+    await home.async_block_till_done()
+    assert home.states.get(PLANNED).state == "discharge"
+    await act(home, "remove_block", block=later.isoformat())
+    assert home.states.get(PLANNED).state != "discharge"
+    await act(home, "reset_plan")
+    assert home.states.get(PLANNED).attributes["changed"] is False
+
+
+async def test_shows_what_a_change_costs(home, inverter):
+    await add_planner(home, inverter)
+    evening = dt_util.utcnow().replace(minute=0, second=0) + timedelta(hours=17)
+    await act(home, "set_block", start=evening.isoformat(), end=(evening + timedelta(hours=2)).isoformat(), mode="charge")
+    assert home.states.get(PLANNED).attributes["changes_cost"] > 0.5
+
+
+async def test_impossible_changes_are_refused(home, inverter):
+    await add_planner(home, inverter)
+    past = dt_util.utcnow() - timedelta(hours=5)
+    with pytest.raises(HomeAssistantError):
+        await act(home, "set_block", start=past.isoformat(), end=(past + timedelta(hours=1)).isoformat(), mode="charge")
+    with pytest.raises(HomeAssistantError):
+        await act(home, "remove_block", block=past.isoformat())
+    assert home.states.get(PLANNED).attributes["changed"] is False

@@ -1,0 +1,53 @@
+set_block:
+  target:
+    entity:
+      integration: battery_price_planner
+      domain: sensor
+  fields:
+    start:
+      required: true
+      selector:
+        datetime:
+    end:
+      required: true
+      selector:
+        datetime:
+    mode:
+      required: true
+      selector:
+        select:
+          translation_key: mode
+          options: [charge, discharge, hold, self]
+move_block:
+  target:
+    entity:
+      integration: battery_price_planner
+      domain: sensor
+  fields:
+    block:
+      required: true
+      selector:
+        datetime:
+    start:
+      required: true
+      selector:
+        datetime:
+    end:
+      required: false
+      selector:
+        datetime:
+remove_block:
+  target:
+    entity:
+      integration: battery_price_planner
+      domain: sensor
+  fields:
+    block:
+      required: true
+      selector:
+        datetime:
+reset_plan:
+  target:
+    entity:
+      integration: battery_price_planner
+      domain: sensor

@@ -10,14 +10,16 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.event import async_track_state_change_event, async_track_utc_time_change
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
 from . import const as c
 from .control import GrowattControl
-from .core.planner import Battery, Plan, Slot, blocks, make_plan
+from .core.changes import Change, allowed_modes, cut, move_block, put_block
+from .core.planner import Battery, Mode, Plan, Slot, blocks, make_plan
 from .core.prices import PriceError, PricePoint, TariffBand, fixed_prices, resample
 from .core.tariff import ExportMode, ExportTariff
 from .sources import house_profile, points_from_integration, points_from_sensors, solar_forecast, state_of_charge
@@ -32,6 +34,8 @@ class PlanData:
     made_at: datetime
     slots: list[Slot]
     plan: Plan
+    changes: list[Change]
+    changes_cost: float  # What the changes of the user cost, compared with the free plan.
 
     def start_of(self, index: int) -> datetime:
         return self.begin + index * c.SLOT
@@ -73,6 +77,50 @@ class PlannerCoordinator(DataUpdateCoordinator[PlanData]):
         self._profile_at: datetime | None = None
         self._fetched: list[PricePoint] = []
         self._fetched_at: datetime | None = None
+        self._changes: list[Change] = []
+        self._store: Store[list[dict[str, Any]]] = Store(hass, 1, f"{c.DOMAIN}.{entry.entry_id}.changes")
+
+    async def _async_setup(self) -> None:
+        self._changes = [Change.from_dict(x) for x in await self._store.async_load() or []]
+
+    async def _change(self, changes: list[Change]) -> None:
+        self._changes = changes
+        await self._store.async_save([x.as_dict() for x in changes])
+        await self.async_refresh()
+
+    def _span(self, start: datetime, end: datetime) -> tuple[datetime, datetime]:
+        """Whole quarters, from now until the planner looks no further."""
+        first = slot_start(dt_util.utcnow())
+        start, end = (slot_start(dt_util.as_utc(x) + c.SLOT / 2) for x in (start, end))
+        start = max(start, first)
+        if not start < end <= first + c.HORIZON:
+            raise ServiceValidationError(translation_domain=c.DOMAIN, translation_key="wrong_time")
+        return start, end
+
+    async def set_block(self, start: datetime, end: datetime, mode: Mode) -> None:
+        start, end = self._span(start, end)
+        plan = [(a, b, Mode(m)) for a, b, m in self.data.blocks]
+        await self._change(put_block(self._changes, plan, start, end, mode))
+
+    async def move_block(self, block: datetime, start: datetime, end: datetime | None) -> None:
+        plan = [(a, b, Mode(m)) for a, b, m in self.data.blocks]
+        try:
+            _, (a, b, _) = move_block(self._changes, plan, dt_util.as_utc(block), None)
+        except ValueError as err:
+            raise ServiceValidationError(translation_domain=c.DOMAIN, translation_key="no_block") from err
+        new = self._span(start, end or dt_util.as_utc(start) + (b - a))
+        await self._change(move_block(self._changes, plan, dt_util.as_utc(block), new)[0])
+
+    async def remove_block(self, block: datetime) -> None:
+        plan = [(a, b, Mode(m)) for a, b, m in self.data.blocks]
+        try:
+            changes, _ = move_block(self._changes, plan, dt_util.as_utc(block), None)
+        except ValueError as err:
+            raise ServiceValidationError(translation_domain=c.DOMAIN, translation_key="no_block") from err
+        await self._change(changes)
+
+    async def reset_plan(self) -> None:
+        await self._change([])
 
     @callback
     def start(self) -> None:
@@ -146,7 +194,17 @@ class PlannerCoordinator(DataUpdateCoordinator[PlanData]):
         # A change of mode must earn about as much as a tenth of a kWh is worth, in any currency.
         switch_cost = 0.1 * sum(abs(x.buy) for x in slots) / count
         current = self.data.plan.slots[0].mode if self.data else None
-        plan = await self.hass.async_add_executor_job(
-            lambda: make_plan(battery_from(s), slots, soc=soc, switch_cost=switch_cost, current=current)
-        )
-        return PlanData(begin, now, slots, plan)
+        self._changes = cut(self._changes, datetime.min.replace(tzinfo=dt_util.UTC), begin)
+        changes = list(self._changes)
+
+        def work() -> tuple[Plan, float]:
+            def plan_with(allowed: list[frozenset[Mode] | None] | None) -> Plan:
+                return make_plan(battery_from(s), slots, soc=soc, switch_cost=switch_cost, current=current, allowed=allowed)
+
+            if not changes:
+                return plan_with(None), 0.0
+            mine = plan_with(allowed_modes(changes, begin, count, c.SLOT))
+            return mine, max(0.0, plan_with(None).saving - mine.saving)
+
+        plan, changes_cost = await self.hass.async_add_executor_job(work)
+        return PlanData(begin, now, slots, plan, changes, changes_cost)

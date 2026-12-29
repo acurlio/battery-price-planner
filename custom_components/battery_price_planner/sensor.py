@@ -7,10 +7,12 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
+import voluptuous as vol
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorEntityDescription
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
-from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback, async_get_current_platform
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, SLOT
@@ -31,6 +33,9 @@ def _next_block(data: PlanData) -> tuple[datetime, datetime, str] | None:
 def _plan_attributes(data: PlanData) -> dict[str, Any]:
     return {
         "plan": [{"start": a.isoformat(), "end": b.isoformat(), "mode": mode} for a, b, mode in data.blocks],
+        "changes": [x.as_dict() for x in data.changes if not x.avoid],
+        "changed": bool(data.changes),
+        "changes_cost": round(data.changes_cost, 4),
         # Columns instead of rows: the same numbers in a quarter of the space.
         "forecast": {
             "begin": data.begin.isoformat(),
@@ -71,12 +76,21 @@ SENSORS = (
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: PlannerEntry, async_add_entities: AddConfigEntryEntitiesCallback) -> None:
+    platform = async_get_current_platform()
+    mode = vol.In([m.value for m in Mode])
+    for name, schema in {
+        "set_block": {vol.Required("start"): cv.datetime, vol.Required("end"): cv.datetime, vol.Required("mode"): mode},
+        "move_block": {vol.Required("block"): cv.datetime, vol.Required("start"): cv.datetime, vol.Optional("end"): cv.datetime},
+        "remove_block": {vol.Required("block"): cv.datetime},
+        "reset_plan": {},
+    }.items():
+        platform.async_register_entity_service(name, schema, f"async_{name}")
     async_add_entities(PlannerSensor(entry.runtime_data, description) for description in SENSORS)
 
 
 class PlannerSensor(CoordinatorEntity[PlannerCoordinator], SensorEntity):
     _attr_has_entity_name = True
-    _unrecorded_attributes = frozenset({"plan", "forecast"})
+    _unrecorded_attributes = frozenset({"plan", "forecast", "changes"})
     entity_description: PlannerSensorDescription
 
     def __init__(self, coordinator: PlannerCoordinator, description: PlannerSensorDescription) -> None:
@@ -99,3 +113,15 @@ class PlannerSensor(CoordinatorEntity[PlannerCoordinator], SensorEntity):
             control = self.coordinator.control
             extra["observe_only"] = not (control and control.active)
         return extra
+
+    async def async_set_block(self, start: datetime, end: datetime, mode: str) -> None:
+        await self.coordinator.set_block(start, end, Mode(mode))
+
+    async def async_move_block(self, block: datetime, start: datetime, end: datetime | None = None) -> None:
+        await self.coordinator.move_block(block, start, end)
+
+    async def async_remove_block(self, block: datetime) -> None:
+        await self.coordinator.remove_block(block)
+
+    async def async_reset_plan(self) -> None:
+        await self.coordinator.reset_plan()
