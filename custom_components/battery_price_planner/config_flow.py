@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from contextlib import suppress
 from typing import Any
 
 import voluptuous as vol
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     BooleanSelector,
     EntitySelector,
@@ -19,14 +21,17 @@ from homeassistant.helpers.selector import (
     SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
     TimeSelector,
 )
 
 from . import const as c
-from .control import growatt_controls
+from .api import Device, GrowattCloud, GrowattError, NoConnection, TooOften, connect
 from .core.prices import PriceError
 from .core.tariff import ExportMode
-from .sources import forecast_sensors, points_from_integration, points_from_sensors, price_integrations, solar_platforms, state_of_charge
+from .sources import forecast_sensors, points_from_integration, points_from_sensors, price_integrations, solar_platforms
 
 DEFAULTS: dict[str, Any] = {
     # Without a value, Home Assistant fills in the lowest number that is allowed.
@@ -62,26 +67,6 @@ def _number(low: float, high: float, step: float | str = "any", unit: str | None
     return NumberSelector(config)
 
 
-def _suggest_battery(hass: HomeAssistant) -> dict[str, Any]:
-    """Fill in what a Growatt battery already tells Home Assistant."""
-    found: dict[str, Any] = {}
-    for entity in er.async_get(hass).entities.values():
-        # Growatt also marks the load of a storage inverter as a battery percentage.
-        if entity.platform != c.GROWATT or entity.disabled_by or entity.translation_key == "storage_load_percentage":
-            continue
-        state = hass.states.get(entity.entity_id)
-        if state is None:
-            continue
-        if entity.domain == "sensor" and state.attributes.get("device_class") == "battery":
-            found.setdefault(c.SOC, entity.entity_id)
-        elif entity.translation_key == "battery_discharge_soc_limit_on_grid":
-            try:
-                found[c.MIN_SOC] = float(state.state)
-            except ValueError:
-                continue
-    return found
-
-
 class _Steps:
     """The steps, shared by first setup and later changes."""
 
@@ -99,17 +84,10 @@ class _Steps:
         )
 
     async def async_step_battery(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        errors = {}
         if user_input is not None:
             self.settings.update(user_input)
-            if state_of_charge(self.hass, user_input[c.SOC]) is None:
-                errors[c.SOC] = "no_soc"
-            else:
-                return await self._done("battery")
-        elif c.SOC not in self.settings:
-            self.settings.update(_suggest_battery(self.hass))
+            return await self._done("battery")
         fields = {
-            vol.Required(c.SOC): EntitySelector(EntitySelectorConfig(integration=c.GROWATT, domain="sensor", device_class="battery")),
             vol.Required(c.CAPACITY): _number(0.5, 1000, unit="kWh"),
             vol.Required(c.CHARGE_KW): _number(0.1, 500, unit="kW"),
             vol.Required(c.DISCHARGE_KW): _number(0.1, 500, unit="kW"),
@@ -119,7 +97,7 @@ class _Steps:
             vol.Required(c.GRID_CHARGE): BooleanSelector(),
             vol.Required(c.BATTERY_EXPORT): BooleanSelector(),
         }
-        return self._form("battery", fields, errors)
+        return self._form("battery", fields)
 
     async def async_step_prices(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         options = ["price_sensor", "price_fixed"]
@@ -243,23 +221,87 @@ class PlannerConfigFlow(_Steps, ConfigFlow, domain=c.DOMAIN):
 
     def __init__(self) -> None:
         self.settings = {}
+        self._cloud: GrowattCloud | None = None
+        self._token = ""
+        self._batteries: list[Device] = []
+
+    async def _pair(self, token: str) -> str | None:
+        """Look up the batteries of this token. Returns the error to show."""
+        self._token = token.strip()
+        try:
+            self._cloud, self._batteries = await connect(async_get_clientsession(self.hass), self._token)
+        except TooOften:
+            return "too_often"
+        except NoConnection:
+            return "cannot_connect"
+        except GrowattError:
+            return "invalid_token"
+        return None if self._batteries else "no_battery"
+
+    def _token_form(self, step: str, error: str | None) -> ConfigFlowResult:
+        field = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
+        errors = {"base" if error in ("cannot_connect", "too_often") else c.TOKEN: error} if error else {}
+        return self.async_show_form(step_id=step, data_schema=vol.Schema({vol.Required(c.TOKEN): field}), errors=errors)
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        # Only Growatt for now. The planner itself does not depend on a brand.
-        if not self.hass.config_entries.async_loaded_entries(c.GROWATT):
-            return self.async_abort(reason="no_growatt")
+        error = await self._pair(user_input[c.TOKEN]) if user_input else None
+        if user_input is None or error:
+            return self._token_form("user", error)
+        if len(self._batteries) > 1:
+            return await self.async_step_device()
+        return await self._chosen(self._batteries[0])
+
+    async def async_step_device(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            return await self._chosen(next(d for d in self._batteries if d.serial == user_input[c.SERIAL]))
+        choices = SelectSelector(SelectSelectorConfig(options=[d.serial for d in self._batteries]))
+        return self.async_show_form(step_id="device", data_schema=vol.Schema({vol.Required(c.SERIAL): choices}), last_step=False)
+
+    async def _chosen(self, device: Device) -> ConfigFlowResult:
+        await self.async_set_unique_id(device.serial)
+        self._abort_if_unique_id_configured()
+        self._cloud.device = device
+        # Only suggestions, so go on without them if Growatt does not know them.
+        with suppress(GrowattError):
+            info = await self._cloud.details()
+            if (capacity := float(info.get("batteryCapacity") or 0)) > 0:
+                self.settings[c.CAPACITY] = capacity
+            if (power := float(info.get("batteryNominalPower") or 0) / 1000) > 0:
+                self.settings[c.CHARGE_KW] = self.settings[c.DISCHARGE_KW] = power
+        with suppress(GrowattError, TypeError, ValueError):
+            if 0 < (lowest := await self._cloud.read(23)) <= 95:
+                self.settings[c.MIN_SOC] = lowest
         return await self.async_step_battery()
+
+    async def async_step_reauth(self, entry_data: Mapping[str, Any]) -> ConfigFlowResult:
+        return await self.async_step_reauth_confirm()
+
+    async def async_step_reauth_confirm(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        entry = self._get_reauth_entry()
+        error = await self._pair(user_input[c.TOKEN]) if user_input else None
+        if user_input and not error and entry.data[c.SERIAL] not in [d.serial for d in self._batteries]:
+            error = "other_battery"
+        if user_input is None or error:
+            return self._token_form("reauth_confirm", error)
+        return self.async_update_reload_and_abort(entry, data_updates={c.TOKEN: self._token, c.SERVER: self._cloud.server})
 
     async def _done(self, step: str) -> ConfigFlowResult:
         if step == "battery":
-            await self.async_set_unique_id(self.settings[c.SOC])
-            self._abort_if_unique_id_configured()
             return await self.async_step_prices()
         if step == "prices":
             return await self.async_step_export()
         if step == "export":
             return await self.async_step_house()
-        return self.async_create_entry(title="Battery planner", data={}, options={**DEFAULTS, **self.settings})
+        return self.async_create_entry(
+            title="Battery planner",
+            data={
+                c.TOKEN: self._token,
+                c.SERVER: self._cloud.server,
+                c.SERIAL: self._cloud.device.serial,
+                c.DEVICE_TYPE: self._cloud.device.type,
+            },
+            options={**DEFAULTS, **self.settings},
+        )
 
     @staticmethod
     @callback
@@ -277,9 +319,12 @@ class PlannerOptionsFlow(_Steps, OptionsFlow):
     async def async_step_control(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors = {}
         if user_input is not None:
-            if user_input[c.ALLOW_CONTROL] and growatt_controls(self.hass, self.settings[c.SOC]) is None:
-                errors["base"] = "not_supported"
-            else:
+            if user_input[c.ALLOW_CONTROL] and not self.settings.get(c.ALLOW_CONTROL):
+                try:
+                    await self.config_entry.runtime_data.cloud.read(1)
+                except (GrowattError, TypeError, ValueError):
+                    errors["base"] = "not_supported"
+            if not errors:
                 self.settings.update(user_input)
                 return await self._done("control")
         return self._form("control", {vol.Required(c.ALLOW_CONTROL): BooleanSelector()}, errors)

@@ -10,19 +10,21 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError, ServiceValidationError
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_track_state_change_event, async_track_utc_time_change
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
 from . import const as c
+from .api import Device, GrowattCloud, GrowattError, InvalidToken
 from .control import GrowattControl
 from .core.changes import Change, allowed_modes, cut, move_block, put_block
 from .core.planner import Battery, Mode, Plan, Slot, blocks, make_plan
 from .core.prices import PriceError, PricePoint, TariffBand, fixed_prices, resample
 from .core.tariff import ExportMode, ExportTariff
-from .sources import house_profile, points_from_integration, points_from_sensors, solar_forecast, state_of_charge
+from .sources import house_profile, points_from_integration, points_from_sensors, solar_forecast
 
 _LOGGER = logging.getLogger(__name__)
 type PlannerEntry = ConfigEntry[PlannerCoordinator]
@@ -32,6 +34,7 @@ type PlannerEntry = ConfigEntry[PlannerCoordinator]
 class PlanData:
     begin: datetime
     made_at: datetime
+    soc: float
     slots: list[Slot]
     plan: Plan
     changes: list[Change]
@@ -73,6 +76,9 @@ class PlannerCoordinator(DataUpdateCoordinator[PlanData]):
         super().__init__(hass, _LOGGER, config_entry=entry, name=entry.title, always_update=True)
         self.settings = dict(entry.options)
         self.control: GrowattControl | None = None
+        device = Device(entry.data[c.SERIAL], entry.data[c.DEVICE_TYPE])
+        self.cloud = GrowattCloud(async_get_clientsession(hass), entry.data[c.TOKEN], entry.data[c.SERVER], device)
+        self._soc: tuple[float, datetime] | None = None
         self._profile: dict[tuple[bool, int], float] = {}
         self._profile_at: datetime | None = None
         self._fetched: list[PricePoint] = []
@@ -148,6 +154,20 @@ class PlannerCoordinator(DataUpdateCoordinator[PlanData]):
             self._fetched_at = now
         return self._fetched
 
+    async def _state_of_charge(self, now: datetime) -> float:
+        """Growatt has new numbers every five minutes. A short outage does not stop the planner."""
+        if self._soc is None or now - self._soc[1] >= timedelta(minutes=5):
+            try:
+                if (soc := await self.cloud.state_of_charge()) is not None:
+                    self._soc = soc, now
+            except InvalidToken as err:
+                raise ConfigEntryAuthFailed(str(err)) from err
+            except GrowattError as err:
+                _LOGGER.debug("No battery level: %s", err)
+        if self._soc is None or now - self._soc[1] > timedelta(minutes=40):
+            raise UpdateFailed(translation_domain=c.DOMAIN, translation_key="no_soc")
+        return self._soc[0]
+
     async def _buy(self, begin: datetime, now: datetime) -> list[float]:
         s = self.settings
         if s[c.PRICE_SOURCE] == "fixed":
@@ -172,9 +192,7 @@ class PlannerCoordinator(DataUpdateCoordinator[PlanData]):
     async def _async_update_data(self) -> PlanData:
         s, now = self.settings, dt_util.utcnow()
         begin = slot_start(now)
-        soc = state_of_charge(self.hass, s[c.SOC])
-        if soc is None:
-            raise UpdateFailed(translation_domain=c.DOMAIN, translation_key="no_soc", translation_placeholders={"entity": s[c.SOC]})
+        soc = await self._state_of_charge(now)
         try:
             buy = (await self._buy(begin, now))[: c.HORIZON // c.SLOT]
             tariff = ExportTariff(ExportMode(s[c.EXPORT_MODE]), s[c.EXPORT_PRICE], s[c.EXPORT_FACTOR], s[c.EXPORT_OFFSET])
@@ -207,4 +225,4 @@ class PlannerCoordinator(DataUpdateCoordinator[PlanData]):
             return mine, max(0.0, plan_with(None).saving - mine.saving)
 
         plan, changes_cost = await self.hass.async_add_executor_job(work)
-        return PlanData(begin, now, slots, plan, changes, changes_cost)
+        return PlanData(begin, now, soc, slots, plan, changes, changes_cost)

@@ -4,9 +4,7 @@ from types import ModuleType
 from unittest.mock import patch
 
 import pytest
-from homeassistant.config_entries import ConfigEntryState
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 # The frontend itself is not needed to test this integration.
 if "hass_frontend" not in sys.modules:
@@ -44,12 +42,12 @@ REAL_DAY = [
 
 
 @pytest.fixture(autouse=True)
-def _custom(enable_custom_integrations):
+def _custom(growatt, enable_custom_integrations):
     return
 
 
 @pytest.fixture(autouse=True)
-def _no_frontend(hass):
+def _no_frontend(growatt, hass):
     hass.config.components.update({"frontend", "http"})
     with (
         patch("custom_components.battery_price_planner.add_extra_js_url") as js,
@@ -63,8 +61,71 @@ def _no_frontend(hass):
         yield js
 
 
+class FakeGrowatt:
+    """A Growatt cloud and inverter that behave like the MOD 10KTL3-HU that was measured."""
+
+    def __init__(self):
+        self.soc, self.token, self.server = 11, "good", "https://openapi.growatt.com"
+        self.devices = [{"deviceSn": "ABC", "deviceType": "min"}, {"deviceSn": "LOG", "deviceType": "other"}]
+        self.info = {"batteryCapacity": 20, "batteryNominalPower": 10000}
+        self.settings = {1: 1, 23: 12, 25: 0, 26: 15, 27: 9}
+        self.problem = None  # A code for every answer, or an exception.
+        self.writes, self.asked, self.command = [], [], None
+
+    async def answer(self, cloud, endpoint, params):
+        self.asked.append((cloud.server, endpoint))
+        if isinstance(self.problem, Exception):
+            raise self.problem
+        if self.problem:
+            return {"code": self.problem, "message": "refused", "data": None}
+        if cloud.server != self.server or cloud._token != self.token:
+            return {"code": 2, "message": "INVALID_TOKEN", "data": None}
+        data = None
+        if endpoint == "queryDeviceList":
+            data = {"count": len(self.devices), "data": self.devices}
+        elif endpoint == "queryDeviceInfoParam":
+            data = self.info
+        elif endpoint == "queryLastData":
+            data = {"min": [{"bmsSoc": 0, "bdc1Soc": self.soc, "soc1": 0}]} if self.soc is not None else {"min": []}
+        elif endpoint == "readVppParameter":
+            value = self.settings[int(params["setType"].removeprefix("set_param_"))]
+            data = value % 65536
+        elif endpoint == "setVppParameter":
+            number, value = int(params["setType"].removeprefix("set_param_")), params["value"]
+            self.writes.append((number, value))
+            self.settings[number] = value
+            if number == 25 and value == 0:
+                self.command = None
+            elif number == 26 and self.settings[25] == 1:
+                self.command = self.settings[27], dt_util.utcnow() + timedelta(minutes=value)
+        return {"code": 0, "message": "success", "data": data}
+
+    @property
+    def mode(self):
+        """What the battery would do now."""
+        if self.settings[25] == 0:
+            return "growatt"
+        if self.command and dt_util.utcnow() < self.command[1]:
+            return {100: "charge", 0: "hold", -100: "discharge"}[self.command[0]]
+        return "self"
+
+
 @pytest.fixture
-async def home(hass, freezer):
+def growatt():
+    fake = FakeGrowatt()
+
+    async def request(cloud, endpoint, params):
+        return await fake.answer(cloud, endpoint, params)
+
+    with (
+        patch("custom_components.battery_price_planner.api.GrowattCloud._request", request),
+        patch("custom_components.battery_price_planner.api.PAUSE", 0),
+    ):
+        yield fake
+
+
+@pytest.fixture
+async def home(hass, freezer, growatt):
     """A home in Amsterdam at 00:07 with a battery and a price sensor."""
     await hass.config.async_set_time_zone("Europe/Amsterdam")
     hass.config.currency = "EUR"
@@ -77,11 +138,7 @@ async def home(hass, freezer):
             for i, p in enumerate(REAL_DAY)
         ]
 
-    hass.states.async_set("sensor.soc", "11", {"device_class": "battery", "unit_of_measurement": "%"})
     hass.states.async_set("sensor.price", "0.2", {"prices": rows(), "unit_of_measurement": "€/kWh"})
     hass.states.async_set("sensor.market", "0.1", {"prices": rows(0.4), "unit_of_measurement": "€/kWh"})
     hass.states.async_set("sensor.gas", "1.5", {"prices": rows(5), "unit_of_measurement": "€/m³"})
-    growatt = MockConfigEntry(domain="growatt_server", state=ConfigEntryState.LOADED)
-    growatt.add_to_hass(hass)
-    yield hass
-    growatt.mock_state(hass, ConfigEntryState.NOT_LOADED)
+    return hass

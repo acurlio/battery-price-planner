@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
@@ -156,14 +156,3 @@ def profile_from_rows(rows: Iterable[Mapping[str, Any]]) -> dict[tuple[bool, int
             if use:
                 profile[weekend, hour] = sum(use) / len(use)
     return profile
-
-
-def state_of_charge(hass: HomeAssistant, entity_id: str) -> float | None:
-    state = hass.states.get(entity_id)
-    if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
-        return None
-    try:
-        value = float(state.state)
-    except ValueError:
-        return None
-    return value / 100 if 0 <= value <= 100 else None

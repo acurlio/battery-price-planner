@@ -1,11 +1,34 @@
 {
   "config": {
     "step": {
+      "user": {
+        "title": "Connect your Growatt battery",
+        "description": "Fill in your API token. You find it in the **ShinePhone** app: **Me**, your user name, **API Token**.",
+        "data": {
+          "token": "API token"
+        },
+        "data_description": {
+          "token": "It stays in your Home Assistant and is sent only to Growatt."
+        }
+      },
+      "device": {
+        "title": "Choose your battery",
+        "description": "Your account has several inverters.",
+        "data": {
+          "serial": "Serial number"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Growatt no longer accepts your token",
+        "description": "Fill in the current API token from the **ShinePhone** app.",
+        "data": {
+          "token": "API token"
+        }
+      },
       "battery": {
         "title": "Battery",
-        "description": "Filled in from your Growatt battery as far as possible. Check the values.",
+        "description": "Filled in by Growatt as far as possible. Check the values.",
         "data": {
-          "soc_sensor": "State of charge",
           "capacity_kwh": "Capacity",
           "max_charge_kw": "Maximum charge power",
           "max_discharge_kw": "Maximum discharge power",
@@ -16,7 +39,6 @@
           "allow_battery_export": "Sell energy from the battery"
         },
         "data_description": {
-          "soc_sensor": "Sensor that shows how full the battery is, in percent.",
           "round_trip_efficiency": "How much of the energy you put in comes out again. 85 to 90% is common.",
           "wear_per_kwh": "Cost for each kWh taken out of the battery. Leave at 0 to ignore wear.",
           "allow_grid_charge": "Turn off to charge from solar only.",
@@ -114,13 +136,17 @@
       }
     },
     "error": {
-      "no_soc": "This sensor has no percentage right now.",
       "no_forecast": "This sensor has no prices for the coming hours.",
-      "no_answer": "The integration did not return any prices. Try again later."
+      "no_answer": "The integration did not return any prices. Try again later.",
+      "invalid_token": "Growatt does not accept this token.",
+      "cannot_connect": "Growatt cannot be reached right now. Try again later.",
+      "too_often": "Growatt wants you to wait a moment. Try again in five minutes.",
+      "no_battery": "No inverter with a battery was found for this token.",
+      "other_battery": "This token belongs to another battery."
     },
     "abort": {
-      "already_configured": "This battery is already set up.",
-      "no_growatt": "Set up the Growatt integration first. Without it, the planner cannot see your battery."
+      "already_configured": "This battery has already been set up.",
+      "reauth_successful": "The new token works."
     }
   },
   "options": {
@@ -137,9 +163,8 @@
       },
       "battery": {
         "title": "Battery",
-        "description": "Filled in from your Growatt battery as far as possible. Check the values.",
+        "description": "Filled in by Growatt as far as possible. Check the values.",
         "data": {
-          "soc_sensor": "State of charge",
           "capacity_kwh": "Capacity",
           "max_charge_kw": "Maximum charge power",
           "max_discharge_kw": "Maximum discharge power",
@@ -150,7 +175,6 @@
           "allow_battery_export": "Sell energy from the battery"
         },
         "data_description": {
-          "soc_sensor": "Sensor that shows how full the battery is, in percent.",
           "round_trip_efficiency": "How much of the energy you put in comes out again. 85 to 90% is common.",
           "wear_per_kwh": "Cost for each kWh taken out of the battery. Leave at 0 to ignore wear.",
           "allow_grid_charge": "Turn off to charge from solar only.",
@@ -248,17 +272,16 @@
       },
       "control": {
         "title": "Control your battery",
-        "description": "Experimental. This adds a switch, which starts turned off. While it is on, the plan changes your inverter: time segments, discharge power and charging from the grid. Your own settings are put back when you turn it off.\n\nFirst turn off any other control, such as Growatt's smart schedule or your energy supplier. Two systems at once will work against each other.",
+        "description": "Experimental. This adds a switch, which starts turned off. While it is on, the plan controls your battery and Growatt's own schedule waits. Turn the switch off and Growatt takes over again.\n\nDoes another company control your battery, such as your energy supplier? Turn that off first. Two systems at once will work against each other.",
         "data": {
-          "allow_control": "No other system controls my battery, add the switch"
+          "allow_control": "Add the switch"
         }
       }
     },
     "error": {
-      "no_soc": "This sensor has no percentage right now.",
       "no_forecast": "This sensor has no prices for the coming hours.",
       "no_answer": "The integration did not return any prices. Try again later.",
-      "not_supported": "This inverter cannot be controlled. You need a MIN, MOD or MID model, and the Growatt integration set up with an API token."
+      "not_supported": "Growatt does not allow this inverter to be controlled with your token."
     }
   },
   "entity": {
@@ -288,6 +311,9 @@
       },
       "expected_saving": {
         "name": "Expected saving"
+      },
+      "battery_level": {
+        "name": "Battery level"
       }
     },
     "switch": {
@@ -298,7 +324,7 @@
   },
   "exceptions": {
     "no_soc": {
-      "message": "{entity} has no state of charge right now."
+      "message": "Growatt does not give a battery level right now."
     },
     "no_prices": {
       "message": "There are no electricity prices for the coming hours."

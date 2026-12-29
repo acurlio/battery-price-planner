@@ -1,7 +1,7 @@
 {
   "domain": "battery_price_planner",
   "name": "Battery Price Planner",
-  "after_dependencies": ["energy", "growatt_server", "recorder"],
+  "after_dependencies": ["energy", "recorder"],
   "codeowners": [],
   "config_flow": true,
   "dependencies": ["frontend", "http"],
@@ -9,5 +9,5 @@
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/OWNER/battery-price-planner/issues",
-  "version": "0.3.0"
+  "version": "0.4.0"
 }

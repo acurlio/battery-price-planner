@@ -1,11 +1,34 @@
 {
   "config": {
     "step": {
+      "user": {
+        "title": "Koppel je Growatt-batterij",
+        "description": "Vul je API-token in. Je vindt hem in de app **ShinePhone**: **Me**, je gebruikersnaam, **API Token**.",
+        "data": {
+          "token": "API-token"
+        },
+        "data_description": {
+          "token": "Hij blijft in je Home Assistant en gaat alleen naar Growatt."
+        }
+      },
+      "device": {
+        "title": "Kies je batterij",
+        "description": "Je account heeft meerdere omvormers.",
+        "data": {
+          "serial": "Serienummer"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Growatt accepteert je token niet meer",
+        "description": "Vul de huidige API-token uit de app **ShinePhone** in.",
+        "data": {
+          "token": "API-token"
+        }
+      },
       "battery": {
         "title": "Batterij",
-        "description": "Zo veel mogelijk al ingevuld vanuit je Growatt-batterij. Controleer de waarden.",
+        "description": "Zo veel mogelijk al ingevuld door Growatt. Controleer de waarden.",
         "data": {
-          "soc_sensor": "Laadniveau",
           "capacity_kwh": "Capaciteit",
           "max_charge_kw": "Maximaal laadvermogen",
           "max_discharge_kw": "Maximaal ontlaadvermogen",
@@ -16,7 +39,6 @@
           "allow_battery_export": "Stroom uit de batterij verkopen"
         },
         "data_description": {
-          "soc_sensor": "Sensor die laat zien hoe vol de batterij is, in procenten.",
           "round_trip_efficiency": "Hoeveel er weer uitkomt van wat je erin stopt. 85 tot 90% is gebruikelijk.",
           "wear_per_kwh": "Kosten per kWh die uit de batterij komt. Laat op 0 staan om slijtage niet mee te rekenen.",
           "allow_grid_charge": "Zet uit om alleen met zonnestroom te laden.",
@@ -114,13 +136,17 @@
       }
     },
     "error": {
-      "no_soc": "Deze sensor heeft nu geen percentage.",
       "no_forecast": "Deze sensor heeft geen prijzen voor de komende uren.",
-      "no_answer": "De integratie gaf geen prijzen terug. Probeer het later opnieuw."
+      "no_answer": "De integratie gaf geen prijzen terug. Probeer het later opnieuw.",
+      "invalid_token": "Growatt accepteert deze token niet.",
+      "cannot_connect": "Growatt is nu niet bereikbaar. Probeer het later opnieuw.",
+      "too_often": "Growatt vraagt je even te wachten. Probeer het over vijf minuten opnieuw.",
+      "no_battery": "Er is geen omvormer met batterij gevonden bij deze token.",
+      "other_battery": "Deze token hoort bij een andere batterij."
     },
     "abort": {
       "already_configured": "Deze batterij is al ingesteld.",
-      "no_growatt": "Stel eerst de Growatt-integratie in. Zonder die integratie kan de planner je batterij niet zien."
+      "reauth_successful": "De nieuwe token werkt."
     }
   },
   "options": {
@@ -137,9 +163,8 @@
       },
       "battery": {
         "title": "Batterij",
-        "description": "Zo veel mogelijk al ingevuld vanuit je Growatt-batterij. Controleer de waarden.",
+        "description": "Zo veel mogelijk al ingevuld door Growatt. Controleer de waarden.",
         "data": {
-          "soc_sensor": "Laadniveau",
           "capacity_kwh": "Capaciteit",
           "max_charge_kw": "Maximaal laadvermogen",
           "max_discharge_kw": "Maximaal ontlaadvermogen",
@@ -150,7 +175,6 @@
           "allow_battery_export": "Stroom uit de batterij verkopen"
         },
         "data_description": {
-          "soc_sensor": "Sensor die laat zien hoe vol de batterij is, in procenten.",
           "round_trip_efficiency": "Hoeveel er weer uitkomt van wat je erin stopt. 85 tot 90% is gebruikelijk.",
           "wear_per_kwh": "Kosten per kWh die uit de batterij komt. Laat op 0 staan om slijtage niet mee te rekenen.",
           "allow_grid_charge": "Zet uit om alleen met zonnestroom te laden.",
@@ -248,17 +272,16 @@
       },
       "control": {
         "title": "Je batterij aansturen",
-        "description": "Experimenteel. Je krijgt een schakelaar, die eerst uit staat. Zolang die aan staat, past het plan je omvormer aan: tijdvakken, ontlaadvermogen en laden vanaf het net. Je eigen instellingen komen terug als je hem uitzet.\n\nZet eerst andere aansturing uit, zoals het slimme schema van Growatt of je energieleverancier. Twee systemen tegelijk werken elkaar tegen.",
+        "description": "Experimenteel. Je krijgt een schakelaar, die eerst uit staat. Zolang die aan staat, stuurt het plan je batterij aan en wacht het schema van Growatt. Zet je hem uit, dan neemt Growatt het weer over.\n\nStuurt een ander bedrijf je batterij aan, zoals je energieleverancier? Zet dat eerst uit. Twee systemen tegelijk werken elkaar tegen.",
         "data": {
-          "allow_control": "Geen ander systeem stuurt mijn batterij aan, voeg de schakelaar toe"
+          "allow_control": "Voeg de schakelaar toe"
         }
       }
     },
     "error": {
-      "no_soc": "Deze sensor heeft nu geen percentage.",
       "no_forecast": "Deze sensor heeft geen prijzen voor de komende uren.",
       "no_answer": "De integratie gaf geen prijzen terug. Probeer het later opnieuw.",
-      "not_supported": "Deze omvormer kan niet worden aangestuurd. Je hebt een MIN-, MOD- of MID-model nodig, en de Growatt-integratie ingesteld met een API-token."
+      "not_supported": "Growatt staat niet toe dat deze omvormer met jouw token wordt aangestuurd."
     }
   },
   "entity": {
@@ -288,6 +311,9 @@
       },
       "expected_saving": {
         "name": "Verwachte besparing"
+      },
+      "battery_level": {
+        "name": "Batterijniveau"
       }
     },
     "switch": {
@@ -298,7 +324,7 @@
   },
   "exceptions": {
     "no_soc": {
-      "message": "{entity} heeft nu geen laadniveau."
+      "message": "Growatt geeft nu geen batterijniveau door."
     },
     "no_prices": {
       "message": "Er zijn geen stroomprijzen voor de komende uren."

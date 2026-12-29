@@ -1,16 +1,19 @@
 from datetime import timedelta
 
 import pytest
+from aiohttp import ClientError
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
 from custom_components.battery_price_planner import const as c
+from custom_components.battery_price_planner.api import GrowattCloud, NoConnection
 from custom_components.battery_price_planner.sources import profile_from_rows
 
+REAL_REQUEST = GrowattCloud._request
 BATTERY = {
-    c.SOC: "sensor.soc",
     c.CAPACITY: 20,
     c.CHARGE_KW: 10,
     c.DISCHARGE_KW: 10,
@@ -28,8 +31,14 @@ async def go(hass, flow, answer):
     return await hass.config_entries.flow.async_configure(flow["flow_id"], answer)
 
 
-async def setup(hass, export=NET, prices=("price_sensor", SENSOR)):
+async def pair(hass, token="good"):
     flow = await hass.config_entries.flow.async_init(c.DOMAIN, context={"source": "user"})
+    assert flow["step_id"] == "user"
+    return await go(hass, flow, {c.TOKEN: token})
+
+
+async def setup(hass, export=NET, prices=("price_sensor", SENSOR)):
+    flow = await pair(hass)
     assert flow["step_id"] == "battery", flow
     flow = await go(hass, flow, BATTERY)
     assert flow["type"] is FlowResultType.MENU
@@ -60,7 +69,7 @@ async def test_setup_shows_the_right_plan(home):
 
 
 async def test_suggests_the_complete_price_and_never_gas(home):
-    flow = await home.config_entries.flow.async_init(c.DOMAIN, context={"source": "user"})
+    flow = await pair(home)
     flow = await go(home, flow, BATTERY)
     flow = await go(home, flow, {"next_step_id": "price_sensor"})
     key = next(k for k in flow["data_schema"].schema if k == c.PRICE_SENSORS)
@@ -68,13 +77,11 @@ async def test_suggests_the_complete_price_and_never_gas(home):
 
 
 async def test_wrong_sensors_give_an_error_and_can_be_corrected(home):
-    home.states.async_set("sensor.other", "unavailable", {"device_class": "battery"})
-    flow = await home.config_entries.flow.async_init(c.DOMAIN, context={"source": "user"})
-    flow = await go(home, flow, {**BATTERY, c.SOC: "sensor.other"})
-    assert flow["errors"] == {c.SOC: "no_soc"}
+    home.states.async_set("sensor.other", "20", {"unit_of_measurement": "%"})
+    flow = await pair(home)
     flow = await go(home, flow, BATTERY)
     flow = await go(home, flow, {"next_step_id": "price_sensor"})
-    flow = await go(home, flow, {**SENSOR, c.PRICE_SENSORS: ["sensor.soc"]})
+    flow = await go(home, flow, {**SENSOR, c.PRICE_SENSORS: ["sensor.other"]})
     assert flow["errors"] == {c.PRICE_SENSORS: "no_forecast"}
 
 
@@ -91,20 +98,25 @@ async def test_fixed_day_and_night_price(home):
     assert f["buy"][27:29] == [0.15, 0.30] and len(f["buy"]) == 144
 
 
-async def test_new_plan_every_quarter_and_recovery(home, freezer):
+async def test_new_plan_every_quarter_and_recovery(home, freezer, growatt):
     entry = await setup(home)
-    first = home.states.get("sensor.battery_planner_planned_mode").attributes["forecast"]["begin"]
-    home.states.async_set("sensor.soc", "unavailable")
-    freezer.tick(timedelta(minutes=8, seconds=3))
-    async_fire_time_changed(home)
-    await home.async_block_till_done(wait_background_tasks=True)
-    assert home.states.get("sensor.battery_planner_planned_mode").state == "unavailable"
-    home.states.async_set("sensor.soc", "50")
-    freezer.tick(timedelta(minutes=15))
-    async_fire_time_changed(home)
-    await home.async_block_till_done(wait_background_tasks=True)
-    f = home.states.get("sensor.battery_planner_planned_mode").attributes["forecast"]
-    assert f["begin"] > first and f["soc"][0] == 50
+    sensor = "sensor.battery_planner_planned_mode"
+    first = home.states.get(sensor).attributes["forecast"]["begin"]
+
+    async def wait(**time):
+        freezer.tick(timedelta(**time))
+        async_fire_time_changed(home)
+        await home.async_block_till_done(wait_background_tasks=True)
+
+    growatt.problem = 5
+    await wait(minutes=8, seconds=3)
+    assert home.states.get(sensor).attributes["forecast"]["begin"] > first  # A short outage is no problem.
+    await wait(minutes=45)
+    assert home.states.get(sensor).state == "unavailable"
+    growatt.problem, growatt.soc = None, 50
+    await wait(minutes=15)
+    assert home.states.get(sensor).attributes["forecast"]["soc"][0] == 50
+    assert home.states.get("sensor.battery_planner_battery_level").state == "50.0"
     assert await home.config_entries.async_unload(entry.entry_id)
 
 
@@ -158,16 +170,12 @@ async def test_options_change_one_part_and_reload(home):
 
 async def test_same_battery_twice(home):
     await setup(home)
-    flow = await home.config_entries.flow.async_init(c.DOMAIN, context={"source": "user"})
-    assert (await go(home, flow, BATTERY))["reason"] == "already_configured"
+    assert (await pair(home))["reason"] == "already_configured"
 
 
-async def test_never_calls_anything_on_the_inverter(home):
-    from unittest.mock import patch
-
-    with patch("homeassistant.core.ServiceRegistry.async_call") as call:
-        await setup(home)
-    call.assert_not_called()
+async def test_never_changes_the_inverter_by_itself(home, growatt):
+    await setup(home)
+    assert growatt.writes == []
 
 
 async def test_house_profile_splits_weekends(home):
@@ -177,23 +185,64 @@ async def test_house_profile_splits_weekends(home):
     assert profile[False, 8] == 1.0 and profile[True, 8] == 3.0 and (False, 9) not in profile
 
 
-async def test_needs_the_growatt_integration(hass):
-    flow = await hass.config_entries.flow.async_init(c.DOMAIN, context={"source": "user"})
-    assert flow["type"] is FlowResultType.ABORT and flow["reason"] == "no_growatt"
-
-
-async def test_fills_in_the_growatt_battery(home):
-    from homeassistant.helpers import entity_registry as er
-
-    registry = er.async_get(home)
-    load = registry.async_get_or_create("sensor", "growatt_server", "x-load", translation_key="storage_load_percentage").entity_id
-    home.states.async_set(load, "5", {"device_class": "battery"})
-    soc = registry.async_get_or_create("sensor", "growatt_server", "x-soc").entity_id
-    limit = registry.async_get_or_create(
-        "number", "growatt_server", "x-limit", translation_key="battery_discharge_soc_limit_on_grid"
-    ).entity_id
-    home.states.async_set(soc, "40", {"device_class": "battery"})
-    home.states.async_set(limit, "15")
-    flow = await home.config_entries.flow.async_init(c.DOMAIN, context={"source": "user"})
+async def test_token_fills_in_the_battery_and_is_kept_out_of_the_options(home):
+    flow = await pair(home, " good ")
     filled = {str(k): (k.description or {}).get("suggested_value") for k in flow["data_schema"].schema}
-    assert filled[c.SOC] == soc and filled[c.MIN_SOC] == 15
+    assert (filled[c.CAPACITY], filled[c.CHARGE_KW], filled[c.DISCHARGE_KW], filled[c.MIN_SOC]) == (20, 10, 10, 12)
+    home.config_entries.flow.async_abort(flow["flow_id"])
+    entry = await setup(home)
+    assert entry.data == {c.TOKEN: "good", c.SERVER: "https://openapi.growatt.com", c.SERIAL: "ABC", c.DEVICE_TYPE: "min"}
+    assert "good" not in str(entry.options)
+
+
+async def test_finds_the_server_of_another_region(home, growatt):
+    growatt.server = "https://openapi-au.growatt.com"
+    assert (await setup(home)).data[c.SERVER] == growatt.server
+
+
+@pytest.mark.parametrize(
+    ("problem", "devices", "error"),
+    [
+        (2, None, {c.TOKEN: "invalid_token"}),
+        (102, None, {"base": "too_often"}),
+        (NoConnection("x"), None, {"base": "cannot_connect"}),
+        (None, [], {c.TOKEN: "no_battery"}),
+    ],
+)
+async def test_pairing_errors_can_be_corrected(home, growatt, problem, devices, error):
+    good = growatt.devices
+    growatt.problem, growatt.devices = problem, good if devices is None else devices
+    flow = await pair(home)
+    assert flow["errors"] == error
+    growatt.problem, growatt.devices = None, good
+    assert (await go(home, flow, {c.TOKEN: "good"}))["step_id"] == "battery"
+
+
+async def test_choice_between_two_batteries(home, growatt):
+    growatt.devices.append({"deviceSn": "DEF", "deviceType": "min"})
+    flow = await pair(home)
+    assert flow["step_id"] == "device"
+    assert (await go(home, flow, {c.SERIAL: "DEF"}))["step_id"] == "battery"
+
+
+async def test_new_token(home, growatt, freezer):
+    entry = await setup(home)
+    growatt.token = "new"
+    freezer.tick(timedelta(minutes=15))
+    async_fire_time_changed(home)
+    await home.async_block_till_done(wait_background_tasks=True)
+    flow = home.config_entries.flow.async_progress()[0]
+    assert flow["step_id"] == "reauth_confirm"
+    assert (await go(home, flow, {c.TOKEN: "good"}))["errors"] == {c.TOKEN: "invalid_token"}
+    assert (await go(home, flow, {c.TOKEN: "new"}))["reason"] == "reauth_successful"
+    await home.async_block_till_done()
+    assert entry.data[c.TOKEN] == "new" and entry.state is ConfigEntryState.LOADED
+
+
+async def test_token_never_shows_up_in_an_error(hass, aioclient_mock, monkeypatch):
+    monkeypatch.setattr(GrowattCloud, "_request", REAL_REQUEST)
+    aioclient_mock.post("https://x/v4/new-api/queryDeviceList", exc=ClientError("https://x/?token=SECRET"))
+    cloud = GrowattCloud(async_get_clientsession(hass), "SECRET", "https://x")
+    with pytest.raises(NoConnection) as err:
+        await cloud.batteries()
+    assert "SECRET" not in str(err.value) and err.value.__suppress_context__

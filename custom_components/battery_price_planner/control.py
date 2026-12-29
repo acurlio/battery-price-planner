@@ -1,14 +1,14 @@
-"""Carry out the plan on a Growatt inverter, through Home Assistant's own Growatt integration.
+"""Carry out the plan with Growatt's remote control (VPP), through the Growatt cloud.
 
-How each mode is made (MIN, MOD and MID models with an API token):
+Found on a MOD 10KTL3-HU with an APX battery, 30 December 2026:
 
-* self       load first, which is what the inverter does without a time segment
-* hold       load first with the discharge power at 0; solar surplus is still stored
-* charge     a battery first segment, with charging from the grid switched on
-* discharge  a grid first segment
+* With remote control on and no power command, the battery covers the house: normal use.
+* A power command starts when its *duration* is written, so that comes last.
+* While remote control is on, Growatt's own schedule waits. It continues within seconds after remote
+  control is switched off, and is not changed.
 
-A segment never lasts longer than the planned block, so it ends by itself if Home Assistant stops.
-The settings found at the start are saved to disk and put back when control ends.
+A power command never lasts longer than the planned block. The settings found at the start are saved
+to disk and put back when control ends.
 """
 
 from __future__ import annotations
@@ -20,9 +20,8 @@ from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
@@ -34,38 +33,22 @@ if TYPE_CHECKING:
     from .coordinator import PlannerCoordinator
 
 _LOGGER = logging.getLogger(__name__)
-OWN_SEGMENT = 1
+AUTHORITY, REMOTE, MINUTES, POWER = 1, 25, 26, 27  # Numbers of the settings.
 MAX_FAILURES = 4
 MAX_OVERRULED = 3
-BATT_MODE = {Mode.CHARGE: "battery_first", Mode.DISCHARGE: "grid_first"}
-type Segment = dict[str, Any]
-
-
-def growatt_controls(hass: HomeAssistant, soc_sensor: str) -> dict[str, str] | None:
-    """The device and settings that belong to this battery, or None if they cannot be changed."""
-    registry = er.async_get(hass)
-    soc = registry.async_get(soc_sensor)
-    if soc is None or soc.device_id is None:
-        return None
-    found = {"device": soc.device_id}
-    for entity in er.async_entries_for_device(registry, soc.device_id):
-        if entity.platform == c.GROWATT and entity.translation_key == "battery_discharge_power_limit":
-            found["discharge"] = entity.entity_id
-        elif entity.platform == c.GROWATT and entity.translation_key == "ac_charge":
-            found["grid_charge"] = entity.entity_id
-    return found if len(found) == 3 else None
+PERCENT = {Mode.CHARGE: 100, Mode.DISCHARGE: -100, Mode.HOLD: 0}
 
 
 class GrowattControl:
-    def __init__(self, coordinator: PlannerCoordinator, controls: dict[str, str]) -> None:
-        self.hass, self.coordinator, self.controls = coordinator.hass, coordinator, controls
+    def __init__(self, coordinator: PlannerCoordinator) -> None:
+        self.hass, self.coordinator, self.cloud = coordinator.hass, coordinator, coordinator.cloud
         self.active = False
-        self._saved: dict[str, Any] | None = None
+        self._saved: dict[str, int] | None = None
         self._entry_id = coordinator.config_entry.entry_id
         self._store: Store[dict[str, Any]] = Store(self.hass, 1, f"{c.DOMAIN}.{self._entry_id}")
         self._lock = asyncio.Lock()
         self._failures = self._overruled = 0
-        self._sent: tuple[Any, ...] | None = None
+        self._sent: tuple[Mode, datetime] | None = None
         self._checked: datetime | None = None
 
     async def start(self) -> None:
@@ -94,6 +77,7 @@ class GrowattControl:
                 elif self._saved:
                     await self._put_back()
             except HomeAssistantError as err:
+                self._sent = None  # Not everything may have arrived.
                 self._failures += 1
                 _LOGGER.warning("Could not change the inverter (attempt %s): %s", self._failures, err)
                 if self.active and self._failures >= MAX_FAILURES:
@@ -154,35 +138,6 @@ class GrowattControl:
     async def _save(self) -> None:
         await self._store.async_save({"active": self.active, "saved": self._saved})
 
-    async def _read(self) -> dict[str, Any]:
-        answer = await self.hass.services.async_call(
-            c.GROWATT, "read_time_segments", {"device_id": self.controls["device"]}, blocking=True, return_response=True
-        )
-        power, grid = (self.hass.states.get(self.controls[key]) for key in ("discharge", "grid_charge"))
-        try:
-            return {
-                "discharge": round(float(power.state)),
-                "grid_charge": {"on": True, "off": False}[grid.state],
-                "segments": {str(s["segment_id"]): s for s in answer["time_segments"]},
-            }
-        except (AttributeError, KeyError, TypeError, ValueError) as err:
-            raise HomeAssistantError("The inverter settings are not available") from err
-
-    async def _set_discharge(self, now: dict[str, Any], value: int) -> None:
-        if now["discharge"] != value:
-            await self.hass.services.async_call(
-                "number", "set_value", {"entity_id": self.controls["discharge"], "value": value}, blocking=True
-            )
-
-    async def _set_grid_charge(self, now: dict[str, Any], value: bool) -> None:
-        if now["grid_charge"] != value:
-            service = "turn_on" if value else "turn_off"
-            await self.hass.services.async_call("switch", service, {"entity_id": self.controls["grid_charge"]}, blocking=True)
-
-    async def _set_segment(self, segment: Segment) -> None:
-        data = {key: segment[key] for key in ("segment_id", "batt_mode", "start_time", "end_time", "enabled")}
-        await self.hass.services.async_call(c.GROWATT, "update_time_segment", {"device_id": self.controls["device"], **data}, blocking=True)
-
     def _wanted(self) -> tuple[Mode, datetime, datetime]:
         """What the battery should do now, and until when."""
         begin = dt_util.utcnow()
@@ -197,67 +152,51 @@ class GrowattControl:
                     elif mode is Mode.DISCHARGE and not s[c.BATTERY_EXPORT]:
                         mode = Mode.SELF
                     return mode, begin, end
-        return Mode.SELF, begin, begin + c.SLOT  # Without a plan the inverter does its normal work.
+        return Mode.SELF, begin, begin + c.SLOT  # Without a plan the battery does its normal work.
 
     async def _apply(self) -> None:
-        now = await self._read()
         if self._saved is None:
-            self._saved = now
+            self._saved = {str(n): await self.cloud.read(n) for n in (AUTHORITY, REMOTE, MINUTES, POWER)}
             await self._save()
+            if self._saved[str(AUTHORITY)] != 1:
+                await self.cloud.write(AUTHORITY, 1)
+        await self._watch()
         mode, begin, end = self._wanted()
-        own = now["segments"][str(OWN_SEGMENT)]
-        self._watch(now, own, begin)
-
-        normal = self._saved["discharge"] or 100
-        await self._set_discharge(now, 0 if mode is Mode.HOLD else normal)
-        if mode is Mode.CHARGE:
-            await self._set_grid_charge(now, True)
-        for key, segment in now["segments"].items():
-            if key != str(OWN_SEGMENT) and segment["enabled"]:
-                await self._set_segment({**segment, "enabled": False})
-
-        if mode in BATT_MODE:
-            start = dt_util.as_local(begin)
-            midnight = dt_util.start_of_local_day(start) + timedelta(days=1)
-            last = (min(dt_util.as_local(end), midnight) - timedelta(minutes=1)).strftime("%H:%M")
-            needed = (min(dt_util.as_local(begin + c.SLOT), midnight) - timedelta(minutes=1)).strftime("%H:%M")
-            first = start.strftime("%H:%M")
-            # Leave a segment that still covers this quarter alone, to keep the number of changes low.
-            fits = own["enabled"] and own["batt_mode"] == BATT_MODE[mode] and own["start_time"] <= first and own["end_time"] >= needed
-            if not fits:
-                own = {"segment_id": OWN_SEGMENT, "batt_mode": BATT_MODE[mode], "start_time": first, "end_time": last, "enabled": True}
-                await self._set_segment(own)
-        elif own["enabled"]:
-            own = {**own, "enabled": False}
-            await self._set_segment(own)
-        self._sent = (0 if mode is Mode.HOLD else normal, own["enabled"], own["batt_mode"] if own["enabled"] else None)
-
-    def _watch(self, now: dict[str, Any], own: Segment, begin: datetime) -> None:
-        """Notice another system that keeps changing the same settings."""
-        if self._sent is None or self._checked == begin:
+        if self._sent and self._sent[0] is mode and (mode is Mode.SELF or self._sent[1] >= begin + c.SLOT):
             return
-        self._checked = begin
-        found = (now["discharge"], own["enabled"], own["batt_mode"] if own["enabled"] else None)
-        self._overruled = 0 if found == self._sent else self._overruled + 1
+        if mode is Mode.SELF:
+            # Off and on again ends a power command that is still running.
+            await self.cloud.write(REMOTE, 0)
+            await self.cloud.write(REMOTE, 1)
+        else:
+            if self._sent is None:
+                await self.cloud.write(REMOTE, 1)
+            await self.cloud.write(POWER, PERCENT[mode])
+            # One minute extra, so that the next command arrives in time.
+            minutes = -((dt_util.utcnow() - end) // timedelta(minutes=1)) + 1
+            await self.cloud.write(MINUTES, max(1, min(1440, minutes)))
+        self._sent = mode, end
+
+    async def _watch(self) -> None:
+        """Notice another system that keeps changing the same settings."""
+        slot = self._wanted()[1]
+        if self._sent is None or self._checked == slot:
+            return
+        self._checked = slot
+        mode = self._sent[0]
+        same = await self.cloud.read(REMOTE) == 1 and (mode is Mode.SELF or await self.cloud.read(POWER) == PERCENT[mode])
+        self._overruled = 0 if same else self._overruled + 1
+        if not same:
+            self._sent = None
 
     async def _put_back(self) -> None:
         if self._saved is None:
             return
-        now, saved = await self._read(), self._saved
-        await self._set_discharge(now, saved["discharge"])
-        await self._set_grid_charge(now, saved["grid_charge"])
-        keys = ("batt_mode", "start_time", "end_time", "enabled")
-        for key, old in saved["segments"].items():
-            current = now["segments"][key]
-            if all(current[k] == old[k] for k in keys):
-                continue
-            try:
-                await self._set_segment(old)
-            except HomeAssistantError:
-                # Growatt may refuse an empty segment. Switching it off has the same effect.
-                if old["enabled"]:
-                    raise
-                if current["enabled"]:
-                    await self._set_segment({**current, "enabled": False})
+        await self.cloud.write(REMOTE, 0)  # First, because this hands the battery back at once.
+        await self.cloud.write(POWER, self._saved[str(POWER)])
+        await self.cloud.write(MINUTES, self._saved[str(MINUTES)])
+        for number in (REMOTE, AUTHORITY):
+            if self._saved[str(number)] != (0 if number == REMOTE else 1):
+                await self.cloud.write(number, self._saved[str(number)])
         self._saved = self._sent = None
         await self._save()

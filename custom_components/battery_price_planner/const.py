@@ -4,11 +4,14 @@ from datetime import timedelta
 from typing import Final
 
 DOMAIN: Final = "battery_price_planner"
-GROWATT: Final = "growatt_server"
 SLOT: Final = timedelta(minutes=15)
 HORIZON: Final = timedelta(hours=48)
 
-SOC: Final = "soc_sensor"
+TOKEN: Final = "token"
+SERVER: Final = "server"
+SERIAL: Final = "serial"
+DEVICE_TYPE: Final = "device_type"
+
 CAPACITY: Final = "capacity_kwh"
 CHARGE_KW: Final = "max_charge_kw"
 DISCHARGE_KW: Final = "max_discharge_kw"

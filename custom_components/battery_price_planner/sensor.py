@@ -8,7 +8,8 @@ from datetime import datetime
 from typing import Any
 
 import voluptuous as vol
-from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorEntityDescription
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorEntityDescription, SensorStateClass
+from homeassistant.const import PERCENTAGE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
@@ -63,6 +64,14 @@ SENSORS = (
         device_class=SensorDeviceClass.TIMESTAMP,
         value=lambda d: b[0] if (b := _next_block(d)) else None,
         extra=lambda d: {"mode": b[2] if (b := _next_block(d)) else None},
+    ),
+    PlannerSensorDescription(
+        key="battery_level",
+        translation_key="battery_level",
+        device_class=SensorDeviceClass.BATTERY,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=PERCENTAGE,
+        value=lambda d: round(d.soc * 100, 1),
     ),
     PlannerSensorDescription(
         key="expected_saving",

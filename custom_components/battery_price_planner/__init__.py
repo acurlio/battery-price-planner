@@ -12,8 +12,8 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
-from .const import ALLOW_CONTROL, DOMAIN, SOC
-from .control import GrowattControl, growatt_controls
+from .const import ALLOW_CONTROL, DOMAIN
+from .control import GrowattControl
 from .coordinator import PlannerCoordinator, PlannerEntry
 
 PLATFORMS = [Platform.SENSOR, Platform.SWITCH]
@@ -35,8 +35,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: PlannerEntry) -> bool:
     coordinator = PlannerCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
-    if entry.options.get(ALLOW_CONTROL) and (controls := growatt_controls(hass, entry.options[SOC])):
-        coordinator.control = GrowattControl(coordinator, controls)
+    if entry.options.get(ALLOW_CONTROL):
+        coordinator.control = GrowattControl(coordinator)
     coordinator.start()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_reload))
