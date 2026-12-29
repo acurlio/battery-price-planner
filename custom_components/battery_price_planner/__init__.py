@@ -12,10 +12,11 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
-from .const import DOMAIN
+from .const import ALLOW_CONTROL, DOMAIN, SOC
+from .control import GrowattControl, growatt_controls
 from .coordinator import PlannerCoordinator, PlannerEntry
 
-PLATFORMS = [Platform.SENSOR]
+PLATFORMS = [Platform.SENSOR, Platform.SWITCH]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
@@ -34,9 +35,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: PlannerEntry) -> bool:
     coordinator = PlannerCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
+    if entry.options.get(ALLOW_CONTROL) and (controls := growatt_controls(hass, entry.options[SOC])):
+        coordinator.control = GrowattControl(coordinator, controls)
     coordinator.start()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_reload))
+    if coordinator.control:
+        await coordinator.control.start()
     return True
 
 
@@ -45,4 +50,6 @@ async def _reload(hass: HomeAssistant, entry: PlannerEntry) -> None:
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: PlannerEntry) -> bool:
+    if control := entry.runtime_data.control:
+        await control.pause()
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)

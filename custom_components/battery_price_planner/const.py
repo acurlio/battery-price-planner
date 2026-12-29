@@ -17,6 +17,7 @@ EFFICIENCY: Final = "round_trip_efficiency"
 WEAR: Final = "wear_per_kwh"
 GRID_CHARGE: Final = "allow_grid_charge"
 BATTERY_EXPORT: Final = "allow_battery_export"
+ALLOW_CONTROL: Final = "allow_control"
 
 PRICE_SOURCE: Final = "price_source"  # "sensor", "fixed" or "integration".
 PRICE_SENSORS: Final = "price_sensors"

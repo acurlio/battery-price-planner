@@ -23,6 +23,7 @@ from homeassistant.helpers.selector import (
 )
 
 from . import const as c
+from .control import growatt_controls
 from .core.prices import PriceError
 from .core.tariff import ExportMode
 from .sources import forecast_sensors, points_from_integration, points_from_sensors, price_integrations, solar_platforms, state_of_charge
@@ -39,6 +40,7 @@ DEFAULTS: dict[str, Any] = {
     c.WEAR: 0.0,
     c.GRID_CHARGE: True,
     c.BATTERY_EXPORT: True,
+    c.ALLOW_CONTROL: False,
     c.BUY_FACTOR: 1.0,
     c.BUY_OFFSET: 0.0,
     c.WEEKEND_NIGHT: False,
@@ -270,7 +272,17 @@ class PlannerOptionsFlow(_Steps, OptionsFlow):
         self.settings = dict(entry.options)
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        return self.async_show_menu(step_id="init", menu_options=["battery", "prices", "export", "house"])
+        return self.async_show_menu(step_id="init", menu_options=["battery", "prices", "export", "house", "control"])
+
+    async def async_step_control(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        errors = {}
+        if user_input is not None:
+            if user_input[c.ALLOW_CONTROL] and growatt_controls(self.hass, self.settings[c.SOC]) is None:
+                errors["base"] = "not_supported"
+            else:
+                self.settings.update(user_input)
+                return await self._done("control")
+        return self._form("control", {vol.Required(c.ALLOW_CONTROL): BooleanSelector()}, errors)
 
     async def _done(self, step: str) -> ConfigFlowResult:
         return self.async_create_entry(data=self.settings)

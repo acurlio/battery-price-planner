@@ -131,7 +131,8 @@
           "battery": "Battery",
           "prices": "Electricity prices",
           "export": "Selling to the grid",
-          "house": "Your home"
+          "house": "Your home",
+          "control": "Control (experimental)"
         }
       },
       "battery": {
@@ -244,12 +245,20 @@
         "data_description": {
           "export_offset": "A bonus from your supplier. Use a negative number for a fee."
         }
+      },
+      "control": {
+        "title": "Control your battery",
+        "description": "Experimental. This adds a switch, which starts turned off. While it is on, the plan changes your inverter: time segments, discharge power and charging from the grid. Your own settings are put back when you turn it off.\n\nFirst turn off any other control, such as Growatt's smart schedule or your energy supplier. Two systems at once will work against each other.",
+        "data": {
+          "allow_control": "No other system controls my battery, add the switch"
+        }
       }
     },
     "error": {
       "no_soc": "This sensor has no percentage right now.",
       "no_forecast": "This sensor has no prices for the coming hours.",
-      "no_answer": "The integration did not return any prices. Try again later."
+      "no_answer": "The integration did not return any prices. Try again later.",
+      "not_supported": "This inverter cannot be controlled. You need a MIN, MOD or MID model, and the Growatt integration set up with an API token."
     }
   },
   "entity": {
@@ -280,6 +289,11 @@
       "expected_saving": {
         "name": "Expected saving"
       }
+    },
+    "switch": {
+      "control": {
+        "name": "Control battery"
+      }
     }
   },
   "exceptions": {
@@ -288,6 +302,16 @@
     },
     "no_prices": {
       "message": "There are no electricity prices for the coming hours."
+    }
+  },
+  "issues": {
+    "control_failed": {
+      "title": "Battery control has stopped",
+      "description": "Changing the inverter failed several times in a row. The planner now only watches. Check in the Growatt app that your settings are right. The Home Assistant log shows the cause."
+    },
+    "overruled": {
+      "title": "Something else controls your battery",
+      "description": "The settings of your inverter kept changing, so the planner has stopped to avoid working against another system. Turn off the other control, such as a smart schedule in the Growatt app or your energy supplier. Then turn the switch on again."
     }
   }
 }

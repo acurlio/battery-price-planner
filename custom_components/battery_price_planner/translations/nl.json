@@ -131,7 +131,8 @@
           "battery": "Batterij",
           "prices": "Stroomprijzen",
           "export": "Terugleveren",
-          "house": "Je huis"
+          "house": "Je huis",
+          "control": "Aansturen (experimenteel)"
         }
       },
       "battery": {
@@ -244,12 +245,20 @@
         "data_description": {
           "export_offset": "Een opslag van je leverancier. Gebruik een negatief getal voor kosten."
         }
+      },
+      "control": {
+        "title": "Je batterij aansturen",
+        "description": "Experimenteel. Je krijgt een schakelaar, die eerst uit staat. Zolang die aan staat, past het plan je omvormer aan: tijdvakken, ontlaadvermogen en laden vanaf het net. Je eigen instellingen komen terug als je hem uitzet.\n\nZet eerst andere aansturing uit, zoals het slimme schema van Growatt of je energieleverancier. Twee systemen tegelijk werken elkaar tegen.",
+        "data": {
+          "allow_control": "Geen ander systeem stuurt mijn batterij aan, voeg de schakelaar toe"
+        }
       }
     },
     "error": {
       "no_soc": "Deze sensor heeft nu geen percentage.",
       "no_forecast": "Deze sensor heeft geen prijzen voor de komende uren.",
-      "no_answer": "De integratie gaf geen prijzen terug. Probeer het later opnieuw."
+      "no_answer": "De integratie gaf geen prijzen terug. Probeer het later opnieuw.",
+      "not_supported": "Deze omvormer kan niet worden aangestuurd. Je hebt een MIN-, MOD- of MID-model nodig, en de Growatt-integratie ingesteld met een API-token."
     }
   },
   "entity": {
@@ -280,6 +289,11 @@
       "expected_saving": {
         "name": "Verwachte besparing"
       }
+    },
+    "switch": {
+      "control": {
+        "name": "Batterij aansturen"
+      }
     }
   },
   "exceptions": {
@@ -288,6 +302,16 @@
     },
     "no_prices": {
       "message": "Er zijn geen stroomprijzen voor de komende uren."
+    }
+  },
+  "issues": {
+    "control_failed": {
+      "title": "Aansturen van de batterij is gestopt",
+      "description": "Het aanpassen van de omvormer mislukte een paar keer achter elkaar. De planner kijkt nu alleen nog mee. Controleer in de Growatt-app of je instellingen kloppen. De oorzaak staat in het logboek van Home Assistant."
+    },
+    "overruled": {
+      "title": "Iets anders stuurt je batterij aan",
+      "description": "De instellingen van je omvormer veranderden steeds. De planner is gestopt om een ander systeem niet tegen te werken. Zet de andere aansturing uit, zoals een slim schema in de Growatt-app of je energieleverancier. Zet daarna de schakelaar weer aan."
     }
   }
 }

@@ -1,10 +1,10 @@
-# Battery Price Planner (working title)
+# Battery Price Planner
 
 A Home Assistant integration that plans when to charge and discharge a **Growatt** home battery, for any electricity price in any country.
 
 Only Growatt is supported for now.
 
-> **Status: early version, observe only.** It shows what it would do and what that should save. It does not send anything to your battery.
+> **Status: early version.** After setup it only watches: it shows what it would do and what that should save. Control of the battery is experimental, off by default, and has only been tested on a simulated inverter so far.
 
 ## What it does
 
@@ -36,10 +36,30 @@ Only Growatt is supported for now.
 | Next change | When the planned mode changes |
 | Expected saving | Compared with normal use of the battery, over the whole plan |
 
+## Control your battery (experimental)
+
+You need a MIN, MOD or MID model, and the Growatt integration set up with an **API token**. Other models can only use the plan.
+
+1. **Turn off every other control first**, such as Growatt's smart schedule or your energy supplier. Two systems at once work against each other.
+2. Go to the settings of the integration, choose **Control (experimental)** and confirm.
+3. Turn on the switch **Control battery**.
+
+| Plan | What it sets on the inverter |
+|---|---|
+| Normal use | Load first |
+| Hold | Load first, discharge power 0%. Solar surplus is still stored |
+| Charge | A battery first time segment, charging from the grid on |
+| Discharge | A grid first time segment |
+
+- It uses time segment 1 and switches other segments off while it is in control.
+- Your own settings are saved first. They are put back when you turn the switch off, and while Home Assistant restarts.
+- If Home Assistant stops suddenly, for example in a power cut, a segment ends by itself, but it repeats the next day until Home Assistant runs again. "Hold" does not end by itself: the battery then keeps charging but does not discharge.
+- It stops and tells you when changes keep failing, or when something else keeps changing the same settings.
+- Home Assistant and the inverter must use the same time zone.
+
 ## Planned
 
-1. A score against the best possible plan
-2. Control of the battery through Home Assistant's own Growatt integration, first as an experimental feature
+A score against the best possible plan.
 
 Not affiliated with Growatt.
 
@@ -50,4 +70,4 @@ pip install pytest-homeassistant-custom-component ruff tzdata
 pytest
 ```
 
-`core/` contains plain Python and never imports Home Assistant.
+`core/` contains plain Python and never imports Home Assistant. `control.py` is the only file that can change the inverter.

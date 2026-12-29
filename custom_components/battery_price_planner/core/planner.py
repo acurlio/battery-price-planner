@@ -4,9 +4,9 @@ The planner chooses between four modes that real inverters offer, rather than fr
 power levels, so a plan can always be carried out:
 
 * SELF       cover the house, store solar surplus (normal self-consumption)
-* HOLD       leave the battery alone and keep its energy for later
+* HOLD       keep the energy for later; solar surplus is still stored
 * CHARGE     charge at full power, from the grid where solar falls short
-* DISCHARGE  discharge at full power, exporting what the house does not use
+* DISCHARGE  discharge at full power, exporting what the house does not use; solar is sold, not stored
 """
 
 from __future__ import annotations
@@ -87,12 +87,14 @@ def step(b: Battery, s: Slot, energy: float, mode: Mode, hours: float) -> tuple[
     room = max(0.0, b.ceiling - energy) / b.charge_efficiency
     stock = max(0.0, energy - b.floor) * b.discharge_efficiency
     most_in, most_out = min(b.max_charge_kw * hours, room), min(b.max_discharge_kw * hours, stock)
-    if mode is Mode.SELF:
+    if mode is Mode.SELF or (mode is Mode.DISCHARGE and not b.allow_export):
         into, out = min(most_in, max(0.0, surplus)), min(most_out, max(0.0, -surplus))
+    elif mode is Mode.HOLD or (mode is Mode.CHARGE and not b.allow_grid_charge):
+        into = min(most_in, max(0.0, surplus))
     elif mode is Mode.CHARGE:
-        into = most_in if b.allow_grid_charge else min(most_in, max(0.0, surplus))
-    elif mode is Mode.DISCHARGE:
-        out = most_out if b.allow_export else min(most_out, max(0.0, -surplus))
+        into = most_in
+    else:
+        out = most_out
     grid = into - out - surplus
     taken = out / b.discharge_efficiency
     cost = grid * (s.buy if grid > 0 else s.sell) + taken * b.wear_per_kwh
@@ -143,11 +145,12 @@ def make_plan(
 
     def best(s: Slot, energy: float, after_mode: dict[Mode, list[float]]) -> dict[Mode | None, tuple[float, Mode]]:
         """The best choice for each mode that the battery can come from."""
+        kept = step(b, s, energy, Mode.HOLD, hours)[0]
         totals = {}
         for mode in Mode:
             after, _, cost = step(b, s, energy, mode, hours)
-            # A full battery is not charging and an empty one is not discharging.
-            idle = mode in (Mode.CHARGE, Mode.DISCHARGE) and abs(after - energy) < b.capacity_kwh / 1000
+            # A full battery is not charging. An empty one is not discharging, unless that sells solar.
+            idle = mode in (Mode.CHARGE, Mode.DISCHARGE) and abs(after - kept) < b.capacity_kwh / 1000
             totals[mode] = float("inf") if idle else cost + ahead(after_mode[mode], after)
         choice = Mode.SELF
         for mode in Mode:

@@ -16,6 +16,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from . import const as c
+from .control import GrowattControl
 from .core.planner import Battery, Plan, Slot, blocks, make_plan
 from .core.prices import PriceError, PricePoint, TariffBand, fixed_prices, resample
 from .core.tariff import ExportMode, ExportTariff
@@ -60,13 +61,14 @@ def battery_from(s: dict[str, Any]) -> Battery:
 
 
 class PlannerCoordinator(DataUpdateCoordinator[PlanData]):
-    """Reads everything, plans, and never touches the battery."""
+    """Reads everything and plans. Only `control` may touch the battery."""
 
     config_entry: PlannerEntry
 
     def __init__(self, hass: HomeAssistant, entry: PlannerEntry) -> None:
         super().__init__(hass, _LOGGER, config_entry=entry, name=entry.title, always_update=True)
         self.settings = dict(entry.options)
+        self.control: GrowattControl | None = None
         self._profile: dict[tuple[bool, int], float] = {}
         self._profile_at: datetime | None = None
         self._fetched: list[PricePoint] = []

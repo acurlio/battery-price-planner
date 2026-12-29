@@ -30,7 +30,6 @@ def _next_block(data: PlanData) -> tuple[datetime, datetime, str] | None:
 
 def _plan_attributes(data: PlanData) -> dict[str, Any]:
     return {
-        "observe_only": True,
         "plan": [{"start": a.isoformat(), "end": b.isoformat(), "mode": mode} for a, b, mode in data.blocks],
         # Columns instead of rows: the same numbers in a quarter of the space.
         "forecast": {
@@ -95,4 +94,8 @@ class PlannerSensor(CoordinatorEntity[PlannerCoordinator], SensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return self.entity_description.extra(self.coordinator.data)
+        extra = self.entity_description.extra(self.coordinator.data)
+        if self.entity_description.key == "planned_mode":
+            control = self.coordinator.control
+            extra["observe_only"] = not (control and control.active)
+        return extra

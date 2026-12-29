@@ -3,9 +3,9 @@ const TAG = 'battery-price-plan-card';
 const DOMAIN = 'battery_price_planner';
 const TEXT = {
   en: { title: 'Battery plan', self: 'Normal use', hold: 'Hold', charge: 'Charge', discharge: 'Discharge', until: 'until', then: 'then', price: 'Electricity price', level: 'Expected battery level',
-    tap: 'Tap the chart for details', buy: 'buy', sell: 'sell', full: 'full', observe: 'Observe only: this plan is not sent to your battery.', saves: 'Expected saving compared with normal use:', none: 'There is no plan right now.', missing: 'Choose the planned mode sensor.', name: 'Battery plan', about: 'Prices, plan and expected battery level' },
+    tap: 'Tap the chart for details', buy: 'buy', sell: 'sell', full: 'full', observe: 'Observe only: this plan is not sent to your battery.', control: 'This plan controls your battery.', saves: 'Expected saving compared with normal use:', none: 'There is no plan right now.', missing: 'Choose the planned mode sensor.', name: 'Battery plan', about: 'Prices, plan and expected battery level' },
   nl: { title: 'Batterijplan', self: 'Normaal gebruik', hold: 'Vasthouden', charge: 'Laden', discharge: 'Ontladen', until: 'tot', then: 'daarna', price: 'Stroomprijs', level: 'Verwacht batterijniveau',
-    tap: 'Tik op de grafiek voor details', buy: 'kopen', sell: 'verkopen', full: 'vol', observe: 'Meekijkstand: dit plan wordt niet naar je batterij gestuurd.', saves: 'Verwachte besparing vergeleken met normaal gebruik:', none: 'Er is nu geen plan.', missing: 'Kies de sensor met de geplande stand.', name: 'Batterijplan', about: 'Prijzen, plan en verwacht batterijniveau' },
+    tap: 'Tik op de grafiek voor details', buy: 'kopen', sell: 'verkopen', full: 'vol', observe: 'Meekijkstand: dit plan wordt niet naar je batterij gestuurd.', control: 'Dit plan stuurt je batterij aan.', saves: 'Verwachte besparing vergeleken met normaal gebruik:', none: 'Er is nu geen plan.', missing: 'Kies de sensor met de geplande stand.', name: 'Batterijplan', about: 'Prijzen, plan en verwacht batterijniveau' },
 };
 const words = (hass) => TEXT[(hass?.language || navigator.language || 'en').slice(0, 2)] || TEXT.en;
 const isPlan = (hass, id) => hass?.entities?.[id]?.platform === DOMAIN && Array.isArray(hass.states[id]?.attributes.forecast?.buy);
@@ -78,7 +78,7 @@ class PlanCard extends HTMLElement {
     this._hour12 = { 12: true, 24: false }[locale.time_format];
     this._$('.title').textContent = this._config.title || t.title;
     this._$('.body').style.display = f ? '' : 'none';
-    this._$('.observe').textContent = a?.observe_only ? t.observe : '';
+    this._$('.observe').textContent = a ? (a.observe_only === false ? t.control : t.observe) : '';
     this._f = f;
     if (!f) {
       this._$('.now').textContent = state ? t.none : t.missing;
