@@ -64,7 +64,8 @@ def _suggest_battery(hass: HomeAssistant) -> dict[str, Any]:
     """Fill in what a Growatt battery already tells Home Assistant."""
     found: dict[str, Any] = {}
     for entity in er.async_get(hass).entities.values():
-        if entity.platform != "growatt_server" or entity.disabled_by:
+        # Growatt also marks the load of a storage inverter as a battery percentage.
+        if entity.platform != c.GROWATT or entity.disabled_by or entity.translation_key == "storage_load_percentage":
             continue
         state = hass.states.get(entity.entity_id)
         if state is None:
@@ -106,7 +107,7 @@ class _Steps:
         elif c.SOC not in self.settings:
             self.settings.update(_suggest_battery(self.hass))
         fields = {
-            vol.Required(c.SOC): EntitySelector(EntitySelectorConfig(domain="sensor", device_class="battery")),
+            vol.Required(c.SOC): EntitySelector(EntitySelectorConfig(integration=c.GROWATT, domain="sensor", device_class="battery")),
             vol.Required(c.CAPACITY): _number(0.5, 1000, unit="kWh"),
             vol.Required(c.CHARGE_KW): _number(0.1, 500, unit="kW"),
             vol.Required(c.DISCHARGE_KW): _number(0.1, 500, unit="kW"),
@@ -242,6 +243,9 @@ class PlannerConfigFlow(_Steps, ConfigFlow, domain=c.DOMAIN):
         self.settings = {}
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        # Only Growatt for now. The planner itself does not depend on a brand.
+        if not self.hass.config_entries.async_loaded_entries(c.GROWATT):
+            return self.async_abort(reason="no_growatt")
         return await self.async_step_battery()
 
     async def _done(self, step: str) -> ConfigFlowResult:

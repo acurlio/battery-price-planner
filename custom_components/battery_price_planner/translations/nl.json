@@ -3,7 +3,7 @@
     "step": {
       "battery": {
         "title": "Batterij",
-        "description": "Bij een Growatt-batterij is zo veel mogelijk al ingevuld. Controleer de waarden.",
+        "description": "Zo veel mogelijk al ingevuld vanuit je Growatt-batterij. Controleer de waarden.",
         "data": {
           "soc_sensor": "Laadniveau",
           "capacity_kwh": "Capaciteit",
@@ -119,7 +119,8 @@
       "no_answer": "De integratie gaf geen prijzen terug. Probeer het later opnieuw."
     },
     "abort": {
-      "already_configured": "Deze batterij is al ingesteld."
+      "already_configured": "Deze batterij is al ingesteld.",
+      "no_growatt": "Stel eerst de Growatt-integratie in. Zonder die integratie kan de planner je batterij niet zien."
     }
   },
   "options": {
@@ -135,7 +136,7 @@
       },
       "battery": {
         "title": "Batterij",
-        "description": "Bij een Growatt-batterij is zo veel mogelijk al ingevuld. Controleer de waarden.",
+        "description": "Zo veel mogelijk al ingevuld vanuit je Growatt-batterij. Controleer de waarden.",
         "data": {
           "soc_sensor": "Laadniveau",
           "capacity_kwh": "Capaciteit",

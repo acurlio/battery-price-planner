@@ -175,3 +175,25 @@ async def test_house_profile_splits_weekends(home):
     rows = [{"start": (monday + timedelta(days=d)).timestamp(), "mean": 3.0 if d % 7 >= 5 else 1.0} for d in range(21)]
     profile = profile_from_rows(rows)
     assert profile[False, 8] == 1.0 and profile[True, 8] == 3.0 and (False, 9) not in profile
+
+
+async def test_needs_the_growatt_integration(hass):
+    flow = await hass.config_entries.flow.async_init(c.DOMAIN, context={"source": "user"})
+    assert flow["type"] is FlowResultType.ABORT and flow["reason"] == "no_growatt"
+
+
+async def test_fills_in_the_growatt_battery(home):
+    from homeassistant.helpers import entity_registry as er
+
+    registry = er.async_get(home)
+    load = registry.async_get_or_create("sensor", "growatt_server", "x-load", translation_key="storage_load_percentage").entity_id
+    home.states.async_set(load, "5", {"device_class": "battery"})
+    soc = registry.async_get_or_create("sensor", "growatt_server", "x-soc").entity_id
+    limit = registry.async_get_or_create(
+        "number", "growatt_server", "x-limit", translation_key="battery_discharge_soc_limit_on_grid"
+    ).entity_id
+    home.states.async_set(soc, "40", {"device_class": "battery"})
+    home.states.async_set(limit, "15")
+    flow = await home.config_entries.flow.async_init(c.DOMAIN, context={"source": "user"})
+    filled = {str(k): (k.description or {}).get("suggested_value") for k in flow["data_schema"].schema}
+    assert filled[c.SOC] == soc and filled[c.MIN_SOC] == 15

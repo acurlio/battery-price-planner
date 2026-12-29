@@ -1,6 +1,8 @@
 # Battery Price Planner (working title)
 
-A Home Assistant integration that plans when to charge and discharge a home battery, for any electricity price in any country.
+A Home Assistant integration that plans when to charge and discharge a **Growatt** home battery, for any electricity price in any country.
+
+Only Growatt is supported for now.
 
 > **Status: early version, observe only.** It shows what it would do and what that should save. It does not send anything to your battery.
 
@@ -22,7 +24,7 @@ A Home Assistant integration that plans when to charge and discharge a home batt
 
 ## What you need
 
-- A sensor with the state of charge of your battery, in percent. Any brand works.
+- A Growatt battery, set up in Home Assistant with the built-in **Growatt** integration.
 - A price sensor with the coming hours, one of the integrations above, or a fixed contract.
 - Optional: a sensor with the power that your house uses, and a solar forecast set up in the Energy dashboard.
 
@@ -37,7 +39,7 @@ A Home Assistant integration that plans when to charge and discharge a home batt
 ## Planned
 
 1. A score against the best possible plan
-2. Growatt control through Home Assistant's own Growatt integration, first as an experimental feature
+2. Control of the battery through Home Assistant's own Growatt integration, first as an experimental feature
 
 Not affiliated with Growatt.
 

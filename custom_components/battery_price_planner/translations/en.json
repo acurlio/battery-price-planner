@@ -3,7 +3,7 @@
     "step": {
       "battery": {
         "title": "Battery",
-        "description": "Growatt batteries are filled in where possible. Check the values.",
+        "description": "Filled in from your Growatt battery as far as possible. Check the values.",
         "data": {
           "soc_sensor": "State of charge",
           "capacity_kwh": "Capacity",
@@ -119,7 +119,8 @@
       "no_answer": "The integration did not return any prices. Try again later."
     },
     "abort": {
-      "already_configured": "This battery is already set up."
+      "already_configured": "This battery is already set up.",
+      "no_growatt": "Set up the Growatt integration first. Without it, the planner cannot see your battery."
     }
   },
   "options": {
@@ -135,7 +136,7 @@
       },
       "battery": {
         "title": "Battery",
-        "description": "Growatt batteries are filled in where possible. Check the values.",
+        "description": "Filled in from your Growatt battery as far as possible. Check the values.",
         "data": {
           "soc_sensor": "State of charge",
           "capacity_kwh": "Capacity",

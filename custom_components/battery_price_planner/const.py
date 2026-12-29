@@ -4,6 +4,7 @@ from datetime import timedelta
 from typing import Final
 
 DOMAIN: Final = "battery_price_planner"
+GROWATT: Final = "growatt_server"
 SLOT: Final = timedelta(minutes=15)
 HORIZON: Final = timedelta(hours=48)
 

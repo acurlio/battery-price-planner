@@ -4,7 +4,9 @@ from types import ModuleType
 from unittest.mock import patch
 
 import pytest
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 # The frontend itself is not needed to test this integration.
 if "hass_frontend" not in sys.modules:
@@ -79,4 +81,7 @@ async def home(hass, freezer):
     hass.states.async_set("sensor.price", "0.2", {"prices": rows(), "unit_of_measurement": "€/kWh"})
     hass.states.async_set("sensor.market", "0.1", {"prices": rows(0.4), "unit_of_measurement": "€/kWh"})
     hass.states.async_set("sensor.gas", "1.5", {"prices": rows(5), "unit_of_measurement": "€/m³"})
-    return hass
+    growatt = MockConfigEntry(domain="growatt_server", state=ConfigEntryState.LOADED)
+    growatt.add_to_hass(hass)
+    yield hass
+    growatt.mock_state(hass, ConfigEntryState.NOT_LOADED)
