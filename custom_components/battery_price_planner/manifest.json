@@ -2,12 +2,12 @@
   "domain": "battery_price_planner",
   "name": "Battery Price Planner",
   "after_dependencies": ["energy", "recorder"],
-  "codeowners": [],
+  "codeowners": ["@acurlio"],
   "config_flow": true,
   "dependencies": ["frontend", "http"],
-  "documentation": "https://github.com/OWNER/battery-price-planner",
+  "documentation": "https://github.com/acurlio/battery-price-planner",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/OWNER/battery-price-planner/issues",
+  "issue_tracker": "https://github.com/acurlio/battery-price-planner/issues",
   "version": "0.5.0"
 }
