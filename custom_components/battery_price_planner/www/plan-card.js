@@ -59,7 +59,7 @@ button:disabled { opacity: .5; cursor: default; }
 .block.discharge { background: var(--discharge); } .block.hold { background: var(--soft); } .block.self { background: var(--line); }
 .block.mine { box-shadow: 0 0 0 2px var(--card-background-color, #fff), 0 0 0 4px var(--ink); }
 .block.on::after { content: ''; position: absolute; left: 50%; bottom: -10px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--ink); }
-.busy .lane, .busy .panel { opacity: .6; }
+.soc, .price { transition: opacity .2s; } .busy .soc, .busy .price { opacity: .6; transition-delay: .4s; }
 .panel { margin-top: 12px; font-size: 14px; } .panel p { margin: 0 0 8px; color: var(--soft); } .panel p.what { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 .axis { position: relative; height: 18px; margin-top: 4px; font-size: 12px; color: var(--soft); font-variant-numeric: tabular-nums; }
@@ -84,7 +84,7 @@ class PlanCard extends HTMLElement {
       chart.addEventListener('pointerdown', point);
       this._$('.days').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { this._view = b.dataset.view; this._pick = this._selected = null; this._draw(this._drawn.state); } });
       this._$('.edit').addEventListener('click', () => { this._editing = !this._editing; this._selected = null; this._drawEdit(); });
-      this._$('.reset').addEventListener('click', () => { this._selected = null; this._act('reset_plan', {}); });
+      this._$('.reset').addEventListener('click', () => { this._selected = null; this._jobs = (this._jobs || []).filter((j) => j.started); this._change({ reset: true }); });
       this._$('.panel').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) this._press(b.dataset.do); });
       const lane = this._$('.lane');
       lane.addEventListener('pointerdown', (e) => this._grab(e));
@@ -141,6 +141,8 @@ class PlanCard extends HTMLElement {
       return;
     }
     const n = f.buy.length;
+    // After midnight the time line starts at another day. Forget what was not sent yet.
+    if (this._begin && +this._begin !== +new Date(f.begin)) { this._jobs = (this._jobs || []).filter((j) => j.started); this._selected = null; }
     this._begin = new Date(f.begin);
     this._at = (i) => new Date(+this._begin + i * f.minutes * 60000);
     const at = this._at, now = this._now;
@@ -226,16 +228,28 @@ class PlanCard extends HTMLElement {
     this._$('.edit').textContent = on ? t.done : t.edit;
     this._$('.lane').hidden = this._$('.panel').hidden = !on;
     if (!on) return;
-    const slot = (iso) => Math.round((new Date(iso) - this._begin) / 60000 / f.minutes);
-    const mine = (this._a.changes || []).map((c) => ({ from: slot(c.start), to: slot(c.end), mode: c.mode }));
-    this._blocks = this._a.plan.map((b) => ({ from: slot(b.start), to: slot(b.end), mode: b.mode }))
-      .map((b) => ({ ...b, mine: mine.some((c) => c.mode === b.mode && c.from < b.to && c.to > b.from) }))
-      .filter((b) => b.mine || b.mode === 'charge' || b.mode === 'discharge');
+    this._blocks = this._known();
+    // Show changes at once, before the new plan is there.
+    for (const { old, b, reset } of this._jobs || []) {
+      if (reset) continue;
+      const covers = (x, y) => y && x.mode === y.mode && x.from < y.to && x.to > y.from;
+      this._blocks = this._blocks.filter((x) => !covers(x, old) && !covers(x, b));
+      if (b) this._blocks.push(b);
+    }
     // Find the selected block again after a new plan.
-    if (this._selected) this._selected = this._blocks.find((b) => b.mode === this._selected.mode && b.from < this._selected.to && b.to > this._selected.from) || (this._busy ? this._selected : null);
+    if (this._selected && !this._blocks.includes(this._selected)) this._selected = this._blocks.find((b) => b.mode === this._selected.mode && b.from < this._selected.to && b.to > this._selected.from) || null;
     this._$('.lane').setAttribute('aria-label', t.lane);
     this._$('.lane').innerHTML = this._blocks.map((b, i) => (b.to <= from || b.from >= to ? '' : `<button class="block ${b.mode}${b.mine ? ' mine' : ''}${b === this._selected ? ' on' : ''}" data-i="${i}" aria-label="${this._label(b)}" style="left:${where(b.from)}%;width:${where(b.to) - where(b.from)}%"></button>`)).join('');
     this._panel();
+  }
+
+  // The blocks in the plan that Home Assistant has now.
+  _known() {
+    const a = this._hass.states[this._id]?.attributes, slot = (iso) => Math.round((new Date(iso) - this._begin) / 60000 / this._f.minutes);
+    const mine = (a?.changes || []).map((c) => ({ from: slot(c.start), to: slot(c.end), mode: c.mode }));
+    return (a?.plan || []).map((b) => ({ from: slot(b.start), to: slot(b.end), mode: b.mode }))
+      .map((b) => ({ ...b, mine: mine.some((c) => c.mode === b.mode && c.from < b.to && c.to > b.from) }))
+      .filter((b) => b.mine || b.mode === 'charge' || b.mode === 'discharge');
   }
 
   _label(b) {
@@ -244,67 +258,115 @@ class PlanCard extends HTMLElement {
   }
 
   _panel() {
-    const t = this._t, b = this._selected, n = this._f.buy.length, off = (x) => (x || this._busy ? 'disabled' : '');
+    const t = this._t, b = this._selected, n = this._f.buy.length, off = (x) => (x ? 'disabled' : '');
     const button = (action, text, disabled, extra = '') => `<button data-do="${action}" ${off(disabled)} ${extra}>${text}</button>`;
-    this._$('.panel').innerHTML = (this._error ? `<p role="alert">${t.failed}</p>` : '') + (b
+    const fresh = document.createElement('template'), panel = this._$('.panel');
+    fresh.innerHTML = (this._error ? `<p role="alert">${t.failed}</p>` : '') + (b
       ? `<p class="what" aria-live="polite">${this._label(b)}</p><div class="row">${['charge', 'discharge', 'hold', 'self'].map((m) => button(m, t[m], false, `aria-pressed="${m === b.mode}"`)).join('')}</div>
         <div class="row">${button('earlier', t.earlier, b.from <= this._now)}${button('later', t.later, b.to >= n)}${button('shorter', t.shorter, b.to - b.from < 2)}${button('longer', t.longer, b.to >= n)}${button('remove', t.remove)}</div>`
       : `<p>${t.hint}</p><div class="row">${button('add_charge', t.addc)}${button('add_discharge', t.addd)}</div>`);
+    // Keep the buttons that are there: a click on a button that is being replaced gets lost.
+    const old = [...panel.querySelectorAll('*')], next = [...fresh.content.querySelectorAll('*')];
+    if (old.length === next.length && old.every((el, i) => el.tagName === next[i].tagName && el.dataset.do === next[i].dataset.do)) {
+      old.forEach((el, i) => {
+        if (!el.children.length && el.textContent !== next[i].textContent) el.textContent = next[i].textContent;
+        if (el.tagName === 'BUTTON') el.disabled = next[i].disabled;
+        if (next[i].hasAttribute('aria-pressed')) el.setAttribute('aria-pressed', next[i].getAttribute('aria-pressed'));
+      });
+    } else panel.replaceChildren(fresh.content);
   }
 
   _select(b) { this._selected = b; this._error = false; this._drawEdit(); }
 
-  async _act(service, data) {
-    if (this._busy) return;
-    this._busy = true; this._error = false;
-    this.shadowRoot.querySelector('ha-card').classList.add('busy');
-    if (this._editing) this._panel();
-    const before = this._drawn.state;
-    try {
-      await this._hass.callService(DOMAIN, service, { entity_id: this._id, ...data });
-      // The answer can arrive before the new plan does.
-      for (let i = 0; i < 40 && this._drawn.state === before; i++) await new Promise((done) => setTimeout(done, 50));
-    } catch { this._error = true; }
-    this._busy = false;
-    this.shadowRoot.querySelector('ha-card').classList.remove('busy');
-    this._drawEdit();
+  // Changes wait in a row: { old, b } is a block before and after. No `old` adds it, no `b` removes it.
+  _change(job, wait = 0) {
+    const jobs = this._jobs = this._jobs || [], last = jobs[jobs.length - 1];
+    this._error = false;
+    if (job.b) job.b = { ...job.b, mine: true };
+    const joins = last && !last.started && last.b && last.b === job.old && (!last.old || last.old.mode === last.b.mode);
+    if (joins && last.old && (!job.b || job.b.mode === last.b.mode)) {
+      last.b = job.b; // Several steps in a row are one change.
+    } else if (joins && !last.old) {
+      if (job.b) last.b = job.b; else jobs.pop(); // It was not added yet.
+    } else {
+      if (last) last.due = 0;
+      jobs.push(job);
+    }
+    if (jobs.length) jobs[jobs.length - 1].due = Date.now() + wait;
+    if (!job.reset) this._selected = job.b || null;
+    if (job.b && (job.b.from >= this._range[1] || job.b.to <= this._range[0]) && this._view !== 'both') { this._view = 'both'; this._draw(this._drawn.state); } // Keep it in sight.
+    else this._drawEdit();
+    this._work();
   }
 
-  _place(old, from, to) {
-    this._selected = { ...old, from, to };
-    if (from >= this._range[1] || to <= this._range[0]) this._view = 'both'; // Keep it in sight.
-    return this._act('move_block', { block: this._at(old.from).toISOString(), start: this._at(from).toISOString(), end: this._at(to).toISOString() });
+  async _work() {
+    if (this._working) return;
+    this._working = true;
+    const card = this.shadowRoot.querySelector('ha-card');
+    while (this._jobs.length) {
+      const job = this._jobs[0], left = job.due - Date.now();
+      if (left > 0) { await new Promise((done) => setTimeout(done, Math.min(left, 50))); continue; }
+      job.started = true;
+      card.classList.add('busy');
+      const { old, b } = job, iso = (i) => this._at(i).toISOString(), before = this._hass.states[this._id];
+      const same = old && b && old.mode === b.mode && old.from === b.from && old.to === b.to;
+      try {
+        if (job.reset) await this._send('reset_plan', {});
+        else if (!b) await this._send('remove_block', { block: iso(old.from) });
+        else if (!old || old.mode !== b.mode) await this._send('set_block', { start: iso(b.from), end: iso(b.to), mode: b.mode });
+        else if (!same) await this._send('move_block', { block: iso(old.from), start: iso(b.from), end: iso(b.to) });
+        // The answer can arrive before the new plan does.
+        for (let i = 0; i < 40 && !same && this._hass.states[this._id] === before; i++) await new Promise((done) => setTimeout(done, 50));
+      } catch { this._error = true; this._jobs = []; }
+      if (this._jobs[0] === job) this._jobs.shift();
+      // The block can have joined a neighbour. Continue with the block as it is now.
+      const next = this._jobs[0];
+      if (next && b && next.old === b) {
+        const now = this._known().find((x) => x.mode === b.mode && x.from < b.to && x.to > b.from);
+        if (!now) this._jobs.shift();
+        else {
+          if (next.b) { next.b.from += now.from - b.from; next.b.to += now.to - b.to; }
+          next.old = now;
+        }
+      }
+      this._drawEdit();
+    }
+    card.classList.remove('busy');
+    this._working = false;
   }
+
+  _send(service, data) { return this._hass.callService(DOMAIN, service, { entity_id: this._id, ...data }); }
+
+  _place(old, from, to, wait) { this._change({ old, b: { ...old, from, to } }, wait); }
 
   _press(what) {
-    const b = this._selected, n = this._f.buy.length, iso = (i) => this._at(i).toISOString();
+    const b = this._selected, n = this._f.buy.length, wait = 400;
     if (what.startsWith('add_')) {
       // Suggest the cheapest or dearest free hour.
       const mode = what.slice(4), size = Math.min(n, 60 / this._f.minutes), sign = mode === 'charge' ? 1 : -1, price = mode === 'charge' ? this._f.buy : this._f.sell;
       let best = this._now, lowest = Infinity;
       const look = (first, last) => {
         for (let i = first; i + size <= last; i++) {
+          if (this._blocks.some((x) => x.from < i + size && x.to > i)) continue;
           if (this._f.mode.slice(i, i + size).some((m) => m === 'charge' || m === 'discharge')) continue;
           const sum = price.slice(i, i + size).reduce((x, y) => x + y, 0) * sign;
           if (sum < lowest) { lowest = sum; best = i; }
         }
       };
       look(Math.max(this._now, this._range[0]), this._range[1]);
-      if (lowest === Infinity) { look(this._now, n); this._view = 'both'; }
-      this._selected = { from: best, to: best + size, mode };
-      this._act('set_block', { start: iso(best), end: iso(best + size), mode });
+      if (lowest === Infinity) { look(this._now, n); }
+      this._change({ b: { from: best, to: best + size, mode } });
     } else if (!b) { return;
-    } else if (what === 'earlier') this._place(b, b.from - 1, b.to - 1);
-    else if (what === 'later') this._place(b, b.from + 1, b.to + 1);
-    else if (what === 'shorter') this._place(b, b.from, b.to - 1);
-    else if (what === 'longer') this._place(b, b.from, b.to + 1);
-    else if (what === 'remove') { this._selected = null; this._act('remove_block', { block: iso(b.from) }); }
-    else if (what !== b.mode) { this._selected = { ...b, mode: what }; this._act('set_block', { start: iso(b.from), end: iso(b.to), mode: what }); }
+    } else if (what === 'earlier') this._place(b, b.from - 1, b.to - 1, wait);
+    else if (what === 'later') this._place(b, b.from + 1, b.to + 1, wait);
+    else if (what === 'shorter') this._place(b, b.from, b.to - 1, wait);
+    else if (what === 'longer') this._place(b, b.from, b.to + 1, wait);
+    else if (what === 'remove') this._change({ old: b });
+    else if (what !== b.mode) this._change({ old: b, b: { ...b, mode: what } });
   }
 
   _grab(e) {
     const el = e.target.closest('.block');
-    if (this._busy) return;
     if (!el) { this._select(null); return; }
     e.preventDefault();
     this._select(this._blocks[el.dataset.i]);

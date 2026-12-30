@@ -101,6 +101,8 @@ class PlannerCoordinator(DataUpdateCoordinator[PlanData]):
         self._fetched: list[PricePoint] = []
         self._fetched_at: datetime | None = None
         self._changes: list[Change] = []
+        self._quick = False  # The user waits for an answer: use the battery level that is known.
+        self._plans: dict[str, tuple[Any, Plan]] = {}  # The last plans without changes, and their input.
         self._store: Store[list[dict[str, Any]]] = Store(hass, 1, f"{c.DOMAIN}.{entry.entry_id}.changes")
         # Level, buying and selling price at the start of each quarter of today.
         self._log: dict[datetime, list[float | None]] = {}
@@ -118,7 +120,11 @@ class PlannerCoordinator(DataUpdateCoordinator[PlanData]):
     async def _change(self, changes: list[Change]) -> None:
         self._changes = changes
         await self._store.async_save([x.as_dict() for x in changes])
-        await self.async_refresh()
+        self._quick = True
+        try:
+            await self.async_refresh()
+        finally:
+            self._quick = False
 
     def _span(self, start: datetime, end: datetime) -> tuple[datetime, datetime]:
         """Whole quarters, from now until the planner looks no further."""
@@ -182,7 +188,7 @@ class PlannerCoordinator(DataUpdateCoordinator[PlanData]):
 
     async def _state_of_charge(self, now: datetime) -> float:
         """Growatt has new numbers every five minutes. A short outage does not stop the planner."""
-        if self._soc is None or now - self._soc[1] >= timedelta(minutes=5):
+        if self._soc is None or now - self._soc[1] >= timedelta(minutes=20 if self._quick else 5):
             try:
                 if (soc := await self.cloud.state_of_charge()) is not None:
                     self._soc = soc, now
@@ -287,12 +293,19 @@ class PlannerCoordinator(DataUpdateCoordinator[PlanData]):
             def plan_with(allowed: list[frozenset[Mode] | None] | None) -> Plan:
                 return make_plan(battery_from(s), slots, soc=soc, switch_cost=switch_cost, current=current, allowed=allowed)
 
-            ideal = make_plan(battery_from(s), [*day, *slots], soc=level, switch_cost=switch_cost)
+            def remembered(name: str, key: Any, make: Callable[[], Plan]) -> Plan:
+                if name not in self._plans or self._plans[name][0] != key:
+                    self._plans[name] = key, make()
+                return self._plans[name][1]
+
+            whole = [*day, *slots]
+            ideal = remembered("ideal", (whole, level, switch_cost), lambda: make_plan(battery_from(s), whole, soc=level, switch_cost=switch_cost))
             best = [*[None] * first, *(p.mode for p in ideal.slots)][:today]
+            free = remembered("free", (slots, soc, switch_cost, current), lambda: plan_with(None))
             if not changes:
-                return plan_with(None), 0.0, best
+                return free, 0.0, best
             mine = plan_with(allowed_modes(changes, begin, count, c.SLOT))
-            return mine, max(0.0, plan_with(None).saving - mine.saving), best
+            return mine, max(0.0, free.saving - mine.saving), best
 
         plan, changes_cost, best = await self.hass.async_add_executor_job(work)
         return PlanData(begin, now, soc, slots, plan, changes, past, changes_cost, best)

@@ -9,8 +9,9 @@ from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.battery_price_planner import const as c
+from custom_components.battery_price_planner import coordinator
 from custom_components.battery_price_planner.config_flow import DEFAULTS
-from custom_components.battery_price_planner.core.planner import Mode
+from custom_components.battery_price_planner.core.planner import Mode, make_plan
 
 SWITCH = "switch.battery_planner_control_battery"
 START = {1: 1, 23: 12, 25: 0, 26: 15, 27: 9}
@@ -218,3 +219,19 @@ async def test_impossible_changes_are_refused(home, growatt):
     with pytest.raises(HomeAssistantError):
         await act(home, "remove_block", block=past.isoformat())
     assert home.states.get(PLANNED).attributes["changed"] is False
+
+
+async def test_change_is_quick(home, growatt, freezer, monkeypatch):
+    """No wait for the cloud, and no work that was done already."""
+    await add_planner(home)
+    now = dt_util.utcnow().replace(minute=0, second=0)
+    evening = now + timedelta(hours=6)
+    span = {"start": evening.isoformat(), "end": (evening + timedelta(hours=1)).isoformat()}
+    await act(home, "set_block", **span, mode="charge")
+    freezer.tick(timedelta(minutes=6))
+    growatt.asked.clear()
+    made = []
+    monkeypatch.setattr(coordinator, "make_plan", lambda *a, **k: made.append(1) or make_plan(*a, **k))
+    await act(home, "set_block", **span, mode="discharge")
+    assert growatt.asked == []
+    assert len(made) == 1
