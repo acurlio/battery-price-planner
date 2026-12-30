@@ -299,7 +299,9 @@ class PlannerCoordinator(DataUpdateCoordinator[PlanData]):
                 return self._plans[name][1]
 
             whole = [*day, *slots]
-            ideal = remembered("ideal", (whole, level, switch_cost), lambda: make_plan(battery_from(s), whole, soc=level, switch_cost=switch_cost))
+            ideal = remembered(
+                "ideal", (whole, level, switch_cost), lambda: make_plan(battery_from(s), whole, soc=level, switch_cost=switch_cost)
+            )
             best = [*[None] * first, *(p.mode for p in ideal.slots)][:today]
             free = remembered("free", (slots, soc, switch_cost, current), lambda: plan_with(None))
             if not changes:
