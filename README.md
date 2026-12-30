@@ -13,7 +13,8 @@ Only Growatt is supported for now.
 - **Fixed prices.** Day, night and weekend rates for contracts without changing prices.
 - **Export.** Net metering, a fixed amount, or a separate price sensor with a factor and a surcharge.
 - **A plan per quarter of an hour, up to 48 hours ahead.** Takes solar, house load, losses, wear and power limits into account. Can be told never to charge from the grid or never to export from the battery.
-- **A dashboard card** with prices, plan and expected battery level. In English and Dutch.
+- **A dashboard card** with prices, plan and expected battery level.
+- **Ten languages:** English, Dutch, German, French, Spanish, Italian, Polish, Swedish, Danish and Norwegian. It follows the language of Home Assistant. All but English and Dutch still need a check by a native speaker, and corrections are welcome.
 
 ## Install
 

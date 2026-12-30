@@ -1,4 +1,7 @@
+import json
+import re
 from datetime import timedelta
+from pathlib import Path
 
 import pytest
 from aiohttp import ClientError
@@ -144,17 +147,23 @@ async def test_nordpool_action_prices(home):
     nordpool.mock_state(home, ConfigEntryState.NOT_LOADED)
 
 
-async def test_translations_cover_every_field():
-    import json
-    from pathlib import Path
+def test_translations_are_complete():
+    folder = Path(c.__file__).parent
+    texts = {file.stem: json.loads(file.read_text()) for file in (folder / "translations").glob("*.json")}
 
-    folder = Path(c.__file__).parent / "translations"
+    def flat(node, path=""):
+        return {path: node} if not isinstance(node, dict) else {k: v for x, y in node.items() for k, v in flat(y, f"{path}.{x}").items()}
 
-    def keys(node, path=""):
-        return {path} if not isinstance(node, dict) else set().union(*(keys(v, f"{path}.{k}") for k, v in node.items()))
-
-    english, dutch = (keys(json.loads((folder / f"{x}.json").read_text())) for x in ("en", "nl"))
-    assert english == dutch
+    english = flat(texts["en"])
+    card = (folder / "www" / "plan-card.js").read_text()
+    lines = dict(re.findall(r"^  (\w\w): (\{.*\}),$", card, re.MULTILINE))
+    assert set(lines) == set(texts) and len(texts) == 10
+    for language, text in texts.items():
+        own = flat(text)
+        assert own.keys() == english.keys(), language
+        assert all(own[k].count("**") == v.count("**") and own[k].strip() for k, v in english.items()), language
+        words = json.loads(lines[language])
+        assert words.keys() == json.loads(lines["en"]).keys() and all(words.values()) and "{m}" in words["costs"]
 
 
 async def test_options_change_one_part_and_reload(home):

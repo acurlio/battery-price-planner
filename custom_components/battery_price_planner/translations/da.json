@@ -1,0 +1,411 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Tilslut dit Growatt-batteri",
+        "description": "Indtast dit API-token. Du finder det i appen **ShinePhone**: **Me**, dit brugernavn, **API Token**.",
+        "data": {
+          "token": "API-token"
+        },
+        "data_description": {
+          "token": "Det bliver i din Home Assistant og sendes kun til Growatt."
+        }
+      },
+      "device": {
+        "title": "Vælg dit batteri",
+        "description": "Din konto har flere invertere.",
+        "data": {
+          "serial": "Serienummer"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Growatt accepterer ikke længere dit token",
+        "description": "Indtast det aktuelle API-token fra appen **ShinePhone**.",
+        "data": {
+          "token": "API-token"
+        }
+      },
+      "battery": {
+        "title": "Batteri",
+        "description": "Udfyldt af Growatt så vidt muligt. Kontrollér værdierne.",
+        "data": {
+          "capacity_kwh": "Kapacitet",
+          "max_charge_kw": "Maksimal ladeeffekt",
+          "max_discharge_kw": "Maksimal afladeeffekt",
+          "min_soc": "Aflad aldrig til under",
+          "round_trip_efficiency": "Samlet virkningsgrad",
+          "wear_per_kwh": "Slidomkostning",
+          "allow_grid_charge": "Oplad fra elnettet",
+          "allow_battery_export": "Sælg strøm fra batteriet"
+        },
+        "data_description": {
+          "round_trip_efficiency": "Hvor meget af den lagrede energi der kommer ud igen. 85 til 90 % er almindeligt.",
+          "wear_per_kwh": "Omkostning pr. kWh, der tages ud af batteriet. Lad stå på 0 for at se bort fra slid.",
+          "allow_grid_charge": "Slå fra for kun at oplade med solstrøm.",
+          "allow_battery_export": "Slå fra for kun at bruge batteriet i dit eget hjem."
+        }
+      },
+      "price_sensor": {
+        "title": "Prissensor",
+        "description": "Vælg sensoren med dine elpriser for de kommende timer. Har dit elselskab særskilte sensorer for i dag og i morgen? Vælg begge.",
+        "data": {
+          "price_sensors": "Prissensorer",
+          "buy_factor": "Gang med",
+          "buy_offset": "Læg til pr. kWh"
+        },
+        "data_description": {
+          "buy_factor": "Til priser uden moms. Eksempel: 1,25 for 25 % moms. Lad stå på 1, hvis prisen allerede er komplet.",
+          "buy_offset": "Elafgift, nettarif og tillæg, der mangler i prisen. Lad stå på 0, hvis prisen allerede er komplet."
+        }
+      },
+      "price_integration": {
+        "title": "Prisintegration",
+        "description": "Disse integrationer giver priser uden en sensor. Priser fra Nord Pool er uden moms, afgifter og tariffer, så udfyld dem herunder.",
+        "data": {
+          "price_integration": "Integration",
+          "buy_factor": "Gang med",
+          "buy_offset": "Læg til pr. kWh"
+        },
+        "data_description": {
+          "buy_factor": "Til priser uden moms. Eksempel: 1,25 for 25 % moms.",
+          "buy_offset": "Elafgift, nettarif og tillæg, der mangler i prisen."
+        }
+      },
+      "price_fixed": {
+        "title": "Faste priser",
+        "description": "Til aftaler med én pris eller med dag- og natpris. Kun én pris? Indtast den to gange.",
+        "data": {
+          "day_price": "Dagpris",
+          "night_price": "Natpris",
+          "night_start": "Natten begynder kl.",
+          "night_end": "Natten slutter kl.",
+          "weekend_is_night": "Natpris hele weekenden"
+        },
+        "data_description": {}
+      },
+      "export": {
+        "title": "Salg til elnettet",
+        "description": "Hvad får du for strøm, du sender ud på elnettet?",
+        "menu_options": {
+          "export_net": "Det samme, som jeg betaler (nettoafregning)",
+          "export_fixed": "Et fast beløb eller ingenting",
+          "export_sensor": "En pris, der varierer, fra en sensor"
+        }
+      },
+      "house": {
+        "title": "Dit hjem",
+        "description": "Planlæggeren bruger dette til at forudsige, hvor meget strøm dit hjem skal bruge.",
+        "data": {
+          "load_sensor": "Hjemmets forbrug",
+          "daily_use_kwh": "Gennemsnitligt forbrug pr. dag",
+          "solar_forecasts": "Solprognose"
+        },
+        "data_description": {
+          "load_sensor": "Sensor med den effekt, dit hjem bruger, uden batteriet. Planlæggeren lærer dit mønster fra de seneste tre uger.",
+          "daily_use_kwh": "Bruges, når der ikke er en sensor eller for lidt historik.",
+          "solar_forecasts": "Lad feltet stå tomt, hvis du ikke har solceller."
+        }
+      },
+      "prices": {
+        "title": "Elpriser",
+        "description": "Hvor kommer dine priser fra?",
+        "menu_options": {
+          "price_integration": "Fra en integration, f.eks. Nord Pool eller Tibber",
+          "price_sensor": "Fra en prissensor",
+          "price_fixed": "Faste priser eller dag- og natpris"
+        }
+      },
+      "export_fixed": {
+        "title": "Fast beløb",
+        "description": "Indtast 0, hvis du ikke får noget.",
+        "data": {
+          "export_price": "Beløb pr. kWh"
+        }
+      },
+      "export_sensor": {
+        "title": "Sensor for salgsprisen",
+        "description": "En sensor med den rene markedspris kan også bruges.",
+        "data": {
+          "export_sensors": "Prissensorer",
+          "export_factor": "Gang med",
+          "export_offset": "Læg til pr. kWh"
+        },
+        "data_description": {
+          "export_offset": "En bonus fra dit elselskab. Brug et negativt tal for et gebyr."
+        }
+      }
+    },
+    "error": {
+      "no_forecast": "Denne sensor har ingen priser for de kommende timer.",
+      "no_answer": "Integrationen gav ingen priser. Prøv igen senere.",
+      "invalid_token": "Growatt accepterer ikke dette token.",
+      "cannot_connect": "Growatt kan ikke nås lige nu. Prøv igen senere.",
+      "too_often": "Growatt beder dig vente et øjeblik. Prøv igen om fem minutter.",
+      "no_battery": "Der blev ikke fundet en inverter med batteri til dette token.",
+      "other_battery": "Dette token hører til et andet batteri."
+    },
+    "abort": {
+      "already_configured": "Dette batteri er allerede sat op.",
+      "reauth_successful": "Det nye token virker."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Hvad vil du ændre?",
+        "menu_options": {
+          "battery": "Batteri",
+          "prices": "Elpriser",
+          "export": "Salg til elnettet",
+          "house": "Dit hjem",
+          "control": "Styring (eksperimentel)"
+        }
+      },
+      "battery": {
+        "title": "Batteri",
+        "description": "Udfyldt af Growatt så vidt muligt. Kontrollér værdierne.",
+        "data": {
+          "capacity_kwh": "Kapacitet",
+          "max_charge_kw": "Maksimal ladeeffekt",
+          "max_discharge_kw": "Maksimal afladeeffekt",
+          "min_soc": "Aflad aldrig til under",
+          "round_trip_efficiency": "Samlet virkningsgrad",
+          "wear_per_kwh": "Slidomkostning",
+          "allow_grid_charge": "Oplad fra elnettet",
+          "allow_battery_export": "Sælg strøm fra batteriet"
+        },
+        "data_description": {
+          "round_trip_efficiency": "Hvor meget af den lagrede energi der kommer ud igen. 85 til 90 % er almindeligt.",
+          "wear_per_kwh": "Omkostning pr. kWh, der tages ud af batteriet. Lad stå på 0 for at se bort fra slid.",
+          "allow_grid_charge": "Slå fra for kun at oplade med solstrøm.",
+          "allow_battery_export": "Slå fra for kun at bruge batteriet i dit eget hjem."
+        }
+      },
+      "price_sensor": {
+        "title": "Prissensor",
+        "description": "Vælg sensoren med dine elpriser for de kommende timer. Har dit elselskab særskilte sensorer for i dag og i morgen? Vælg begge.",
+        "data": {
+          "price_sensors": "Prissensorer",
+          "buy_factor": "Gang med",
+          "buy_offset": "Læg til pr. kWh"
+        },
+        "data_description": {
+          "buy_factor": "Til priser uden moms. Eksempel: 1,25 for 25 % moms. Lad stå på 1, hvis prisen allerede er komplet.",
+          "buy_offset": "Elafgift, nettarif og tillæg, der mangler i prisen. Lad stå på 0, hvis prisen allerede er komplet."
+        }
+      },
+      "price_integration": {
+        "title": "Prisintegration",
+        "description": "Disse integrationer giver priser uden en sensor. Priser fra Nord Pool er uden moms, afgifter og tariffer, så udfyld dem herunder.",
+        "data": {
+          "price_integration": "Integration",
+          "buy_factor": "Gang med",
+          "buy_offset": "Læg til pr. kWh"
+        },
+        "data_description": {
+          "buy_factor": "Til priser uden moms. Eksempel: 1,25 for 25 % moms.",
+          "buy_offset": "Elafgift, nettarif og tillæg, der mangler i prisen."
+        }
+      },
+      "price_fixed": {
+        "title": "Faste priser",
+        "description": "Til aftaler med én pris eller med dag- og natpris. Kun én pris? Indtast den to gange.",
+        "data": {
+          "day_price": "Dagpris",
+          "night_price": "Natpris",
+          "night_start": "Natten begynder kl.",
+          "night_end": "Natten slutter kl.",
+          "weekend_is_night": "Natpris hele weekenden"
+        },
+        "data_description": {}
+      },
+      "export": {
+        "title": "Salg til elnettet",
+        "description": "Hvad får du for strøm, du sender ud på elnettet?",
+        "menu_options": {
+          "export_net": "Det samme, som jeg betaler (nettoafregning)",
+          "export_fixed": "Et fast beløb eller ingenting",
+          "export_sensor": "En pris, der varierer, fra en sensor"
+        }
+      },
+      "house": {
+        "title": "Dit hjem",
+        "description": "Planlæggeren bruger dette til at forudsige, hvor meget strøm dit hjem skal bruge.",
+        "data": {
+          "load_sensor": "Hjemmets forbrug",
+          "daily_use_kwh": "Gennemsnitligt forbrug pr. dag",
+          "solar_forecasts": "Solprognose"
+        },
+        "data_description": {
+          "load_sensor": "Sensor med den effekt, dit hjem bruger, uden batteriet. Planlæggeren lærer dit mønster fra de seneste tre uger.",
+          "daily_use_kwh": "Bruges, når der ikke er en sensor eller for lidt historik.",
+          "solar_forecasts": "Lad feltet stå tomt, hvis du ikke har solceller."
+        }
+      },
+      "prices": {
+        "title": "Elpriser",
+        "description": "Hvor kommer dine priser fra?",
+        "menu_options": {
+          "price_integration": "Fra en integration, f.eks. Nord Pool eller Tibber",
+          "price_sensor": "Fra en prissensor",
+          "price_fixed": "Faste priser eller dag- og natpris"
+        }
+      },
+      "export_fixed": {
+        "title": "Fast beløb",
+        "description": "Indtast 0, hvis du ikke får noget.",
+        "data": {
+          "export_price": "Beløb pr. kWh"
+        }
+      },
+      "export_sensor": {
+        "title": "Sensor for salgsprisen",
+        "description": "En sensor med den rene markedspris kan også bruges.",
+        "data": {
+          "export_sensors": "Prissensorer",
+          "export_factor": "Gang med",
+          "export_offset": "Læg til pr. kWh"
+        },
+        "data_description": {
+          "export_offset": "En bonus fra dit elselskab. Brug et negativt tal for et gebyr."
+        }
+      },
+      "control": {
+        "title": "Styr dit batteri",
+        "description": "Eksperimentelt. Du får en kontakt, som er slået fra til at begynde med. Når den er slået til, styrer planen dit batteri, og Growatts egen tidsplan venter. Slår du den fra, tager Growatt over igen.\n\nStyrer et andet firma dit batteri, f.eks. dit elselskab? Slå det fra først. To systemer på én gang modarbejder hinanden.",
+        "data": {
+          "allow_control": "Tilføj kontakten"
+        }
+      }
+    },
+    "error": {
+      "no_forecast": "Denne sensor har ingen priser for de kommende timer.",
+      "no_answer": "Integrationen gav ingen priser. Prøv igen senere.",
+      "not_supported": "Growatt tillader ikke, at denne inverter styres med dit token."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "planned_mode": {
+        "name": "Planlagt tilstand",
+        "state": {
+          "self": "Normal drift",
+          "hold": "Hold",
+          "charge": "Oplad",
+          "discharge": "Aflad"
+        }
+      },
+      "next_change": {
+        "name": "Næste skift",
+        "state_attributes": {
+          "mode": {
+            "name": "Planlagt tilstand",
+            "state": {
+              "self": "Normal drift",
+              "hold": "Hold",
+              "charge": "Oplad",
+              "discharge": "Aflad"
+            }
+          }
+        }
+      },
+      "expected_saving": {
+        "name": "Forventet besparelse"
+      },
+      "battery_level": {
+        "name": "Batteriniveau"
+      }
+    },
+    "switch": {
+      "control": {
+        "name": "Styr batteriet"
+      }
+    }
+  },
+  "exceptions": {
+    "no_soc": {
+      "message": "Growatt oplyser ikke batteriniveauet lige nu."
+    },
+    "no_prices": {
+      "message": "Der er ingen elpriser for de kommende timer."
+    },
+    "wrong_time": {
+      "message": "Vælg en periode, der slutter efter nu og inden for 48 timer."
+    },
+    "no_block": {
+      "message": "Der er ingen planlagt blok på det tidspunkt."
+    }
+  },
+  "issues": {
+    "control_failed": {
+      "title": "Styringen af batteriet er stoppet",
+      "description": "Ændringen af inverteren mislykkedes flere gange i træk. Planlæggeren kigger nu kun med. Kontrollér i Growatt-appen, at dine indstillinger er rigtige. Årsagen står i loggen i Home Assistant."
+    },
+    "overruled": {
+      "title": "Noget andet styrer dit batteri",
+      "description": "Inverterens indstillinger blev ved med at ændre sig. Planlæggeren er stoppet for ikke at modarbejde et andet system. Slå den anden styring fra, f.eks. en smart tidsplan i Growatt-appen eller hos dit elselskab. Slå derefter kontakten til igen."
+    }
+  },
+  "services": {
+    "set_block": {
+      "name": "Angiv en blok",
+      "description": "Bestemmer, hvad batteriet gør i en periode. Planlæggeren tilpasser resten.",
+      "fields": {
+        "start": {
+          "name": "Start",
+          "description": "Afrundes til et kvarter."
+        },
+        "end": {
+          "name": "Slut",
+          "description": "Højst 48 timer fra nu."
+        },
+        "mode": {
+          "name": "Tilstand",
+          "description": "Hvad batteriet skal gøre."
+        }
+      }
+    },
+    "move_block": {
+      "name": "Flyt en blok",
+      "description": "Flytter en planlagt blok til et andet tidspunkt.",
+      "fields": {
+        "block": {
+          "name": "Blok",
+          "description": "Et vilkårligt tidspunkt i den blok, du vil flytte."
+        },
+        "start": {
+          "name": "Ny start",
+          "description": "Afrundes til et kvarter."
+        },
+        "end": {
+          "name": "Ny slutning",
+          "description": "Lad feltet stå tomt for at beholde længden."
+        }
+      }
+    },
+    "remove_block": {
+      "name": "Fjern en blok",
+      "description": "Udelader en planlagt blok.",
+      "fields": {
+        "block": {
+          "name": "Blok",
+          "description": "Et vilkårligt tidspunkt i den blok, du vil fjerne."
+        }
+      }
+    },
+    "reset_plan": {
+      "name": "Tilbage til den foreslåede plan",
+      "description": "Fjerner alle dine egne ændringer."
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "self": "Normal drift",
+        "hold": "Hold",
+        "charge": "Oplad",
+        "discharge": "Aflad"
+      }
+    }
+  }
+}

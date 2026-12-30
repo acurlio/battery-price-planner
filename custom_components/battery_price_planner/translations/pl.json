@@ -1,0 +1,411 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Połącz magazyn energii Growatt",
+        "description": "Wpisz swój token API. Znajdziesz go w aplikacji **ShinePhone**: **Me**, nazwa użytkownika, **API Token**.",
+        "data": {
+          "token": "Token API"
+        },
+        "data_description": {
+          "token": "Pozostaje w Twoim Home Assistant i jest wysyłany tylko do Growatt."
+        }
+      },
+      "device": {
+        "title": "Wybierz magazyn energii",
+        "description": "Na Twoim koncie jest kilka falowników.",
+        "data": {
+          "serial": "Numer seryjny"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Growatt nie akceptuje już Twojego tokena",
+        "description": "Wpisz aktualny token API z aplikacji **ShinePhone**.",
+        "data": {
+          "token": "Token API"
+        }
+      },
+      "battery": {
+        "title": "Magazyn energii",
+        "description": "Growatt uzupełnił tyle, ile mógł. Sprawdź wartości.",
+        "data": {
+          "capacity_kwh": "Pojemność",
+          "max_charge_kw": "Maksymalna moc ładowania",
+          "max_discharge_kw": "Maksymalna moc rozładowania",
+          "min_soc": "Nigdy nie rozładowuj poniżej",
+          "round_trip_efficiency": "Sprawność całkowita",
+          "wear_per_kwh": "Koszt zużycia",
+          "allow_grid_charge": "Ładowanie z sieci",
+          "allow_battery_export": "Sprzedaż energii z magazynu"
+        },
+        "data_description": {
+          "round_trip_efficiency": "Ile z włożonej energii wraca. Zwykle od 85 do 90%.",
+          "wear_per_kwh": "Koszt każdej kWh pobranej z magazynu. Zostaw 0, aby pominąć zużycie.",
+          "allow_grid_charge": "Wyłącz, aby ładować tylko energią słoneczną.",
+          "allow_battery_export": "Wyłącz, aby używać magazynu tylko dla własnego domu."
+        }
+      },
+      "price_sensor": {
+        "title": "Czujnik cen",
+        "description": "Wybierz czujnik z cenami energii na najbliższe godziny. Twój sprzedawca ma osobne czujniki na dziś i jutro? Wybierz oba.",
+        "data": {
+          "price_sensors": "Czujniki cen",
+          "buy_factor": "Pomnóż przez",
+          "buy_offset": "Dodaj do każdej kWh"
+        },
+        "data_description": {
+          "buy_factor": "Dla cen bez VAT. Przykład: 1,23 dla VAT 23%. Zostaw 1, jeśli cena jest już pełna.",
+          "buy_offset": "Podatki, opłaty sieciowe i marża sprzedawcy, których brakuje w cenie. Zostaw 0, jeśli cena jest już pełna."
+        }
+      },
+      "price_integration": {
+        "title": "Integracja z cenami",
+        "description": "Te integracje podają ceny bez czujnika. Ceny Nord Pool nie zawierają VAT, podatków ani opłat, więc wpisz je poniżej.",
+        "data": {
+          "price_integration": "Integracja",
+          "buy_factor": "Pomnóż przez",
+          "buy_offset": "Dodaj do każdej kWh"
+        },
+        "data_description": {
+          "buy_factor": "Dla cen bez VAT. Przykład: 1,23 dla VAT 23%.",
+          "buy_offset": "Podatki, opłaty sieciowe i marża sprzedawcy, których brakuje w cenie."
+        }
+      },
+      "price_fixed": {
+        "title": "Stałe ceny",
+        "description": "Dla umów z jedną ceną albo z ceną dzienną i nocną. Jedna cena? Wpisz ją dwa razy.",
+        "data": {
+          "day_price": "Cena dzienna",
+          "night_price": "Cena nocna",
+          "night_start": "Noc zaczyna się o",
+          "night_end": "Noc kończy się o",
+          "weekend_is_night": "Cena nocna przez cały weekend"
+        },
+        "data_description": {}
+      },
+      "export": {
+        "title": "Sprzedaż do sieci",
+        "description": "Ile dostajesz za energię oddaną do sieci?",
+        "menu_options": {
+          "export_net": "Tyle, ile płacę (rozliczenie 1:1)",
+          "export_fixed": "Stałą kwotę albo nic",
+          "export_sensor": "Zmienną cenę z czujnika"
+        }
+      },
+      "house": {
+        "title": "Twój dom",
+        "description": "Na tej podstawie planer przewiduje, ile energii potrzebuje Twój dom.",
+        "data": {
+          "load_sensor": "Zużycie w domu",
+          "daily_use_kwh": "Średnie zużycie na dobę",
+          "solar_forecasts": "Prognoza produkcji słonecznej"
+        },
+        "data_description": {
+          "load_sensor": "Czujnik mocy pobieranej przez dom, bez magazynu energii. Planer uczy się Twoich zwyczajów z ostatnich trzech tygodni.",
+          "daily_use_kwh": "Używane, gdy nie ma czujnika albo historia jest za krótka.",
+          "solar_forecasts": "Zostaw puste, jeśli nie masz paneli słonecznych."
+        }
+      },
+      "prices": {
+        "title": "Ceny energii",
+        "description": "Skąd pochodzą Twoje ceny?",
+        "menu_options": {
+          "price_integration": "Z integracji, na przykład Nord Pool lub Tibber",
+          "price_sensor": "Z czujnika cen",
+          "price_fixed": "Stałe ceny albo cena dzienna i nocna"
+        }
+      },
+      "export_fixed": {
+        "title": "Stała kwota",
+        "description": "Wpisz 0, jeśli nic nie dostajesz.",
+        "data": {
+          "export_price": "Kwota za kWh"
+        }
+      },
+      "export_sensor": {
+        "title": "Czujnik ceny sprzedaży",
+        "description": "Może to być też czujnik samej ceny rynkowej.",
+        "data": {
+          "export_sensors": "Czujniki cen",
+          "export_factor": "Pomnóż przez",
+          "export_offset": "Dodaj do każdej kWh"
+        },
+        "data_description": {
+          "export_offset": "Dodatek od sprzedawcy. Dla opłaty użyj liczby ujemnej."
+        }
+      }
+    },
+    "error": {
+      "no_forecast": "Ten czujnik nie ma cen na najbliższe godziny.",
+      "no_answer": "Integracja nie podała cen. Spróbuj ponownie później.",
+      "invalid_token": "Growatt nie akceptuje tego tokena.",
+      "cannot_connect": "Nie można teraz połączyć się z Growatt. Spróbuj ponownie później.",
+      "too_often": "Growatt prosi o chwilę cierpliwości. Spróbuj ponownie za pięć minut.",
+      "no_battery": "Dla tego tokena nie znaleziono falownika z magazynem energii.",
+      "other_battery": "Ten token należy do innego magazynu energii."
+    },
+    "abort": {
+      "already_configured": "Ten magazyn energii jest już skonfigurowany.",
+      "reauth_successful": "Nowy token działa."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Co chcesz zmienić?",
+        "menu_options": {
+          "battery": "Magazyn energii",
+          "prices": "Ceny energii",
+          "export": "Sprzedaż do sieci",
+          "house": "Twój dom",
+          "control": "Sterowanie (eksperymentalne)"
+        }
+      },
+      "battery": {
+        "title": "Magazyn energii",
+        "description": "Growatt uzupełnił tyle, ile mógł. Sprawdź wartości.",
+        "data": {
+          "capacity_kwh": "Pojemność",
+          "max_charge_kw": "Maksymalna moc ładowania",
+          "max_discharge_kw": "Maksymalna moc rozładowania",
+          "min_soc": "Nigdy nie rozładowuj poniżej",
+          "round_trip_efficiency": "Sprawność całkowita",
+          "wear_per_kwh": "Koszt zużycia",
+          "allow_grid_charge": "Ładowanie z sieci",
+          "allow_battery_export": "Sprzedaż energii z magazynu"
+        },
+        "data_description": {
+          "round_trip_efficiency": "Ile z włożonej energii wraca. Zwykle od 85 do 90%.",
+          "wear_per_kwh": "Koszt każdej kWh pobranej z magazynu. Zostaw 0, aby pominąć zużycie.",
+          "allow_grid_charge": "Wyłącz, aby ładować tylko energią słoneczną.",
+          "allow_battery_export": "Wyłącz, aby używać magazynu tylko dla własnego domu."
+        }
+      },
+      "price_sensor": {
+        "title": "Czujnik cen",
+        "description": "Wybierz czujnik z cenami energii na najbliższe godziny. Twój sprzedawca ma osobne czujniki na dziś i jutro? Wybierz oba.",
+        "data": {
+          "price_sensors": "Czujniki cen",
+          "buy_factor": "Pomnóż przez",
+          "buy_offset": "Dodaj do każdej kWh"
+        },
+        "data_description": {
+          "buy_factor": "Dla cen bez VAT. Przykład: 1,23 dla VAT 23%. Zostaw 1, jeśli cena jest już pełna.",
+          "buy_offset": "Podatki, opłaty sieciowe i marża sprzedawcy, których brakuje w cenie. Zostaw 0, jeśli cena jest już pełna."
+        }
+      },
+      "price_integration": {
+        "title": "Integracja z cenami",
+        "description": "Te integracje podają ceny bez czujnika. Ceny Nord Pool nie zawierają VAT, podatków ani opłat, więc wpisz je poniżej.",
+        "data": {
+          "price_integration": "Integracja",
+          "buy_factor": "Pomnóż przez",
+          "buy_offset": "Dodaj do każdej kWh"
+        },
+        "data_description": {
+          "buy_factor": "Dla cen bez VAT. Przykład: 1,23 dla VAT 23%.",
+          "buy_offset": "Podatki, opłaty sieciowe i marża sprzedawcy, których brakuje w cenie."
+        }
+      },
+      "price_fixed": {
+        "title": "Stałe ceny",
+        "description": "Dla umów z jedną ceną albo z ceną dzienną i nocną. Jedna cena? Wpisz ją dwa razy.",
+        "data": {
+          "day_price": "Cena dzienna",
+          "night_price": "Cena nocna",
+          "night_start": "Noc zaczyna się o",
+          "night_end": "Noc kończy się o",
+          "weekend_is_night": "Cena nocna przez cały weekend"
+        },
+        "data_description": {}
+      },
+      "export": {
+        "title": "Sprzedaż do sieci",
+        "description": "Ile dostajesz za energię oddaną do sieci?",
+        "menu_options": {
+          "export_net": "Tyle, ile płacę (rozliczenie 1:1)",
+          "export_fixed": "Stałą kwotę albo nic",
+          "export_sensor": "Zmienną cenę z czujnika"
+        }
+      },
+      "house": {
+        "title": "Twój dom",
+        "description": "Na tej podstawie planer przewiduje, ile energii potrzebuje Twój dom.",
+        "data": {
+          "load_sensor": "Zużycie w domu",
+          "daily_use_kwh": "Średnie zużycie na dobę",
+          "solar_forecasts": "Prognoza produkcji słonecznej"
+        },
+        "data_description": {
+          "load_sensor": "Czujnik mocy pobieranej przez dom, bez magazynu energii. Planer uczy się Twoich zwyczajów z ostatnich trzech tygodni.",
+          "daily_use_kwh": "Używane, gdy nie ma czujnika albo historia jest za krótka.",
+          "solar_forecasts": "Zostaw puste, jeśli nie masz paneli słonecznych."
+        }
+      },
+      "prices": {
+        "title": "Ceny energii",
+        "description": "Skąd pochodzą Twoje ceny?",
+        "menu_options": {
+          "price_integration": "Z integracji, na przykład Nord Pool lub Tibber",
+          "price_sensor": "Z czujnika cen",
+          "price_fixed": "Stałe ceny albo cena dzienna i nocna"
+        }
+      },
+      "export_fixed": {
+        "title": "Stała kwota",
+        "description": "Wpisz 0, jeśli nic nie dostajesz.",
+        "data": {
+          "export_price": "Kwota za kWh"
+        }
+      },
+      "export_sensor": {
+        "title": "Czujnik ceny sprzedaży",
+        "description": "Może to być też czujnik samej ceny rynkowej.",
+        "data": {
+          "export_sensors": "Czujniki cen",
+          "export_factor": "Pomnóż przez",
+          "export_offset": "Dodaj do każdej kWh"
+        },
+        "data_description": {
+          "export_offset": "Dodatek od sprzedawcy. Dla opłaty użyj liczby ujemnej."
+        }
+      },
+      "control": {
+        "title": "Sterowanie magazynem energii",
+        "description": "Funkcja eksperymentalna. Dodaje przełącznik, który na początku jest wyłączony. Gdy jest włączony, plan steruje magazynem energii, a harmonogram Growatt czeka. Po wyłączeniu Growatt znów przejmuje sterowanie.\n\nMagazynem steruje inna firma, na przykład sprzedawca energii? Najpierw to wyłącz. Dwa systemy naraz będą sobie przeszkadzać.",
+        "data": {
+          "allow_control": "Dodaj przełącznik"
+        }
+      }
+    },
+    "error": {
+      "no_forecast": "Ten czujnik nie ma cen na najbliższe godziny.",
+      "no_answer": "Integracja nie podała cen. Spróbuj ponownie później.",
+      "not_supported": "Growatt nie pozwala sterować tym falownikiem za pomocą Twojego tokena."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "planned_mode": {
+        "name": "Planowany tryb",
+        "state": {
+          "self": "Normalna praca",
+          "hold": "Wstrzymanie",
+          "charge": "Ładowanie",
+          "discharge": "Rozładowanie"
+        }
+      },
+      "next_change": {
+        "name": "Następna zmiana",
+        "state_attributes": {
+          "mode": {
+            "name": "Planowany tryb",
+            "state": {
+              "self": "Normalna praca",
+              "hold": "Wstrzymanie",
+              "charge": "Ładowanie",
+              "discharge": "Rozładowanie"
+            }
+          }
+        }
+      },
+      "expected_saving": {
+        "name": "Przewidywana oszczędność"
+      },
+      "battery_level": {
+        "name": "Poziom naładowania"
+      }
+    },
+    "switch": {
+      "control": {
+        "name": "Sterowanie magazynem"
+      }
+    }
+  },
+  "exceptions": {
+    "no_soc": {
+      "message": "Growatt nie podaje teraz poziomu naładowania."
+    },
+    "no_prices": {
+      "message": "Brak cen energii na najbliższe godziny."
+    },
+    "wrong_time": {
+      "message": "Wybierz okres, który kończy się po obecnej chwili i w ciągu 48 godzin."
+    },
+    "no_block": {
+      "message": "O tej porze nie ma zaplanowanego bloku."
+    }
+  },
+  "issues": {
+    "control_failed": {
+      "title": "Sterowanie magazynem zostało zatrzymane",
+      "description": "Zmiana ustawień falownika nie udała się kilka razy z rzędu. Planer teraz tylko obserwuje. Sprawdź w aplikacji Growatt, czy ustawienia są prawidłowe. Przyczyna jest w dzienniku Home Assistant."
+    },
+    "overruled": {
+      "title": "Coś innego steruje magazynem energii",
+      "description": "Ustawienia falownika ciągle się zmieniały. Planer się zatrzymał, aby nie przeszkadzać innemu systemowi. Wyłącz drugie sterowanie, na przykład inteligentny harmonogram w aplikacji Growatt lub u sprzedawcy energii. Potem ponownie włącz przełącznik."
+    }
+  },
+  "services": {
+    "set_block": {
+      "name": "Ustaw blok",
+      "description": "Określa, co magazyn robi w danym okresie. Planer dopasowuje do tego resztę.",
+      "fields": {
+        "start": {
+          "name": "Początek",
+          "description": "Zaokrąglany do kwadransa."
+        },
+        "end": {
+          "name": "Koniec",
+          "description": "Najwyżej 48 godzin od teraz."
+        },
+        "mode": {
+          "name": "Tryb",
+          "description": "Co ma robić magazyn energii."
+        }
+      }
+    },
+    "move_block": {
+      "name": "Przesuń blok",
+      "description": "Przesuwa zaplanowany blok na inną porę.",
+      "fields": {
+        "block": {
+          "name": "Blok",
+          "description": "Dowolna godzina w bloku, który chcesz przesunąć."
+        },
+        "start": {
+          "name": "Nowy początek",
+          "description": "Zaokrąglany do kwadransa."
+        },
+        "end": {
+          "name": "Nowy koniec",
+          "description": "Zostaw puste, aby zachować długość."
+        }
+      }
+    },
+    "remove_block": {
+      "name": "Usuń blok",
+      "description": "Usuwa zaplanowany blok.",
+      "fields": {
+        "block": {
+          "name": "Blok",
+          "description": "Dowolna godzina w bloku, który chcesz usunąć."
+        }
+      }
+    },
+    "reset_plan": {
+      "name": "Wróć do proponowanego planu",
+      "description": "Usuwa wszystkie Twoje zmiany."
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "self": "Normalna praca",
+        "hold": "Wstrzymanie",
+        "charge": "Ładowanie",
+        "discharge": "Rozładowanie"
+      }
+    }
+  }
+}

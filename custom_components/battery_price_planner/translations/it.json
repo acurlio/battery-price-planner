@@ -1,0 +1,411 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Collega la tua batteria Growatt",
+        "description": "Inserisci il tuo token API. Lo trovi nell’app **ShinePhone**: **Me**, il tuo nome utente, **API Token**.",
+        "data": {
+          "token": "Token API"
+        },
+        "data_description": {
+          "token": "Resta nel tuo Home Assistant e viene inviato solo a Growatt."
+        }
+      },
+      "device": {
+        "title": "Scegli la batteria",
+        "description": "Il tuo account ha più inverter.",
+        "data": {
+          "serial": "Numero di serie"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Growatt non accetta più il tuo token",
+        "description": "Inserisci il token API attuale dall’app **ShinePhone**.",
+        "data": {
+          "token": "Token API"
+        }
+      },
+      "battery": {
+        "title": "Batteria",
+        "description": "Compilato il più possibile da Growatt. Controlla i valori.",
+        "data": {
+          "capacity_kwh": "Capacità",
+          "max_charge_kw": "Potenza di carica massima",
+          "max_discharge_kw": "Potenza di scarica massima",
+          "min_soc": "Non scaricare mai sotto",
+          "round_trip_efficiency": "Rendimento complessivo",
+          "wear_per_kwh": "Costo di usura",
+          "allow_grid_charge": "Carica dalla rete",
+          "allow_battery_export": "Vendi energia dalla batteria"
+        },
+        "data_description": {
+          "round_trip_efficiency": "Quanta dell’energia immessa torna fuori. Di solito dall’85 al 90%.",
+          "wear_per_kwh": "Costo per ogni kWh prelevato dalla batteria. Lascia 0 per ignorare l’usura.",
+          "allow_grid_charge": "Disattiva per caricare solo con il solare.",
+          "allow_battery_export": "Disattiva per usare la batteria solo per la tua casa."
+        }
+      },
+      "price_sensor": {
+        "title": "Sensore dei prezzi",
+        "description": "Scegli il sensore con i prezzi dell’elettricità per le prossime ore. Il tuo fornitore usa sensori separati per oggi e domani? Scegli entrambi.",
+        "data": {
+          "price_sensors": "Sensori dei prezzi",
+          "buy_factor": "Moltiplica per",
+          "buy_offset": "Aggiungi per kWh"
+        },
+        "data_description": {
+          "buy_factor": "Per prezzi senza IVA. Esempio: 1,1 per IVA al 10%. Lascia 1 se il prezzo è già completo.",
+          "buy_offset": "Imposte, oneri di rete e margine del fornitore che mancano nel prezzo. Lascia 0 se il prezzo è già completo."
+        }
+      },
+      "price_integration": {
+        "title": "Integrazione dei prezzi",
+        "description": "Queste integrazioni danno i prezzi senza un sensore. I prezzi di Nord Pool non includono IVA, imposte e oneri: inseriscili qui sotto.",
+        "data": {
+          "price_integration": "Integrazione",
+          "buy_factor": "Moltiplica per",
+          "buy_offset": "Aggiungi per kWh"
+        },
+        "data_description": {
+          "buy_factor": "Per prezzi senza IVA. Esempio: 1,1 per IVA al 10%.",
+          "buy_offset": "Imposte, oneri di rete e margine del fornitore che mancano nel prezzo."
+        }
+      },
+      "price_fixed": {
+        "title": "Prezzi fissi",
+        "description": "Per contratti con un solo prezzo, o con prezzo diurno e notturno. Un solo prezzo? Inseriscilo due volte.",
+        "data": {
+          "day_price": "Prezzo diurno",
+          "night_price": "Prezzo notturno",
+          "night_start": "La notte inizia alle",
+          "night_end": "La notte finisce alle",
+          "weekend_is_night": "Prezzo notturno per tutto il fine settimana"
+        },
+        "data_description": {}
+      },
+      "export": {
+        "title": "Vendita alla rete",
+        "description": "Quanto ricevi per l’energia che immetti in rete?",
+        "menu_options": {
+          "export_net": "Quanto pago (scambio alla pari)",
+          "export_fixed": "Un importo fisso, o niente",
+          "export_sensor": "Un prezzo variabile, da un sensore"
+        }
+      },
+      "house": {
+        "title": "La tua casa",
+        "description": "Il pianificatore lo usa per prevedere quanta energia serve alla tua casa.",
+        "data": {
+          "load_sensor": "Consumo della casa",
+          "daily_use_kwh": "Consumo medio al giorno",
+          "solar_forecasts": "Previsione solare"
+        },
+        "data_description": {
+          "load_sensor": "Sensore con la potenza usata dalla casa, senza la batteria. Il pianificatore impara le tue abitudini dalle ultime tre settimane.",
+          "daily_use_kwh": "Usato se non c’è un sensore o non c’è ancora abbastanza storico.",
+          "solar_forecasts": "Lascia vuoto se non hai pannelli solari."
+        }
+      },
+      "prices": {
+        "title": "Prezzi dell’elettricità",
+        "description": "Da dove arrivano i tuoi prezzi?",
+        "menu_options": {
+          "price_integration": "Da un’integrazione, come Nord Pool o Tibber",
+          "price_sensor": "Da un sensore dei prezzi",
+          "price_fixed": "Prezzi fissi, o prezzo diurno e notturno"
+        }
+      },
+      "export_fixed": {
+        "title": "Importo fisso",
+        "description": "Inserisci 0 se non ricevi niente.",
+        "data": {
+          "export_price": "Importo per kWh"
+        }
+      },
+      "export_sensor": {
+        "title": "Sensore del prezzo di vendita",
+        "description": "Va bene anche un sensore con il solo prezzo di mercato.",
+        "data": {
+          "export_sensors": "Sensori dei prezzi",
+          "export_factor": "Moltiplica per",
+          "export_offset": "Aggiungi per kWh"
+        },
+        "data_description": {
+          "export_offset": "Un bonus del tuo fornitore. Usa un numero negativo per un costo."
+        }
+      }
+    },
+    "error": {
+      "no_forecast": "Questo sensore non ha prezzi per le prossime ore.",
+      "no_answer": "L’integrazione non ha dato prezzi. Riprova più tardi.",
+      "invalid_token": "Growatt non accetta questo token.",
+      "cannot_connect": "Growatt non è raggiungibile al momento. Riprova più tardi.",
+      "too_often": "Growatt chiede di aspettare un momento. Riprova tra cinque minuti.",
+      "no_battery": "Nessun inverter con batteria trovato per questo token.",
+      "other_battery": "Questo token appartiene a un’altra batteria."
+    },
+    "abort": {
+      "already_configured": "Questa batteria è già configurata.",
+      "reauth_successful": "Il nuovo token funziona."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Che cosa vuoi modificare?",
+        "menu_options": {
+          "battery": "Batteria",
+          "prices": "Prezzi dell’elettricità",
+          "export": "Vendita alla rete",
+          "house": "La tua casa",
+          "control": "Controllo (sperimentale)"
+        }
+      },
+      "battery": {
+        "title": "Batteria",
+        "description": "Compilato il più possibile da Growatt. Controlla i valori.",
+        "data": {
+          "capacity_kwh": "Capacità",
+          "max_charge_kw": "Potenza di carica massima",
+          "max_discharge_kw": "Potenza di scarica massima",
+          "min_soc": "Non scaricare mai sotto",
+          "round_trip_efficiency": "Rendimento complessivo",
+          "wear_per_kwh": "Costo di usura",
+          "allow_grid_charge": "Carica dalla rete",
+          "allow_battery_export": "Vendi energia dalla batteria"
+        },
+        "data_description": {
+          "round_trip_efficiency": "Quanta dell’energia immessa torna fuori. Di solito dall’85 al 90%.",
+          "wear_per_kwh": "Costo per ogni kWh prelevato dalla batteria. Lascia 0 per ignorare l’usura.",
+          "allow_grid_charge": "Disattiva per caricare solo con il solare.",
+          "allow_battery_export": "Disattiva per usare la batteria solo per la tua casa."
+        }
+      },
+      "price_sensor": {
+        "title": "Sensore dei prezzi",
+        "description": "Scegli il sensore con i prezzi dell’elettricità per le prossime ore. Il tuo fornitore usa sensori separati per oggi e domani? Scegli entrambi.",
+        "data": {
+          "price_sensors": "Sensori dei prezzi",
+          "buy_factor": "Moltiplica per",
+          "buy_offset": "Aggiungi per kWh"
+        },
+        "data_description": {
+          "buy_factor": "Per prezzi senza IVA. Esempio: 1,1 per IVA al 10%. Lascia 1 se il prezzo è già completo.",
+          "buy_offset": "Imposte, oneri di rete e margine del fornitore che mancano nel prezzo. Lascia 0 se il prezzo è già completo."
+        }
+      },
+      "price_integration": {
+        "title": "Integrazione dei prezzi",
+        "description": "Queste integrazioni danno i prezzi senza un sensore. I prezzi di Nord Pool non includono IVA, imposte e oneri: inseriscili qui sotto.",
+        "data": {
+          "price_integration": "Integrazione",
+          "buy_factor": "Moltiplica per",
+          "buy_offset": "Aggiungi per kWh"
+        },
+        "data_description": {
+          "buy_factor": "Per prezzi senza IVA. Esempio: 1,1 per IVA al 10%.",
+          "buy_offset": "Imposte, oneri di rete e margine del fornitore che mancano nel prezzo."
+        }
+      },
+      "price_fixed": {
+        "title": "Prezzi fissi",
+        "description": "Per contratti con un solo prezzo, o con prezzo diurno e notturno. Un solo prezzo? Inseriscilo due volte.",
+        "data": {
+          "day_price": "Prezzo diurno",
+          "night_price": "Prezzo notturno",
+          "night_start": "La notte inizia alle",
+          "night_end": "La notte finisce alle",
+          "weekend_is_night": "Prezzo notturno per tutto il fine settimana"
+        },
+        "data_description": {}
+      },
+      "export": {
+        "title": "Vendita alla rete",
+        "description": "Quanto ricevi per l’energia che immetti in rete?",
+        "menu_options": {
+          "export_net": "Quanto pago (scambio alla pari)",
+          "export_fixed": "Un importo fisso, o niente",
+          "export_sensor": "Un prezzo variabile, da un sensore"
+        }
+      },
+      "house": {
+        "title": "La tua casa",
+        "description": "Il pianificatore lo usa per prevedere quanta energia serve alla tua casa.",
+        "data": {
+          "load_sensor": "Consumo della casa",
+          "daily_use_kwh": "Consumo medio al giorno",
+          "solar_forecasts": "Previsione solare"
+        },
+        "data_description": {
+          "load_sensor": "Sensore con la potenza usata dalla casa, senza la batteria. Il pianificatore impara le tue abitudini dalle ultime tre settimane.",
+          "daily_use_kwh": "Usato se non c’è un sensore o non c’è ancora abbastanza storico.",
+          "solar_forecasts": "Lascia vuoto se non hai pannelli solari."
+        }
+      },
+      "prices": {
+        "title": "Prezzi dell’elettricità",
+        "description": "Da dove arrivano i tuoi prezzi?",
+        "menu_options": {
+          "price_integration": "Da un’integrazione, come Nord Pool o Tibber",
+          "price_sensor": "Da un sensore dei prezzi",
+          "price_fixed": "Prezzi fissi, o prezzo diurno e notturno"
+        }
+      },
+      "export_fixed": {
+        "title": "Importo fisso",
+        "description": "Inserisci 0 se non ricevi niente.",
+        "data": {
+          "export_price": "Importo per kWh"
+        }
+      },
+      "export_sensor": {
+        "title": "Sensore del prezzo di vendita",
+        "description": "Va bene anche un sensore con il solo prezzo di mercato.",
+        "data": {
+          "export_sensors": "Sensori dei prezzi",
+          "export_factor": "Moltiplica per",
+          "export_offset": "Aggiungi per kWh"
+        },
+        "data_description": {
+          "export_offset": "Un bonus del tuo fornitore. Usa un numero negativo per un costo."
+        }
+      },
+      "control": {
+        "title": "Controlla la tua batteria",
+        "description": "Sperimentale. Viene aggiunto un interruttore, inizialmente spento. Finché è acceso, il piano controlla la batteria e il programma di Growatt resta in attesa. Se lo spegni, Growatt riprende il controllo.\n\nUn’altra azienda controlla la tua batteria, come il tuo fornitore di energia? Disattivala prima. Due sistemi insieme si ostacolano.",
+        "data": {
+          "allow_control": "Aggiungi l’interruttore"
+        }
+      }
+    },
+    "error": {
+      "no_forecast": "Questo sensore non ha prezzi per le prossime ore.",
+      "no_answer": "L’integrazione non ha dato prezzi. Riprova più tardi.",
+      "not_supported": "Growatt non permette di controllare questo inverter con il tuo token."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "planned_mode": {
+        "name": "Modalità prevista",
+        "state": {
+          "self": "Uso normale",
+          "hold": "Mantieni",
+          "charge": "Carica",
+          "discharge": "Scarica"
+        }
+      },
+      "next_change": {
+        "name": "Prossimo cambio",
+        "state_attributes": {
+          "mode": {
+            "name": "Modalità prevista",
+            "state": {
+              "self": "Uso normale",
+              "hold": "Mantieni",
+              "charge": "Carica",
+              "discharge": "Scarica"
+            }
+          }
+        }
+      },
+      "expected_saving": {
+        "name": "Risparmio previsto"
+      },
+      "battery_level": {
+        "name": "Livello della batteria"
+      }
+    },
+    "switch": {
+      "control": {
+        "name": "Controlla batteria"
+      }
+    }
+  },
+  "exceptions": {
+    "no_soc": {
+      "message": "Growatt al momento non fornisce il livello della batteria."
+    },
+    "no_prices": {
+      "message": "Non ci sono prezzi dell’elettricità per le prossime ore."
+    },
+    "wrong_time": {
+      "message": "Scegli un periodo che finisca dopo adesso ed entro 48 ore."
+    },
+    "no_block": {
+      "message": "Non c’è nessun blocco previsto a quell’ora."
+    }
+  },
+  "issues": {
+    "control_failed": {
+      "title": "Il controllo della batteria si è fermato",
+      "description": "La modifica dell’inverter non è riuscita più volte di seguito. Il pianificatore ora si limita a osservare. Controlla nell’app Growatt che le impostazioni siano giuste. La causa è nel registro di Home Assistant."
+    },
+    "overruled": {
+      "title": "Qualcos’altro controlla la tua batteria",
+      "description": "Le impostazioni dell’inverter continuavano a cambiare. Il pianificatore si è fermato per non ostacolare un altro sistema. Disattiva l’altro controllo, come un programma intelligente nell’app Growatt o quello del tuo fornitore di energia. Poi riaccendi l’interruttore."
+    }
+  },
+  "services": {
+    "set_block": {
+      "name": "Imposta un blocco",
+      "description": "Decide che cosa fa la batteria in un periodo. Il pianificatore si adatta.",
+      "fields": {
+        "start": {
+          "name": "Inizio",
+          "description": "Arrotondato al quarto d’ora."
+        },
+        "end": {
+          "name": "Fine",
+          "description": "Al massimo tra 48 ore."
+        },
+        "mode": {
+          "name": "Modalità",
+          "description": "Che cosa deve fare la batteria."
+        }
+      }
+    },
+    "move_block": {
+      "name": "Sposta un blocco",
+      "description": "Sposta un blocco previsto a un altro orario.",
+      "fields": {
+        "block": {
+          "name": "Blocco",
+          "description": "Un orario qualsiasi dentro il blocco da spostare."
+        },
+        "start": {
+          "name": "Nuovo inizio",
+          "description": "Arrotondato al quarto d’ora."
+        },
+        "end": {
+          "name": "Nuova fine",
+          "description": "Lascia vuoto per mantenere la stessa durata."
+        }
+      }
+    },
+    "remove_block": {
+      "name": "Togli un blocco",
+      "description": "Elimina un blocco previsto.",
+      "fields": {
+        "block": {
+          "name": "Blocco",
+          "description": "Un orario qualsiasi dentro il blocco da togliere."
+        }
+      }
+    },
+    "reset_plan": {
+      "name": "Torna al piano proposto",
+      "description": "Elimina tutte le tue modifiche."
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "self": "Uso normale",
+        "hold": "Mantieni",
+        "charge": "Carica",
+        "discharge": "Scarica"
+      }
+    }
+  }
+}
