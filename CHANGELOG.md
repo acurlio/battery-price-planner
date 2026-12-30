@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1
+
+- The battery level is a solid line for what really happened, and a dashed line for what is expected.
+- The line that marks now is solid.
+
 ## 0.6.0
 
 - The card shows the whole day. Before now you see what the battery really did.
