@@ -50,10 +50,12 @@
         "description": "Vælg sensoren med dine elpriser for de kommende timer. Har dit elselskab særskilte sensorer for i dag og i morgen? Vælg begge.",
         "data": {
           "price_sensors": "Prissensorer",
+          "price_period": "Min aftale har en pris pr.",
           "buy_factor": "Gang med",
           "buy_offset": "Læg til pr. kWh"
         },
         "data_description": {
+          "price_period": "Se i din aftale. Med *Time* bruger planlæggeren gennemsnittet af de fire kvarterer. Har din kilde kun timepriser, giver begge valg den samme plan.",
           "buy_factor": "Til priser uden moms. Eksempel: 1,25 for 25 % moms. Lad stå på 1, hvis prisen allerede er komplet.",
           "buy_offset": "Elafgift, nettarif og tillæg, der mangler i prisen. Lad stå på 0, hvis prisen allerede er komplet."
         }
@@ -63,10 +65,12 @@
         "description": "Disse integrationer giver priser uden en sensor. Priser fra Nord Pool er uden moms, afgifter og tariffer, så udfyld dem herunder.",
         "data": {
           "price_integration": "Integration",
+          "price_period": "Min aftale har en pris pr.",
           "buy_factor": "Gang med",
           "buy_offset": "Læg til pr. kWh"
         },
         "data_description": {
+          "price_period": "Se i din aftale. Med *Time* bruger planlæggeren gennemsnittet af de fire kvarterer. Har din kilde kun timepriser, giver begge valg den samme plan.",
           "buy_factor": "Til priser uden moms. Eksempel: 1,25 for 25 % moms.",
           "buy_offset": "Elafgift, nettarif og tillæg, der mangler i prisen."
         }
@@ -186,10 +190,12 @@
         "description": "Vælg sensoren med dine elpriser for de kommende timer. Har dit elselskab særskilte sensorer for i dag og i morgen? Vælg begge.",
         "data": {
           "price_sensors": "Prissensorer",
+          "price_period": "Min aftale har en pris pr.",
           "buy_factor": "Gang med",
           "buy_offset": "Læg til pr. kWh"
         },
         "data_description": {
+          "price_period": "Se i din aftale. Med *Time* bruger planlæggeren gennemsnittet af de fire kvarterer. Har din kilde kun timepriser, giver begge valg den samme plan.",
           "buy_factor": "Til priser uden moms. Eksempel: 1,25 for 25 % moms. Lad stå på 1, hvis prisen allerede er komplet.",
           "buy_offset": "Elafgift, nettarif og tillæg, der mangler i prisen. Lad stå på 0, hvis prisen allerede er komplet."
         }
@@ -199,10 +205,12 @@
         "description": "Disse integrationer giver priser uden en sensor. Priser fra Nord Pool er uden moms, afgifter og tariffer, så udfyld dem herunder.",
         "data": {
           "price_integration": "Integration",
+          "price_period": "Min aftale har en pris pr.",
           "buy_factor": "Gang med",
           "buy_offset": "Læg til pr. kWh"
         },
         "data_description": {
+          "price_period": "Se i din aftale. Med *Time* bruger planlæggeren gennemsnittet af de fire kvarterer. Har din kilde kun timepriser, giver begge valg den samme plan.",
           "buy_factor": "Til priser uden moms. Eksempel: 1,25 for 25 % moms.",
           "buy_offset": "Elafgift, nettarif og tillæg, der mangler i prisen."
         }
@@ -405,6 +413,12 @@
         "hold": "Hold",
         "charge": "Oplad",
         "discharge": "Aflad"
+      }
+    },
+    "price_period": {
+      "options": {
+        "quarter": "Kvarter",
+        "hour": "Time"
       }
     }
   }

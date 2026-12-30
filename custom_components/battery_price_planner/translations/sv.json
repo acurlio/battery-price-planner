@@ -50,10 +50,12 @@
         "description": "Välj sensorn med dina elpriser för de kommande timmarna. Har din elleverantör separata sensorer för i dag och i morgon? Välj båda.",
         "data": {
           "price_sensors": "Prissensorer",
+          "price_period": "Mitt avtal har ett pris per",
           "buy_factor": "Multiplicera med",
           "buy_offset": "Lägg till per kWh"
         },
         "data_description": {
+          "price_period": "Se efter i ditt avtal. Med *Timme* räknar planeraren med medelvärdet av de fyra kvartarna. Har din källa bara timpriser ger båda valen samma plan.",
           "buy_factor": "För priser utan moms. Exempel: 1,25 för 25 % moms. Låt stå på 1 om priset redan är komplett.",
           "buy_offset": "Energiskatt, elnätsavgift och påslag som saknas i priset. Låt stå på 0 om priset redan är komplett."
         }
@@ -63,10 +65,12 @@
         "description": "De här integrationerna ger priser utan sensor. Priser från Nord Pool är utan moms, skatt och avgifter, så fyll i dem nedan.",
         "data": {
           "price_integration": "Integration",
+          "price_period": "Mitt avtal har ett pris per",
           "buy_factor": "Multiplicera med",
           "buy_offset": "Lägg till per kWh"
         },
         "data_description": {
+          "price_period": "Se efter i ditt avtal. Med *Timme* räknar planeraren med medelvärdet av de fyra kvartarna. Har din källa bara timpriser ger båda valen samma plan.",
           "buy_factor": "För priser utan moms. Exempel: 1,25 för 25 % moms.",
           "buy_offset": "Energiskatt, elnätsavgift och påslag som saknas i priset."
         }
@@ -186,10 +190,12 @@
         "description": "Välj sensorn med dina elpriser för de kommande timmarna. Har din elleverantör separata sensorer för i dag och i morgon? Välj båda.",
         "data": {
           "price_sensors": "Prissensorer",
+          "price_period": "Mitt avtal har ett pris per",
           "buy_factor": "Multiplicera med",
           "buy_offset": "Lägg till per kWh"
         },
         "data_description": {
+          "price_period": "Se efter i ditt avtal. Med *Timme* räknar planeraren med medelvärdet av de fyra kvartarna. Har din källa bara timpriser ger båda valen samma plan.",
           "buy_factor": "För priser utan moms. Exempel: 1,25 för 25 % moms. Låt stå på 1 om priset redan är komplett.",
           "buy_offset": "Energiskatt, elnätsavgift och påslag som saknas i priset. Låt stå på 0 om priset redan är komplett."
         }
@@ -199,10 +205,12 @@
         "description": "De här integrationerna ger priser utan sensor. Priser från Nord Pool är utan moms, skatt och avgifter, så fyll i dem nedan.",
         "data": {
           "price_integration": "Integration",
+          "price_period": "Mitt avtal har ett pris per",
           "buy_factor": "Multiplicera med",
           "buy_offset": "Lägg till per kWh"
         },
         "data_description": {
+          "price_period": "Se efter i ditt avtal. Med *Timme* räknar planeraren med medelvärdet av de fyra kvartarna. Har din källa bara timpriser ger båda valen samma plan.",
           "buy_factor": "För priser utan moms. Exempel: 1,25 för 25 % moms.",
           "buy_offset": "Energiskatt, elnätsavgift och påslag som saknas i priset."
         }
@@ -405,6 +413,12 @@
         "hold": "Håll",
         "charge": "Ladda",
         "discharge": "Ladda ur"
+      }
+    },
+    "price_period": {
+      "options": {
+        "quarter": "Kvart",
+        "hour": "Timme"
       }
     }
   }

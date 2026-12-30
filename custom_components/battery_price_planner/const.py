@@ -25,6 +25,7 @@ ALLOW_CONTROL: Final = "allow_control"
 PRICE_SOURCE: Final = "price_source"  # "sensor", "fixed" or "integration".
 PRICE_SENSORS: Final = "price_sensors"
 PRICE_INTEGRATION: Final = "price_integration"
+PRICE_PERIOD: Final = "price_period"  # What the contract settles by: "quarter" or "hour".
 BUY_FACTOR: Final = "buy_factor"
 BUY_OFFSET: Final = "buy_offset"
 DAY_PRICE: Final = "day_price"

@@ -5,8 +5,10 @@ import pytest
 
 from custom_components.battery_price_planner.core.prices import (
     PriceError,
+    PricePoint,
     TariffBand,
     fixed_prices,
+    hourly,
     parse_prices,
     resample,
     unit_factor,
@@ -133,3 +135,32 @@ def test_resample_from_the_middle_of_an_hour():
     t = datetime(2026, 12, 29, tzinfo=UTC)
     p = read({"p": [{"start": t, "price": 1}, {"start": t + timedelta(hours=1), "price": 2}]})
     assert resample(p, begin=t + timedelta(minutes=45), step=timedelta(minutes=15)) == [1, 2, 2, 2, 2]
+
+
+def quarters(begin, prices):
+    step = timedelta(minutes=15)
+    return [PricePoint(begin + i * step, begin + (i + 1) * step, p) for i, p in enumerate(prices)]
+
+
+def test_contract_per_hour_averages_the_quarters():
+    begin = datetime(2026, 12, 29, 10, tzinfo=UTC)
+    p = hourly(quarters(begin, [0.1, 0.2, 0.3, 0.4, 0.5, 0.5, 0.5, 0.9]), AMS)
+    assert [x.price for x in p] == pytest.approx([0.25] * 4 + [0.6] * 4)
+    assert [x.start for x in p] == [begin + i * timedelta(minutes=15) for i in range(8)]
+    whole = [PricePoint(begin, begin + timedelta(hours=1), 0.3), PricePoint(begin + timedelta(hours=1), begin + timedelta(hours=2), 0.1)]
+    assert hourly(whole, AMS) == whole
+
+
+def test_contract_per_hour_when_the_clock_changes():
+    # 02:00 to 03:00 happens twice: two hours with their own price.
+    begin = datetime(2026, 10, 25, 0, tzinfo=UTC)
+    p = hourly(quarters(begin, [0.1] * 4 + [0.3] * 4), AMS)
+    assert [x.price for x in p] == pytest.approx([0.1] * 4 + [0.3] * 4)
+
+
+def test_contract_per_hour_follows_the_local_clock():
+    # In India the hour starts at half past in UTC.
+    begin = datetime(2026, 12, 29, 10, 30, tzinfo=UTC)
+    assert [x.price for x in hourly(quarters(begin, [0.1, 0.1, 0.3, 0.3, 0.7]), ZoneInfo("Asia/Kolkata"))] == pytest.approx(
+        [0.2] * 4 + [0.7]
+    )

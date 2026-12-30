@@ -50,10 +50,12 @@
         "description": "Choisissez le capteur avec vos prix de l’électricité pour les prochaines heures. Votre fournisseur a des capteurs séparés pour aujourd’hui et demain ? Choisissez les deux.",
         "data": {
           "price_sensors": "Capteurs de prix",
+          "price_period": "Mon contrat a un prix par",
           "buy_factor": "Multiplier par",
           "buy_offset": "Ajouter par kWh"
         },
         "data_description": {
+          "price_period": "Vérifiez votre contrat. Avec *Heure*, le planificateur utilise la moyenne des quatre quarts d’heure. Si votre source ne donne que des prix horaires, les deux choix donnent le même plan.",
           "buy_factor": "Pour les prix hors TVA. Exemple : 1,2 pour 20 % de TVA. Laissez 1 si le prix est déjà complet.",
           "buy_offset": "Taxes, frais de réseau et marge du fournisseur absents du prix. Laissez 0 si le prix est déjà complet."
         }
@@ -63,10 +65,12 @@
         "description": "Ces intégrations donnent des prix sans capteur. Les prix de Nord Pool sont hors TVA, taxes et frais : indiquez-les ci-dessous.",
         "data": {
           "price_integration": "Intégration",
+          "price_period": "Mon contrat a un prix par",
           "buy_factor": "Multiplier par",
           "buy_offset": "Ajouter par kWh"
         },
         "data_description": {
+          "price_period": "Vérifiez votre contrat. Avec *Heure*, le planificateur utilise la moyenne des quatre quarts d’heure. Si votre source ne donne que des prix horaires, les deux choix donnent le même plan.",
           "buy_factor": "Pour les prix hors TVA. Exemple : 1,2 pour 20 % de TVA.",
           "buy_offset": "Taxes, frais de réseau et marge du fournisseur absents du prix."
         }
@@ -186,10 +190,12 @@
         "description": "Choisissez le capteur avec vos prix de l’électricité pour les prochaines heures. Votre fournisseur a des capteurs séparés pour aujourd’hui et demain ? Choisissez les deux.",
         "data": {
           "price_sensors": "Capteurs de prix",
+          "price_period": "Mon contrat a un prix par",
           "buy_factor": "Multiplier par",
           "buy_offset": "Ajouter par kWh"
         },
         "data_description": {
+          "price_period": "Vérifiez votre contrat. Avec *Heure*, le planificateur utilise la moyenne des quatre quarts d’heure. Si votre source ne donne que des prix horaires, les deux choix donnent le même plan.",
           "buy_factor": "Pour les prix hors TVA. Exemple : 1,2 pour 20 % de TVA. Laissez 1 si le prix est déjà complet.",
           "buy_offset": "Taxes, frais de réseau et marge du fournisseur absents du prix. Laissez 0 si le prix est déjà complet."
         }
@@ -199,10 +205,12 @@
         "description": "Ces intégrations donnent des prix sans capteur. Les prix de Nord Pool sont hors TVA, taxes et frais : indiquez-les ci-dessous.",
         "data": {
           "price_integration": "Intégration",
+          "price_period": "Mon contrat a un prix par",
           "buy_factor": "Multiplier par",
           "buy_offset": "Ajouter par kWh"
         },
         "data_description": {
+          "price_period": "Vérifiez votre contrat. Avec *Heure*, le planificateur utilise la moyenne des quatre quarts d’heure. Si votre source ne donne que des prix horaires, les deux choix donnent le même plan.",
           "buy_factor": "Pour les prix hors TVA. Exemple : 1,2 pour 20 % de TVA.",
           "buy_offset": "Taxes, frais de réseau et marge du fournisseur absents du prix."
         }
@@ -405,6 +413,12 @@
         "hold": "Maintien",
         "charge": "Charge",
         "discharge": "Décharge"
+      }
+    },
+    "price_period": {
+      "options": {
+        "quarter": "Quart d’heure",
+        "hour": "Heure"
       }
     }
   }

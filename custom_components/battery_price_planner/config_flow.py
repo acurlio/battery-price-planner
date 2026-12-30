@@ -21,6 +21,7 @@ from homeassistant.helpers.selector import (
     SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
+    SelectSelectorMode,
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
@@ -46,6 +47,7 @@ DEFAULTS: dict[str, Any] = {
     c.GRID_CHARGE: True,
     c.BATTERY_EXPORT: True,
     c.ALLOW_CONTROL: False,
+    c.PRICE_PERIOD: "quarter",
     c.BUY_FACTOR: 1.0,
     c.BUY_OFFSET: 0.0,
     c.WEEKEND_NIGHT: False,
@@ -106,7 +108,9 @@ class _Steps:
         return self.async_show_menu(step_id="prices", menu_options=options)
 
     def _adjust(self) -> dict[Any, Any]:
+        periods = SelectSelectorConfig(options=["quarter", "hour"], translation_key=c.PRICE_PERIOD, mode=SelectSelectorMode.LIST)
         return {
+            vol.Required(c.PRICE_PERIOD, default="quarter"): SelectSelector(periods),
             vol.Required(c.BUY_FACTOR): _number(0, 10),
             vol.Required(c.BUY_OFFSET): _number(-10, 1000, unit=f"{self.hass.config.currency}/kWh"),
         }

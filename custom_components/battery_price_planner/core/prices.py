@@ -180,6 +180,21 @@ def fixed_prices(
     return points
 
 
+def hourly(points: list[PricePoint], tz: tzinfo) -> list[PricePoint]:
+    """Give every period the average price of its clock hour, for contracts that settle per hour."""
+    hours: dict[datetime, list[PricePoint]] = {}
+    for p in points:
+        local = p.start.astimezone(tz)
+        # Counted back from the start itself, so the double hour in autumn stays two hours.
+        hours.setdefault(p.start - timedelta(minutes=local.minute, seconds=local.second), []).append(p)
+    result = []
+    for group in hours.values():
+        seconds = [(p.end - p.start).total_seconds() for p in group]
+        price = sum(p.price * s for p, s in zip(group, seconds, strict=True)) / sum(seconds)
+        result += [PricePoint(p.start, p.end, price) for p in group]
+    return result
+
+
 def resample(points: list[PricePoint], *, begin: datetime, step: timedelta) -> list[float]:
     """Average prices onto equal slots from `begin`, stopping at the first gap."""
     slots, i = [], 0

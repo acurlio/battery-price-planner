@@ -299,3 +299,24 @@ async def test_best_choice_starts_where_the_level_is_known(home):
     attributes = home.states.get("sensor.battery_planner_planned_mode").attributes
     count = len(attributes["past"]["buy"])
     assert attributes["best"][:count] == [None] * count and None not in attributes["best"][count:]
+
+
+@pytest.mark.parametrize("period", ["quarter", "hour"])
+async def test_price_per_quarter_or_hour(home, period):
+    """The market has quarters. The contract decides which price counts."""
+    begin = dt_util.utcnow().replace(minute=0, second=0, microsecond=0)
+    rows = [
+        {
+            "from": (begin + timedelta(minutes=15 * i)).isoformat(),
+            "till": (begin + timedelta(minutes=15 * i + 15)).isoformat(),
+            "price": 0.1 + i % 4 * 0.1,
+        }
+        for i in range(96)
+    ]
+    home.states.async_set("sensor.quarters", "0.1", {"prices": rows, "unit_of_measurement": "EUR/kWh"})
+    prices = {**SENSOR, c.PRICE_SENSORS: ["sensor.quarters"], c.PRICE_PERIOD: period}
+    export = ("export_sensor", {c.EXPORT_SENSORS: ["sensor.quarters"], c.EXPORT_FACTOR: 1, c.EXPORT_OFFSET: 0})
+    await setup(home, export, prices=("price_sensor", prices))
+    f = home.states.get("sensor.battery_planner_planned_mode").attributes["forecast"]
+    expected = [0.25] * 4 if period == "hour" else [0.1, 0.2, 0.3, 0.4]
+    assert f["buy"][:4] == pytest.approx(expected) and f["sell"][:4] == pytest.approx(expected)

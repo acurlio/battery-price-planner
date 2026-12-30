@@ -5,6 +5,7 @@
 - The battery level is a solid line for what really happened, and a dashed line for what is expected.
 - The line that marks now is solid.
 - Changing a block responds at once. Several clicks in a row are sent as one change, and the new plan is ready sooner.
+- New setting: does your contract have a price per quarter of an hour, or per hour? With a price per hour, the planner uses the average of the four quarters.
 
 ## 0.6.0
 

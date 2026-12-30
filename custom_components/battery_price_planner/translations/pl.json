@@ -50,10 +50,12 @@
         "description": "Wybierz czujnik z cenami energii na najbliższe godziny. Twój sprzedawca ma osobne czujniki na dziś i jutro? Wybierz oba.",
         "data": {
           "price_sensors": "Czujniki cen",
+          "price_period": "Moja umowa ma cenę za",
           "buy_factor": "Pomnóż przez",
           "buy_offset": "Dodaj do każdej kWh"
         },
         "data_description": {
+          "price_period": "Sprawdź swoją umowę. Przy opcji *Godzinę* planer używa średniej z czterech kwadransów. Jeśli źródło podaje tylko ceny godzinowe, obie opcje dają ten sam plan.",
           "buy_factor": "Dla cen bez VAT. Przykład: 1,23 dla VAT 23%. Zostaw 1, jeśli cena jest już pełna.",
           "buy_offset": "Podatki, opłaty sieciowe i marża sprzedawcy, których brakuje w cenie. Zostaw 0, jeśli cena jest już pełna."
         }
@@ -63,10 +65,12 @@
         "description": "Te integracje podają ceny bez czujnika. Ceny Nord Pool nie zawierają VAT, podatków ani opłat, więc wpisz je poniżej.",
         "data": {
           "price_integration": "Integracja",
+          "price_period": "Moja umowa ma cenę za",
           "buy_factor": "Pomnóż przez",
           "buy_offset": "Dodaj do każdej kWh"
         },
         "data_description": {
+          "price_period": "Sprawdź swoją umowę. Przy opcji *Godzinę* planer używa średniej z czterech kwadransów. Jeśli źródło podaje tylko ceny godzinowe, obie opcje dają ten sam plan.",
           "buy_factor": "Dla cen bez VAT. Przykład: 1,23 dla VAT 23%.",
           "buy_offset": "Podatki, opłaty sieciowe i marża sprzedawcy, których brakuje w cenie."
         }
@@ -186,10 +190,12 @@
         "description": "Wybierz czujnik z cenami energii na najbliższe godziny. Twój sprzedawca ma osobne czujniki na dziś i jutro? Wybierz oba.",
         "data": {
           "price_sensors": "Czujniki cen",
+          "price_period": "Moja umowa ma cenę za",
           "buy_factor": "Pomnóż przez",
           "buy_offset": "Dodaj do każdej kWh"
         },
         "data_description": {
+          "price_period": "Sprawdź swoją umowę. Przy opcji *Godzinę* planer używa średniej z czterech kwadransów. Jeśli źródło podaje tylko ceny godzinowe, obie opcje dają ten sam plan.",
           "buy_factor": "Dla cen bez VAT. Przykład: 1,23 dla VAT 23%. Zostaw 1, jeśli cena jest już pełna.",
           "buy_offset": "Podatki, opłaty sieciowe i marża sprzedawcy, których brakuje w cenie. Zostaw 0, jeśli cena jest już pełna."
         }
@@ -199,10 +205,12 @@
         "description": "Te integracje podają ceny bez czujnika. Ceny Nord Pool nie zawierają VAT, podatków ani opłat, więc wpisz je poniżej.",
         "data": {
           "price_integration": "Integracja",
+          "price_period": "Moja umowa ma cenę za",
           "buy_factor": "Pomnóż przez",
           "buy_offset": "Dodaj do każdej kWh"
         },
         "data_description": {
+          "price_period": "Sprawdź swoją umowę. Przy opcji *Godzinę* planer używa średniej z czterech kwadransów. Jeśli źródło podaje tylko ceny godzinowe, obie opcje dają ten sam plan.",
           "buy_factor": "Dla cen bez VAT. Przykład: 1,23 dla VAT 23%.",
           "buy_offset": "Podatki, opłaty sieciowe i marża sprzedawcy, których brakuje w cenie."
         }
@@ -405,6 +413,12 @@
         "hold": "Wstrzymanie",
         "charge": "Ładowanie",
         "discharge": "Rozładowanie"
+      }
+    },
+    "price_period": {
+      "options": {
+        "quarter": "Kwadrans",
+        "hour": "Godzinę"
       }
     }
   }

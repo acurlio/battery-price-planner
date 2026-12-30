@@ -50,10 +50,12 @@
         "description": "Scegli il sensore con i prezzi dell’elettricità per le prossime ore. Il tuo fornitore usa sensori separati per oggi e domani? Scegli entrambi.",
         "data": {
           "price_sensors": "Sensori dei prezzi",
+          "price_period": "Il mio contratto ha un prezzo per",
           "buy_factor": "Moltiplica per",
           "buy_offset": "Aggiungi per kWh"
         },
         "data_description": {
+          "price_period": "Controlla il tuo contratto. Con *Ora* il pianificatore usa la media dei quattro quarti d’ora. Se la tua fonte ha solo prezzi orari, le due scelte danno lo stesso piano.",
           "buy_factor": "Per prezzi senza IVA. Esempio: 1,1 per IVA al 10%. Lascia 1 se il prezzo è già completo.",
           "buy_offset": "Imposte, oneri di rete e margine del fornitore che mancano nel prezzo. Lascia 0 se il prezzo è già completo."
         }
@@ -63,10 +65,12 @@
         "description": "Queste integrazioni danno i prezzi senza un sensore. I prezzi di Nord Pool non includono IVA, imposte e oneri: inseriscili qui sotto.",
         "data": {
           "price_integration": "Integrazione",
+          "price_period": "Il mio contratto ha un prezzo per",
           "buy_factor": "Moltiplica per",
           "buy_offset": "Aggiungi per kWh"
         },
         "data_description": {
+          "price_period": "Controlla il tuo contratto. Con *Ora* il pianificatore usa la media dei quattro quarti d’ora. Se la tua fonte ha solo prezzi orari, le due scelte danno lo stesso piano.",
           "buy_factor": "Per prezzi senza IVA. Esempio: 1,1 per IVA al 10%.",
           "buy_offset": "Imposte, oneri di rete e margine del fornitore che mancano nel prezzo."
         }
@@ -186,10 +190,12 @@
         "description": "Scegli il sensore con i prezzi dell’elettricità per le prossime ore. Il tuo fornitore usa sensori separati per oggi e domani? Scegli entrambi.",
         "data": {
           "price_sensors": "Sensori dei prezzi",
+          "price_period": "Il mio contratto ha un prezzo per",
           "buy_factor": "Moltiplica per",
           "buy_offset": "Aggiungi per kWh"
         },
         "data_description": {
+          "price_period": "Controlla il tuo contratto. Con *Ora* il pianificatore usa la media dei quattro quarti d’ora. Se la tua fonte ha solo prezzi orari, le due scelte danno lo stesso piano.",
           "buy_factor": "Per prezzi senza IVA. Esempio: 1,1 per IVA al 10%. Lascia 1 se il prezzo è già completo.",
           "buy_offset": "Imposte, oneri di rete e margine del fornitore che mancano nel prezzo. Lascia 0 se il prezzo è già completo."
         }
@@ -199,10 +205,12 @@
         "description": "Queste integrazioni danno i prezzi senza un sensore. I prezzi di Nord Pool non includono IVA, imposte e oneri: inseriscili qui sotto.",
         "data": {
           "price_integration": "Integrazione",
+          "price_period": "Il mio contratto ha un prezzo per",
           "buy_factor": "Moltiplica per",
           "buy_offset": "Aggiungi per kWh"
         },
         "data_description": {
+          "price_period": "Controlla il tuo contratto. Con *Ora* il pianificatore usa la media dei quattro quarti d’ora. Se la tua fonte ha solo prezzi orari, le due scelte danno lo stesso piano.",
           "buy_factor": "Per prezzi senza IVA. Esempio: 1,1 per IVA al 10%.",
           "buy_offset": "Imposte, oneri di rete e margine del fornitore che mancano nel prezzo."
         }
@@ -405,6 +413,12 @@
         "hold": "Mantieni",
         "charge": "Carica",
         "discharge": "Scarica"
+      }
+    },
+    "price_period": {
+      "options": {
+        "quarter": "Quarto d’ora",
+        "hour": "Ora"
       }
     }
   }

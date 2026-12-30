@@ -28,6 +28,15 @@ Filled in from Growatt as far as possible.
 
 **Fixed prices.** One price, or a day and night price.
 
+**Price per quarter or per hour.** Many markets now have a price for every quarter of an hour, but not every contract does. Choose what your supplier bills:
+
+| Choice | What the planner does |
+|---|---|
+| Quarter of an hour | Uses the prices as your source gives them |
+| Hour | Uses the average of the four quarters of each hour, for buying and for selling |
+
+Does your source only have prices per hour? Then both choices give the same plan.
+
 Is your price without taxes? Then use *Multiply by* and *Add per kWh*:
 
 > Market price 0.08, VAT 21%, energy tax and supplier fee together 0.13 including VAT.

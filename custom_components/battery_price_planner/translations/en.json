@@ -50,10 +50,12 @@
         "description": "Choose the sensor with your electricity prices for the coming hours. Does your supplier use separate sensors for today and tomorrow? Choose both.",
         "data": {
           "price_sensors": "Price sensors",
+          "price_period": "My contract has a price per",
           "buy_factor": "Multiply by",
           "buy_offset": "Add per kWh"
         },
         "data_description": {
+          "price_period": "Check your contract. With *Hour*, the planner uses the average of the four quarters. If your source only has prices per hour, both choices give the same plan.",
           "buy_factor": "For prices without VAT. Example: 1.21 for 21% VAT. Leave at 1 if the price is already complete.",
           "buy_offset": "Energy tax, grid fee and supplier fee that are missing from the price. Leave at 0 if the price is already complete."
         }
@@ -63,10 +65,12 @@
         "description": "These integrations give prices without a sensor. Nord Pool prices exclude VAT, taxes and fees, so fill those in below.",
         "data": {
           "price_integration": "Integration",
+          "price_period": "My contract has a price per",
           "buy_factor": "Multiply by",
           "buy_offset": "Add per kWh"
         },
         "data_description": {
+          "price_period": "Check your contract. With *Hour*, the planner uses the average of the four quarters. If your source only has prices per hour, both choices give the same plan.",
           "buy_factor": "For prices without VAT. Example: 1.21 for 21% VAT.",
           "buy_offset": "Energy tax, grid fee and supplier fee that are missing from the price."
         }
@@ -186,10 +190,12 @@
         "description": "Choose the sensor with your electricity prices for the coming hours. Does your supplier use separate sensors for today and tomorrow? Choose both.",
         "data": {
           "price_sensors": "Price sensors",
+          "price_period": "My contract has a price per",
           "buy_factor": "Multiply by",
           "buy_offset": "Add per kWh"
         },
         "data_description": {
+          "price_period": "Check your contract. With *Hour*, the planner uses the average of the four quarters. If your source only has prices per hour, both choices give the same plan.",
           "buy_factor": "For prices without VAT. Example: 1.21 for 21% VAT. Leave at 1 if the price is already complete.",
           "buy_offset": "Energy tax, grid fee and supplier fee that are missing from the price. Leave at 0 if the price is already complete."
         }
@@ -199,10 +205,12 @@
         "description": "These integrations give prices without a sensor. Nord Pool prices exclude VAT, taxes and fees, so fill those in below.",
         "data": {
           "price_integration": "Integration",
+          "price_period": "My contract has a price per",
           "buy_factor": "Multiply by",
           "buy_offset": "Add per kWh"
         },
         "data_description": {
+          "price_period": "Check your contract. With *Hour*, the planner uses the average of the four quarters. If your source only has prices per hour, both choices give the same plan.",
           "buy_factor": "For prices without VAT. Example: 1.21 for 21% VAT.",
           "buy_offset": "Energy tax, grid fee and supplier fee that are missing from the price."
         }
@@ -405,6 +413,12 @@
         "hold": "Hold",
         "charge": "Charge",
         "discharge": "Discharge"
+      }
+    },
+    "price_period": {
+      "options": {
+        "quarter": "Quarter of an hour",
+        "hour": "Hour"
       }
     }
   }

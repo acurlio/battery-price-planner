@@ -50,10 +50,12 @@
         "description": "Kies de sensor met je stroomprijzen voor de komende uren. Heeft je leverancier aparte sensoren voor vandaag en morgen? Kies ze allebei.",
         "data": {
           "price_sensors": "Prijssensoren",
+          "price_period": "Mijn contract heeft een prijs per",
           "buy_factor": "Vermenigvuldigen met",
           "buy_offset": "Optellen per kWh"
         },
         "data_description": {
+          "price_period": "Kijk in je contract. Bij *Uur* rekent de planner met het gemiddelde van de vier kwartieren. Heeft je bron alleen uurprijzen, dan geven beide keuzes hetzelfde plan.",
           "buy_factor": "Voor prijzen zonder btw. Voorbeeld: 1,21 voor 21% btw. Laat op 1 staan als de prijs al compleet is.",
           "buy_offset": "Energiebelasting, netkosten en opslag die nog niet in de prijs zitten. Laat op 0 staan als de prijs al compleet is."
         }
@@ -63,10 +65,12 @@
         "description": "Deze integraties geven prijzen zonder sensor. Bij Nord Pool zitten btw, belasting en opslag er niet in, dus vul die hieronder in.",
         "data": {
           "price_integration": "Integratie",
+          "price_period": "Mijn contract heeft een prijs per",
           "buy_factor": "Vermenigvuldigen met",
           "buy_offset": "Optellen per kWh"
         },
         "data_description": {
+          "price_period": "Kijk in je contract. Bij *Uur* rekent de planner met het gemiddelde van de vier kwartieren. Heeft je bron alleen uurprijzen, dan geven beide keuzes hetzelfde plan.",
           "buy_factor": "Voor prijzen zonder btw. Voorbeeld: 1,21 voor 21% btw.",
           "buy_offset": "Energiebelasting, netkosten en opslag die nog niet in de prijs zitten."
         }
@@ -186,10 +190,12 @@
         "description": "Kies de sensor met je stroomprijzen voor de komende uren. Heeft je leverancier aparte sensoren voor vandaag en morgen? Kies ze allebei.",
         "data": {
           "price_sensors": "Prijssensoren",
+          "price_period": "Mijn contract heeft een prijs per",
           "buy_factor": "Vermenigvuldigen met",
           "buy_offset": "Optellen per kWh"
         },
         "data_description": {
+          "price_period": "Kijk in je contract. Bij *Uur* rekent de planner met het gemiddelde van de vier kwartieren. Heeft je bron alleen uurprijzen, dan geven beide keuzes hetzelfde plan.",
           "buy_factor": "Voor prijzen zonder btw. Voorbeeld: 1,21 voor 21% btw. Laat op 1 staan als de prijs al compleet is.",
           "buy_offset": "Energiebelasting, netkosten en opslag die nog niet in de prijs zitten. Laat op 0 staan als de prijs al compleet is."
         }
@@ -199,10 +205,12 @@
         "description": "Deze integraties geven prijzen zonder sensor. Bij Nord Pool zitten btw, belasting en opslag er niet in, dus vul die hieronder in.",
         "data": {
           "price_integration": "Integratie",
+          "price_period": "Mijn contract heeft een prijs per",
           "buy_factor": "Vermenigvuldigen met",
           "buy_offset": "Optellen per kWh"
         },
         "data_description": {
+          "price_period": "Kijk in je contract. Bij *Uur* rekent de planner met het gemiddelde van de vier kwartieren. Heeft je bron alleen uurprijzen, dan geven beide keuzes hetzelfde plan.",
           "buy_factor": "Voor prijzen zonder btw. Voorbeeld: 1,21 voor 21% btw.",
           "buy_offset": "Energiebelasting, netkosten en opslag die nog niet in de prijs zitten."
         }
@@ -405,6 +413,12 @@
         "hold": "Vasthouden",
         "charge": "Laden",
         "discharge": "Ontladen"
+      }
+    },
+    "price_period": {
+      "options": {
+        "quarter": "Kwartier",
+        "hour": "Uur"
       }
     }
   }

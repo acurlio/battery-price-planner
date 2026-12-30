@@ -25,7 +25,7 @@ from .control import GrowattControl
 from .core.changes import Change, allowed_modes, cut, move_block, put_block
 from .core.past import price_at, real_modes
 from .core.planner import Battery, Mode, Plan, Slot, blocks, make_plan
-from .core.prices import PriceError, PricePoint, TariffBand, fixed_prices, resample
+from .core.prices import PriceError, PricePoint, TariffBand, fixed_prices, hourly, resample
 from .core.tariff import ExportMode, ExportTariff
 from .sources import house_profile, levels_since, points_from_integration, points_from_sensors, solar_forecast
 
@@ -200,6 +200,10 @@ class PlannerCoordinator(DataUpdateCoordinator[PlanData]):
             raise UpdateFailed(translation_domain=c.DOMAIN, translation_key="no_soc")
         return self._soc[0]
 
+    def _settled(self, points: list[PricePoint]) -> list[PricePoint]:
+        """The prices as the contract settles them."""
+        return hourly(points, dt_util.get_default_time_zone()) if self.settings.get(c.PRICE_PERIOD) == "hour" else points
+
     async def _buy(self, begin: datetime, now: datetime) -> list[PricePoint]:
         """What a kWh costs, from `begin` or as early as the source knows it."""
         s = self.settings
@@ -214,7 +218,7 @@ class PlannerCoordinator(DataUpdateCoordinator[PlanData]):
             points = await self._integration_prices(s[c.PRICE_INTEGRATION], now)
         else:
             points = points_from_sensors(self.hass, s[c.PRICE_SENSORS])
-        return [PricePoint(p.start, p.end, p.price * s[c.BUY_FACTOR] + s[c.BUY_OFFSET]) for p in points]
+        return [PricePoint(p.start, p.end, p.price * s[c.BUY_FACTOR] + s[c.BUY_OFFSET]) for p in self._settled(points)]
 
     async def _past(self, midnight: datetime, begin: datetime, soc: float, prices: list[PricePoint], sell: Sell) -> Past:
         """Today until now. The prices can be gone from the source already, so remember them."""
@@ -251,7 +255,7 @@ class PlannerCoordinator(DataUpdateCoordinator[PlanData]):
             tariff = ExportTariff(ExportMode(s[c.EXPORT_MODE]), s[c.EXPORT_PRICE], s[c.EXPORT_FACTOR], s[c.EXPORT_OFFSET])
             market, market_points = None, []
             if tariff.mode is ExportMode.SENSOR:
-                market_points = points_from_sensors(self.hass, s[c.EXPORT_SENSORS])
+                market_points = self._settled(points_from_sensors(self.hass, s[c.EXPORT_SENSORS]))
                 market = resample(market_points, begin=begin, step=c.SLOT)
         except PriceError as err:
             raise UpdateFailed(translation_domain=c.DOMAIN, translation_key="no_prices") from err

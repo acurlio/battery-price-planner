@@ -50,10 +50,12 @@
         "description": "Wähle den Sensor mit deinen Strompreisen für die kommenden Stunden. Hat dein Anbieter getrennte Sensoren für heute und morgen? Dann wähle beide.",
         "data": {
           "price_sensors": "Preissensoren",
+          "price_period": "Mein Vertrag hat einen Preis pro",
           "buy_factor": "Multiplizieren mit",
           "buy_offset": "Aufschlag pro kWh"
         },
         "data_description": {
+          "price_period": "Sieh in deinem Vertrag nach. Bei *Stunde* rechnet der Planer mit dem Durchschnitt der vier Viertelstunden. Hat deine Quelle nur Stundenpreise, ergeben beide Optionen denselben Plan.",
           "buy_factor": "Für Preise ohne Mehrwertsteuer. Beispiel: 1,19 für 19 %. Lass 1 stehen, wenn der Preis schon vollständig ist.",
           "buy_offset": "Steuern, Netzentgelte und Aufschläge des Anbieters, die im Preis fehlen. Lass 0 stehen, wenn der Preis schon vollständig ist."
         }
@@ -63,10 +65,12 @@
         "description": "Diese Integrationen liefern Preise ohne Sensor. Die Preise von Nord Pool enthalten keine Mehrwertsteuer, Steuern und Gebühren. Trage diese unten ein.",
         "data": {
           "price_integration": "Integration",
+          "price_period": "Mein Vertrag hat einen Preis pro",
           "buy_factor": "Multiplizieren mit",
           "buy_offset": "Aufschlag pro kWh"
         },
         "data_description": {
+          "price_period": "Sieh in deinem Vertrag nach. Bei *Stunde* rechnet der Planer mit dem Durchschnitt der vier Viertelstunden. Hat deine Quelle nur Stundenpreise, ergeben beide Optionen denselben Plan.",
           "buy_factor": "Für Preise ohne Mehrwertsteuer. Beispiel: 1,19 für 19 %.",
           "buy_offset": "Steuern, Netzentgelte und Aufschläge des Anbieters, die im Preis fehlen."
         }
@@ -186,10 +190,12 @@
         "description": "Wähle den Sensor mit deinen Strompreisen für die kommenden Stunden. Hat dein Anbieter getrennte Sensoren für heute und morgen? Dann wähle beide.",
         "data": {
           "price_sensors": "Preissensoren",
+          "price_period": "Mein Vertrag hat einen Preis pro",
           "buy_factor": "Multiplizieren mit",
           "buy_offset": "Aufschlag pro kWh"
         },
         "data_description": {
+          "price_period": "Sieh in deinem Vertrag nach. Bei *Stunde* rechnet der Planer mit dem Durchschnitt der vier Viertelstunden. Hat deine Quelle nur Stundenpreise, ergeben beide Optionen denselben Plan.",
           "buy_factor": "Für Preise ohne Mehrwertsteuer. Beispiel: 1,19 für 19 %. Lass 1 stehen, wenn der Preis schon vollständig ist.",
           "buy_offset": "Steuern, Netzentgelte und Aufschläge des Anbieters, die im Preis fehlen. Lass 0 stehen, wenn der Preis schon vollständig ist."
         }
@@ -199,10 +205,12 @@
         "description": "Diese Integrationen liefern Preise ohne Sensor. Die Preise von Nord Pool enthalten keine Mehrwertsteuer, Steuern und Gebühren. Trage diese unten ein.",
         "data": {
           "price_integration": "Integration",
+          "price_period": "Mein Vertrag hat einen Preis pro",
           "buy_factor": "Multiplizieren mit",
           "buy_offset": "Aufschlag pro kWh"
         },
         "data_description": {
+          "price_period": "Sieh in deinem Vertrag nach. Bei *Stunde* rechnet der Planer mit dem Durchschnitt der vier Viertelstunden. Hat deine Quelle nur Stundenpreise, ergeben beide Optionen denselben Plan.",
           "buy_factor": "Für Preise ohne Mehrwertsteuer. Beispiel: 1,19 für 19 %.",
           "buy_offset": "Steuern, Netzentgelte und Aufschläge des Anbieters, die im Preis fehlen."
         }
@@ -405,6 +413,12 @@
         "hold": "Halten",
         "charge": "Laden",
         "discharge": "Entladen"
+      }
+    },
+    "price_period": {
+      "options": {
+        "quarter": "Viertelstunde",
+        "hour": "Stunde"
       }
     }
   }
