@@ -25,4 +25,6 @@ It compares all useful combinations with dynamic programming: it starts at the l
 
 **Expected saving** is the difference with normal use of the battery over the same hours. It is a forecast, not a promise: it depends on your use and the sun.
 
+**Best choice today** is the plan that would have been best if it had started at midnight with the battery level of that moment. For the hours that are still to come it uses the same forecasts as the plan. On the day of installation it starts later.
+
 **The past on the card** is worked out from the battery level that Growatt reports. It needs a day before it is complete, because the integration can only remember what it has seen.

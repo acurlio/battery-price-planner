@@ -55,6 +55,7 @@ class PlanData:
     changes: list[Change]
     past: Past
     changes_cost: float  # What the changes of the user cost, compared with the free plan.
+    best: list[Mode | None]  # The best choice for each quarter of today, from midnight.
 
     def start_of(self, index: int) -> datetime:
         return self.begin + index * c.SLOT
@@ -201,7 +202,8 @@ class PlannerCoordinator(DataUpdateCoordinator[PlanData]):
             bands = [TariffBand(s[c.NIGHT_PRICE], time.fromisoformat(s[c.NIGHT_START]), time.fromisoformat(s[c.NIGHT_END]))]
             bands += [TariffBand(s[c.DAY_PRICE], weekdays=week), TariffBand(s[c.NIGHT_PRICE])]
             tz = dt_util.get_default_time_zone()
-            return fixed_prices(bands, begin=begin, hours=60, tz=tz, step=c.SLOT)
+            hours = 36 + (slot_start(now) - begin) / timedelta(hours=1)
+            return fixed_prices(bands, begin=begin, hours=hours, tz=tz, step=c.SLOT)
         if s[c.PRICE_SOURCE] == "integration":
             points = await self._integration_prices(s[c.PRICE_INTEGRATION], now)
         else:
@@ -237,7 +239,7 @@ class PlannerCoordinator(DataUpdateCoordinator[PlanData]):
         begin = slot_start(now)
         soc = await self._state_of_charge(now)
         try:
-            midnight = dt_util.as_utc(dt_util.start_of_local_day(now))
+            midnight = dt_util.as_utc(dt_util.start_of_local_day(dt_util.as_local(now)))
             prices = await self._buy(midnight, now)
             buy = resample(prices, begin=begin, step=c.SLOT)[: c.HORIZON // c.SLOT]
             tariff = ExportTariff(ExportMode(s[c.EXPORT_MODE]), s[c.EXPORT_PRICE], s[c.EXPORT_FACTOR], s[c.EXPORT_OFFSET])
@@ -268,14 +270,29 @@ class PlannerCoordinator(DataUpdateCoordinator[PlanData]):
         self._changes = cut(self._changes, datetime.min.replace(tzinfo=dt_util.UTC), begin)
         changes = list(self._changes)
 
-        def work() -> tuple[Plan, float]:
+        # The best that was possible today, knowing the prices from the start.
+        # Start at the earliest known level after which no price is missing.
+        first = len(past.soc)
+        for i in reversed(range(len(past.soc))):
+            if past.buy[i] is None or past.sell[i] is None:
+                break
+            if past.soc[i] is not None:
+                first = i
+        earlier = await self._load(midnight, len(past.buy), now)
+        day = [Slot(past.buy[i], past.sell[i], earlier[i], solar.get(midnight + i * c.SLOT, 0.0) / 4) for i in range(first, len(past.buy))]
+        level = past.soc[first] if day else soc
+        today = (dt_util.as_utc(dt_util.start_of_local_day(dt_util.as_local(now)) + timedelta(days=1)) - midnight) // c.SLOT
+
+        def work() -> tuple[Plan, float, list[Mode | None]]:
             def plan_with(allowed: list[frozenset[Mode] | None] | None) -> Plan:
                 return make_plan(battery_from(s), slots, soc=soc, switch_cost=switch_cost, current=current, allowed=allowed)
 
+            ideal = make_plan(battery_from(s), [*day, *slots], soc=level, switch_cost=switch_cost)
+            best = [*[None] * first, *(p.mode for p in ideal.slots)][:today]
             if not changes:
-                return plan_with(None), 0.0
+                return plan_with(None), 0.0, best
             mine = plan_with(allowed_modes(changes, begin, count, c.SLOT))
-            return mine, max(0.0, plan_with(None).saving - mine.saving)
+            return mine, max(0.0, plan_with(None).saving - mine.saving), best
 
-        plan, changes_cost = await self.hass.async_add_executor_job(work)
-        return PlanData(begin, now, soc, slots, plan, changes, past, changes_cost)
+        plan, changes_cost, best = await self.hass.async_add_executor_job(work)
+        return PlanData(begin, now, soc, slots, plan, changes, past, changes_cost, best)

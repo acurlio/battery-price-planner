@@ -166,7 +166,7 @@ class TariffBand:
 
 
 def fixed_prices(
-    bands: Iterable[TariffBand], *, begin: datetime, hours: int, tz: tzinfo, step: timedelta = timedelta(minutes=15)
+    bands: Iterable[TariffBand], *, begin: datetime, hours: float, tz: tzinfo, step: timedelta = timedelta(minutes=15)
 ) -> list[PricePoint]:
     """Expand tariff bands into price points. The first band that covers a moment wins."""
     bands, points, moment = list(bands), [], begin.astimezone(UTC)

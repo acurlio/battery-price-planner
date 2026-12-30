@@ -20,7 +20,7 @@ You only need your Growatt API token. No extra hardware, no YAML.
 ## What it does
 
 - **Plans per quarter of an hour, up to 48 hours ahead.** Takes prices, solar, your house, losses, wear and power limits into account.
-- **Shows the whole day on one card.** Before now you see what the battery really did, after now you see the plan.
+- **Shows the whole day on one card.** Before now you see what the battery really did, after now you see the plan. Below it, a row with the best choice that was possible today.
 - **You always have the last word.** Drag a block to another time, change it, remove it or add one. The card shows what your change costs.
 - **Controls the battery if you want.** Through Growatt's own cloud, with one switch. Turn it off and Growatt takes over again.
 - **Ten languages.** English, Dutch, German, French, Spanish, Italian, Polish, Swedish, Danish and Norwegian.

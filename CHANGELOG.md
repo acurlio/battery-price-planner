@@ -3,6 +3,7 @@
 ## 0.6.0
 
 - The card shows the whole day. Before now you see what the battery really did.
+- Two rows with a cell per hour: your battery, and the best choice that was possible today.
 - Buttons for today, tomorrow or both. In a single day, the blocks are larger and easier to drag.
 - Much more documentation.
 

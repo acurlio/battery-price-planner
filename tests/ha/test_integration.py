@@ -277,3 +277,25 @@ async def test_whole_day_stays_visible(home, growatt, freezer):
     assert past["mode"][-5:-3] == ["charge", "charge"] and None not in past["buy"][-5:]
     end = dt_util.parse_datetime(past["begin"]) + len(past["buy"]) * timedelta(minutes=15)
     assert end == dt_util.parse_datetime(forecast["begin"])
+
+
+async def test_best_choice_of_today(home, growatt, freezer):
+    freezer.move_to("2026-12-28 23:00:03+00:00")  # Midnight in Amsterdam.
+    entry = await setup(home)
+    sensor = "sensor.battery_planner_planned_mode"
+    first = home.states.get(sensor).attributes["best"]
+    assert len(first) == 96 and None not in first and {"charge", "discharge"} <= set(first)
+    # The battery does nothing all night. That does not change what was best.
+    for _ in range(12):
+        freezer.tick(timedelta(minutes=15))
+        async_fire_time_changed(home)
+        await home.async_block_till_done(wait_background_tasks=True)
+    assert home.states.get(sensor).attributes["best"] == first
+    assert await home.config_entries.async_unload(entry.entry_id)
+
+
+async def test_best_choice_starts_where_the_level_is_known(home):
+    await setup(home)
+    attributes = home.states.get("sensor.battery_planner_planned_mode").attributes
+    count = len(attributes["past"]["buy"])
+    assert attributes["best"][:count] == [None] * count and None not in attributes["best"][count:]
