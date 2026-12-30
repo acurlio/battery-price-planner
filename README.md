@@ -1,10 +1,14 @@
-# Battery Price Planner
+<img src="https://raw.githubusercontent.com/acurlio/battery-price-planner/main/custom_components/battery_price_planner/brand/icon.png" alt="" width="96">
+
+# Growatt Battery Price Planner
 
 A Home Assistant integration that plans when to charge and discharge a **Growatt** home battery, for any electricity price in any country.
 
 Only Growatt is supported for now.
 
 > **Status: early version.** After setup it only watches: it shows what it would do and what that should save. Control of the battery is experimental and off by default. The commands it uses were tried on a real MOD 10KTL3-HU with an APX battery, but the integration itself has only run against a simulated Growatt cloud so far.
+
+<img src="https://raw.githubusercontent.com/acurlio/battery-price-planner/main/docs/card.png" alt="The dashboard card with prices, the plan, the expected battery level and buttons to change a block" width="420">
 
 ## What it does
 
@@ -20,7 +24,7 @@ Only Growatt is supported for now.
 
 1. Add this repository as a custom repository, type *Integration*: in HACS, or in the built-in Marketplace on Home Assistant 2026.11 and newer.
 2. Download it and restart Home Assistant.
-3. Go to **Settings > Devices & services > Add integration** and choose **Battery Price Planner**. Fill in your API token. The battery is then found and paired by itself.
+3. Go to **Settings > Devices & services > Add integration** and choose **Growatt Battery Price Planner**. Fill in your API token. The battery is then found and paired by itself.
 4. Add the card **Battery plan** to a dashboard. It is included, so there is nothing else to install.
 
 ## What you need

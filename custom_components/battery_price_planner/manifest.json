@@ -1,6 +1,6 @@
 {
   "domain": "battery_price_planner",
-  "name": "Battery Price Planner",
+  "name": "Growatt Battery Price Planner",
   "after_dependencies": ["energy", "recorder"],
   "codeowners": ["@acurlio"],
   "config_flow": true,
@@ -9,5 +9,5 @@
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/acurlio/battery-price-planner/issues",
-  "version": "0.5.0"
+  "version": "0.5.1"
 }
