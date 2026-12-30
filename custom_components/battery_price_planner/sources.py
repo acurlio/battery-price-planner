@@ -126,6 +126,26 @@ async def solar_forecast(hass: HomeAssistant, entry_ids: Iterable[str]) -> list[
     return [PricePoint(t, t + timedelta(minutes=15), kw) for t, kw in sorted(total.items())]
 
 
+async def levels_since(hass: HomeAssistant, entity_id: str, begin: datetime, step: timedelta) -> dict[datetime, float]:
+    """The recorded number at the start of each step from `begin`, as far as it is known."""
+    if "recorder" not in hass.config.components:
+        return {}
+    from homeassistant.components.recorder import get_instance
+    from homeassistant.components.recorder.history import state_changes_during_period
+
+    now = dt_util.utcnow()
+    states = await get_instance(hass).async_add_executor_job(
+        lambda: state_changes_during_period(hass, begin, now, entity_id, no_attributes=True, include_start_time_state=True)
+    )
+    found, moment = {}, begin
+    while moment < now:
+        before = [x for x in states.get(entity_id, []) if x.last_updated <= moment]
+        with suppress(ValueError, IndexError):  # Unavailable, or nothing recorded yet.
+            found[moment] = float(before[-1].state)
+        moment += step
+    return found
+
+
 async def house_profile(hass: HomeAssistant, entity_id: str, days: int = 21) -> dict[tuple[bool, int], float]:
     """Average power in kW per hour of the day, for weekdays and weekends, from recorder statistics."""
     if "recorder" not in hass.config.components:

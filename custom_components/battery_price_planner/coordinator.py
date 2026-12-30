@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, time, timedelta
 from math import sqrt
@@ -11,6 +12,7 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError, ServiceValidationError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_track_state_change_event, async_track_utc_time_change
 from homeassistant.helpers.storage import Store
@@ -21,13 +23,26 @@ from . import const as c
 from .api import Device, GrowattCloud, GrowattError, InvalidToken
 from .control import GrowattControl
 from .core.changes import Change, allowed_modes, cut, move_block, put_block
+from .core.past import price_at, real_modes
 from .core.planner import Battery, Mode, Plan, Slot, blocks, make_plan
 from .core.prices import PriceError, PricePoint, TariffBand, fixed_prices, resample
 from .core.tariff import ExportMode, ExportTariff
-from .sources import house_profile, points_from_integration, points_from_sensors, solar_forecast
+from .sources import house_profile, levels_since, points_from_integration, points_from_sensors, solar_forecast
 
 _LOGGER = logging.getLogger(__name__)
+type Sell = Callable[[float | None, datetime], float | None]
 type PlannerEntry = ConfigEntry[PlannerCoordinator]
+
+
+@dataclass(frozen=True, slots=True)
+class Past:
+    """Today until now, per quarter of an hour. None where nothing is known."""
+
+    begin: datetime
+    buy: list[float | None]
+    sell: list[float | None]
+    soc: list[float | None]
+    modes: list[Mode | None]
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,6 +53,7 @@ class PlanData:
     slots: list[Slot]
     plan: Plan
     changes: list[Change]
+    past: Past
     changes_cost: float  # What the changes of the user cost, compared with the free plan.
 
     def start_of(self, index: int) -> datetime:
@@ -85,9 +101,18 @@ class PlannerCoordinator(DataUpdateCoordinator[PlanData]):
         self._fetched_at: datetime | None = None
         self._changes: list[Change] = []
         self._store: Store[list[dict[str, Any]]] = Store(hass, 1, f"{c.DOMAIN}.{entry.entry_id}.changes")
+        # Level, buying and selling price at the start of each quarter of today.
+        self._log: dict[datetime, list[float | None]] = {}
+        self._log_store: Store[dict[str, list[float | None]]] = Store(hass, 1, f"{c.DOMAIN}.{entry.entry_id}.today")
 
     async def _async_setup(self) -> None:
         self._changes = [Change.from_dict(x) for x in await self._store.async_load() or []]
+        self._log = {datetime.fromisoformat(k): v for k, v in (await self._log_store.async_load() or {}).items()}
+        midnight = dt_util.as_utc(dt_util.start_of_local_day())
+        entity_id = er.async_get(self.hass).async_get_entity_id("sensor", c.DOMAIN, f"{self.config_entry.entry_id}_battery_level")
+        if entity_id:
+            for moment, level in (await levels_since(self.hass, entity_id, midnight, c.SLOT)).items():
+                self._log.setdefault(moment, [level / 100, None, None])
 
     async def _change(self, changes: list[Change]) -> None:
         self._changes = changes
@@ -168,19 +193,37 @@ class PlannerCoordinator(DataUpdateCoordinator[PlanData]):
             raise UpdateFailed(translation_domain=c.DOMAIN, translation_key="no_soc")
         return self._soc[0]
 
-    async def _buy(self, begin: datetime, now: datetime) -> list[float]:
+    async def _buy(self, begin: datetime, now: datetime) -> list[PricePoint]:
+        """What a kWh costs, from `begin` or as early as the source knows it."""
         s = self.settings
         if s[c.PRICE_SOURCE] == "fixed":
             week = frozenset(range(5)) if s[c.WEEKEND_NIGHT] else frozenset(range(7))
             bands = [TariffBand(s[c.NIGHT_PRICE], time.fromisoformat(s[c.NIGHT_START]), time.fromisoformat(s[c.NIGHT_END]))]
             bands += [TariffBand(s[c.DAY_PRICE], weekdays=week), TariffBand(s[c.NIGHT_PRICE])]
             tz = dt_util.get_default_time_zone()
-            return resample(fixed_prices(bands, begin=begin, hours=36, tz=tz, step=c.SLOT), begin=begin, step=c.SLOT)
+            return fixed_prices(bands, begin=begin, hours=60, tz=tz, step=c.SLOT)
         if s[c.PRICE_SOURCE] == "integration":
             points = await self._integration_prices(s[c.PRICE_INTEGRATION], now)
         else:
             points = points_from_sensors(self.hass, s[c.PRICE_SENSORS])
-        return [p * s[c.BUY_FACTOR] + s[c.BUY_OFFSET] for p in resample(points, begin=begin, step=c.SLOT)]
+        return [PricePoint(p.start, p.end, p.price * s[c.BUY_FACTOR] + s[c.BUY_OFFSET]) for p in points]
+
+    async def _past(self, midnight: datetime, begin: datetime, soc: float, prices: list[PricePoint], sell: Sell) -> Past:
+        """Today until now. The prices can be gone from the source already, so remember them."""
+        # The first moment that a quarter is seen counts: that is the level it began with.
+        entry = self._log.setdefault(begin, [soc, None, None])
+        if entry[1] is None:
+            entry[1] = price_at(prices, begin, c.SLOT)
+            entry[2] = sell(entry[1], begin)
+        self._log = {k: v for k, v in sorted(self._log.items()) if midnight <= k <= begin}
+        await self._log_store.async_save({k.isoformat(): v for k, v in self._log.items()})
+        times = [midnight + i * c.SLOT for i in range((begin - midnight) // c.SLOT)]
+        rows = [self._log.get(t, [None, None, None]) for t in times]
+        buys = [row[1] if row[1] is not None else price_at(prices, t, c.SLOT) for row, t in zip(rows, times, strict=True)]
+        sells = [row[2] if row[2] is not None else sell(b, t) for row, b, t in zip(rows, buys, times, strict=True)]
+        levels = [row[0] for row in rows]
+        modes = real_modes(battery_from(self.settings), [*levels, entry[0]], c.SLOT / timedelta(hours=1))
+        return Past(midnight, buys, sells, levels, modes)
 
     async def _load(self, begin: datetime, count: int, now: datetime) -> list[float]:
         s, flat = self.settings, self.settings[c.DAILY_USE] / 24
@@ -194,11 +237,14 @@ class PlannerCoordinator(DataUpdateCoordinator[PlanData]):
         begin = slot_start(now)
         soc = await self._state_of_charge(now)
         try:
-            buy = (await self._buy(begin, now))[: c.HORIZON // c.SLOT]
+            midnight = dt_util.as_utc(dt_util.start_of_local_day(now))
+            prices = await self._buy(midnight, now)
+            buy = resample(prices, begin=begin, step=c.SLOT)[: c.HORIZON // c.SLOT]
             tariff = ExportTariff(ExportMode(s[c.EXPORT_MODE]), s[c.EXPORT_PRICE], s[c.EXPORT_FACTOR], s[c.EXPORT_OFFSET])
-            market = None
+            market, market_points = None, []
             if tariff.mode is ExportMode.SENSOR:
-                market = resample(points_from_sensors(self.hass, s[c.EXPORT_SENSORS]), begin=begin, step=c.SLOT)
+                market_points = points_from_sensors(self.hass, s[c.EXPORT_SENSORS])
+                market = resample(market_points, begin=begin, step=c.SLOT)
         except PriceError as err:
             raise UpdateFailed(translation_domain=c.DOMAIN, translation_key="no_prices") from err
         sell = tariff.prices(buy, market)
@@ -206,6 +252,13 @@ class PlannerCoordinator(DataUpdateCoordinator[PlanData]):
         if not count:
             raise UpdateFailed(translation_domain=c.DOMAIN, translation_key="no_prices")
 
+        def sell_at(price: float | None, moment: datetime) -> float | None:
+            known = price_at(market_points, moment, c.SLOT) if market_points else None
+            if price is None or (market_points and known is None):
+                return None
+            return tariff.prices([price], [known] if market_points else None)[0]
+
+        past = await self._past(midnight, begin, soc, prices, sell_at)
         load = await self._load(begin, count, now)
         solar = {p.start: p.price for p in await solar_forecast(self.hass, s.get(c.SOLAR, []))}
         slots = [Slot(buy[i], sell[i], load[i], solar.get(begin + i * c.SLOT, 0.0) / 4) for i in range(count)]
@@ -225,4 +278,4 @@ class PlannerCoordinator(DataUpdateCoordinator[PlanData]):
             return mine, max(0.0, plan_with(None).saving - mine.saving)
 
         plan, changes_cost = await self.hass.async_add_executor_job(work)
-        return PlanData(begin, now, soc, slots, plan, changes, changes_cost)
+        return PlanData(begin, now, soc, slots, plan, changes, past, changes_cost)

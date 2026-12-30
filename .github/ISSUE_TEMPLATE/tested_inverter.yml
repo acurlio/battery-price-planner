@@ -1,0 +1,39 @@
+name: I tried it on my inverter
+description: Tell us what works and what does not. Also useful when everything works!
+labels: [tested]
+title: "Tested: "
+body:
+  - type: markdown
+    attributes:
+      value: "**Do not post your API token or serial number.**"
+  - type: input
+    id: inverter
+    attributes:
+      label: Inverter
+      placeholder: MOD 10KTL3-HU
+    validations:
+      required: true
+  - type: input
+    id: battery
+    attributes:
+      label: Battery
+      placeholder: APX 20 kWh
+    validations:
+      required: true
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What works?
+      options:
+        - label: Pairing with the token
+        - label: The battery level is right
+        - label: Capacity and power were filled in correctly
+        - label: "Control: normal use"
+        - label: "Control: charge"
+        - label: "Control: discharge"
+        - label: "Control: hold (the battery stands still)"
+        - label: After turning the switch off, Growatt takes over again
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else?

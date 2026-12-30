@@ -255,3 +255,25 @@ async def test_token_never_shows_up_in_an_error(hass, aioclient_mock, monkeypatc
     with pytest.raises(NoConnection) as err:
         await cloud.batteries()
     assert "SECRET" not in str(err.value) and err.value.__suppress_context__
+
+
+async def test_whole_day_stays_visible(home, growatt, freezer):
+    entry = await setup(home)
+    sensor = "sensor.battery_planner_planned_mode"
+    past = home.states.get(sensor).attributes["past"]
+    assert dt_util.as_local(dt_util.parse_datetime(past["begin"])).strftime("%H:%M") == "00:00"
+    count = len(past["buy"])
+    assert {len(past[k]) for k in ("buy", "sell", "mode", "soc")} == {count}
+    for level in (24, 37, 37, 37, 37):
+        growatt.soc = level
+        freezer.tick(timedelta(minutes=15))
+        async_fire_time_changed(home)
+        await home.async_block_till_done(wait_background_tasks=True)
+    await home.config_entries.async_reload(entry.entry_id)  # It is remembered.
+    await home.async_block_till_done()
+    state = home.states.get(sensor)
+    past, forecast = state.attributes["past"], state.attributes["forecast"]
+    assert past["soc"][-5:] == [11, 24, 37, 37, 37]
+    assert past["mode"][-5:-3] == ["charge", "charge"] and None not in past["buy"][-5:]
+    end = dt_util.parse_datetime(past["begin"]) + len(past["buy"]) * timedelta(minutes=15)
+    assert end == dt_util.parse_datetime(forecast["begin"])

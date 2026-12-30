@@ -2,16 +2,16 @@
 const TAG = 'battery-price-plan-card';
 const DOMAIN = 'battery_price_planner';
 const TEXT = {
-  en: {"title": "Battery plan", "self": "Normal use", "hold": "Hold", "charge": "Charge", "discharge": "Discharge", "until": "until", "then": "then", "price": "Electricity price", "level": "Expected battery level", "tap": "Tap the chart for details", "buy": "buy", "sell": "sell", "full": "full", "observe": "Observe only: this plan is not sent to your battery.", "control": "This plan controls your battery.", "saves": "Expected saving compared with normal use:", "none": "There is no plan right now.", "missing": "Choose the planned mode sensor.", "edit": "Change", "done": "Done", "hint": "Drag a block, or tap it for more options.", "addc": "+ Charge", "addd": "+ Discharge", "earlier": "Earlier", "later": "Later", "shorter": "Shorter", "longer": "Longer", "remove": "Remove", "reset": "Back to suggested plan", "changed": "You changed this plan.", "costs": "This plan costs {m} more than the suggested one.", "failed": "That did not work. Try again.", "lane": "Blocks", "about": "Prices, plan and expected battery level"},
-  nl: {"title": "Batterijplan", "self": "Normaal gebruik", "hold": "Vasthouden", "charge": "Laden", "discharge": "Ontladen", "until": "tot", "then": "daarna", "price": "Stroomprijs", "level": "Verwacht batterijniveau", "tap": "Tik op de grafiek voor details", "buy": "kopen", "sell": "verkopen", "full": "vol", "observe": "Meekijkstand: dit plan wordt niet naar je batterij gestuurd.", "control": "Dit plan stuurt je batterij aan.", "saves": "Verwachte besparing vergeleken met normaal gebruik:", "none": "Er is nu geen plan.", "missing": "Kies de sensor met de geplande stand.", "edit": "Aanpassen", "done": "Klaar", "hint": "Sleep een blok, of tik erop voor meer opties.", "addc": "+ Laden", "addd": "+ Ontladen", "earlier": "Eerder", "later": "Later", "shorter": "Korter", "longer": "Langer", "remove": "Weghalen", "reset": "Terug naar het voorstel", "changed": "Je hebt dit plan aangepast.", "costs": "Dit plan kost {m} meer dan het voorstel.", "failed": "Dat is niet gelukt. Probeer het opnieuw.", "lane": "Blokken", "about": "Prijzen, plan en verwacht batterijniveau"},
-  de: {"title": "Batterieplan", "self": "Normalbetrieb", "hold": "Halten", "charge": "Laden", "discharge": "Entladen", "until": "bis", "then": "danach", "price": "Strompreis", "level": "Erwarteter Batteriestand", "tap": "Für Details auf das Diagramm tippen", "buy": "kaufen", "sell": "verkaufen", "full": "voll", "observe": "Nur beobachten: Dieser Plan wird nicht an deine Batterie gesendet.", "control": "Dieser Plan steuert deine Batterie.", "saves": "Erwartete Ersparnis gegenüber dem Normalbetrieb:", "none": "Zurzeit gibt es keinen Plan.", "missing": "Wähle den Sensor mit dem geplanten Modus.", "edit": "Ändern", "done": "Fertig", "hint": "Ziehe einen Block oder tippe darauf für mehr Optionen.", "addc": "+ Laden", "addd": "+ Entladen", "earlier": "Früher", "later": "Später", "shorter": "Kürzer", "longer": "Länger", "remove": "Entfernen", "reset": "Zurück zum Vorschlag", "changed": "Du hast diesen Plan geändert.", "costs": "Dieser Plan kostet {m} mehr als der Vorschlag.", "failed": "Das hat nicht geklappt. Versuche es noch einmal.", "lane": "Blöcke", "about": "Preise, Plan und erwarteter Batteriestand"},
-  fr: {"title": "Plan de la batterie", "self": "Usage normal", "hold": "Maintien", "charge": "Charge", "discharge": "Décharge", "until": "jusqu’à", "then": "puis", "price": "Prix de l’électricité", "level": "Niveau prévu de la batterie", "tap": "Touchez le graphique pour les détails", "buy": "achat", "sell": "vente", "full": "de charge", "observe": "Observation : ce plan n’est pas envoyé à votre batterie.", "control": "Ce plan pilote votre batterie.", "saves": "Économie prévue par rapport à l’usage normal :", "none": "Il n’y a pas de plan pour le moment.", "missing": "Choisissez le capteur du mode prévu.", "edit": "Modifier", "done": "Terminé", "hint": "Faites glisser un bloc, ou touchez-le pour plus d’options.", "addc": "+ Charge", "addd": "+ Décharge", "earlier": "Plus tôt", "later": "Plus tard", "shorter": "Plus court", "longer": "Plus long", "remove": "Supprimer", "reset": "Revenir au plan proposé", "changed": "Vous avez modifié ce plan.", "costs": "Ce plan coûte {m} de plus que celui proposé.", "failed": "Cela n’a pas fonctionné. Réessayez.", "lane": "Blocs", "about": "Prix, plan et niveau prévu de la batterie"},
-  es: {"title": "Plan de la batería", "self": "Uso normal", "hold": "Mantener", "charge": "Cargar", "discharge": "Descargar", "until": "hasta las", "then": "después", "price": "Precio de la electricidad", "level": "Nivel previsto de la batería", "tap": "Toca el gráfico para ver los detalles", "buy": "compra", "sell": "venta", "full": "de carga", "observe": "Solo observar: este plan no se envía a tu batería.", "control": "Este plan controla tu batería.", "saves": "Ahorro previsto respecto al uso normal:", "none": "Ahora no hay ningún plan.", "missing": "Elige el sensor del modo previsto.", "edit": "Cambiar", "done": "Listo", "hint": "Arrastra un bloque, o tócalo para ver más opciones.", "addc": "+ Cargar", "addd": "+ Descargar", "earlier": "Antes", "later": "Después", "shorter": "Más corto", "longer": "Más largo", "remove": "Quitar", "reset": "Volver al plan propuesto", "changed": "Has cambiado este plan.", "costs": "Este plan cuesta {m} más que el propuesto.", "failed": "No ha funcionado. Inténtalo de nuevo.", "lane": "Bloques", "about": "Precios, plan y nivel previsto de la batería"},
-  it: {"title": "Piano della batteria", "self": "Uso normale", "hold": "Mantieni", "charge": "Carica", "discharge": "Scarica", "until": "fino alle", "then": "poi", "price": "Prezzo dell’elettricità", "level": "Livello previsto della batteria", "tap": "Tocca il grafico per i dettagli", "buy": "acquisto", "sell": "vendita", "full": "di carica", "observe": "Solo osservazione: questo piano non viene inviato alla batteria.", "control": "Questo piano controlla la batteria.", "saves": "Risparmio previsto rispetto all’uso normale:", "none": "Al momento non c’è un piano.", "missing": "Scegli il sensore della modalità prevista.", "edit": "Modifica", "done": "Fatto", "hint": "Trascina un blocco, o toccalo per altre opzioni.", "addc": "+ Carica", "addd": "+ Scarica", "earlier": "Prima", "later": "Dopo", "shorter": "Più corto", "longer": "Più lungo", "remove": "Togli", "reset": "Torna al piano proposto", "changed": "Hai modificato questo piano.", "costs": "Questo piano costa {m} in più di quello proposto.", "failed": "Non ha funzionato. Riprova.", "lane": "Blocchi", "about": "Prezzi, piano e livello previsto della batteria"},
-  pl: {"title": "Plan magazynu energii", "self": "Normalna praca", "hold": "Wstrzymanie", "charge": "Ładowanie", "discharge": "Rozładowanie", "until": "do", "then": "potem", "price": "Cena energii", "level": "Przewidywany poziom naładowania", "tap": "Dotknij wykresu, aby zobaczyć szczegóły", "buy": "zakup", "sell": "sprzedaż", "full": "naładowania", "observe": "Tylko podgląd: ten plan nie jest wysyłany do magazynu energii.", "control": "Ten plan steruje magazynem energii.", "saves": "Przewidywana oszczędność względem normalnej pracy:", "none": "Obecnie nie ma planu.", "missing": "Wybierz czujnik planowanego trybu.", "edit": "Zmień", "done": "Gotowe", "hint": "Przeciągnij blok albo dotknij go, aby zobaczyć więcej opcji.", "addc": "+ Ładowanie", "addd": "+ Rozładowanie", "earlier": "Wcześniej", "later": "Później", "shorter": "Krócej", "longer": "Dłużej", "remove": "Usuń", "reset": "Wróć do proponowanego planu", "changed": "Ten plan został przez Ciebie zmieniony.", "costs": "Ten plan kosztuje o {m} więcej niż proponowany.", "failed": "Nie udało się. Spróbuj ponownie.", "lane": "Bloki", "about": "Ceny, plan i przewidywany poziom naładowania"},
-  sv: {"title": "Batteriplan", "self": "Normal drift", "hold": "Håll", "charge": "Ladda", "discharge": "Ladda ur", "until": "till", "then": "sedan", "price": "Elpris", "level": "Förväntad batterinivå", "tap": "Tryck på diagrammet för detaljer", "buy": "köp", "sell": "sälj", "full": "laddat", "observe": "Endast visning: planen skickas inte till ditt batteri.", "control": "Planen styr ditt batteri.", "saves": "Förväntad besparing jämfört med normal drift:", "none": "Det finns ingen plan just nu.", "missing": "Välj sensorn med planerat läge.", "edit": "Ändra", "done": "Klar", "hint": "Dra ett block, eller tryck på det för fler alternativ.", "addc": "+ Ladda", "addd": "+ Ladda ur", "earlier": "Tidigare", "later": "Senare", "shorter": "Kortare", "longer": "Längre", "remove": "Ta bort", "reset": "Tillbaka till föreslagen plan", "changed": "Du har ändrat planen.", "costs": "Planen kostar {m} mer än den föreslagna.", "failed": "Det fungerade inte. Försök igen.", "lane": "Block", "about": "Priser, plan och förväntad batterinivå"},
-  da: {"title": "Batteriplan", "self": "Normal drift", "hold": "Hold", "charge": "Oplad", "discharge": "Aflad", "until": "indtil", "then": "derefter", "price": "Elpris", "level": "Forventet batteriniveau", "tap": "Tryk på diagrammet for detaljer", "buy": "køb", "sell": "salg", "full": "opladet", "observe": "Kun visning: planen sendes ikke til dit batteri.", "control": "Planen styrer dit batteri.", "saves": "Forventet besparelse i forhold til normal drift:", "none": "Der er ingen plan lige nu.", "missing": "Vælg sensoren med den planlagte tilstand.", "edit": "Ændr", "done": "Færdig", "hint": "Træk i en blok, eller tryk på den for flere muligheder.", "addc": "+ Oplad", "addd": "+ Aflad", "earlier": "Tidligere", "later": "Senere", "shorter": "Kortere", "longer": "Længere", "remove": "Fjern", "reset": "Tilbage til den foreslåede plan", "changed": "Du har ændret planen.", "costs": "Planen koster {m} mere end den foreslåede.", "failed": "Det virkede ikke. Prøv igen.", "lane": "Blokke", "about": "Priser, plan og forventet batteriniveau"},
-  nb: {"title": "Batteriplan", "self": "Normal drift", "hold": "Hold", "charge": "Lad", "discharge": "Lad ut", "until": "til", "then": "deretter", "price": "Strømpris", "level": "Forventet batterinivå", "tap": "Trykk på diagrammet for detaljer", "buy": "kjøp", "sell": "salg", "full": "ladet", "observe": "Bare visning: planen sendes ikke til batteriet ditt.", "control": "Planen styrer batteriet ditt.", "saves": "Forventet besparelse sammenlignet med normal drift:", "none": "Det finnes ingen plan akkurat nå.", "missing": "Velg sensoren med planlagt modus.", "edit": "Endre", "done": "Ferdig", "hint": "Dra en blokk, eller trykk på den for flere valg.", "addc": "+ Lad", "addd": "+ Lad ut", "earlier": "Tidligere", "later": "Senere", "shorter": "Kortere", "longer": "Lengre", "remove": "Fjern", "reset": "Tilbake til den foreslåtte planen", "changed": "Du har endret planen.", "costs": "Planen koster {m} mer enn den foreslåtte.", "failed": "Det virket ikke. Prøv igjen.", "lane": "Blokker", "about": "Priser, plan og forventet batterinivå"},
+  en: {"title": "Battery plan", "self": "Normal use", "hold": "Hold", "charge": "Charge", "discharge": "Discharge", "until": "until", "then": "then", "price": "Electricity price", "level": "Expected battery level", "tap": "Tap the chart for details", "buy": "buy", "sell": "sell", "full": "full", "observe": "Observe only: this plan is not sent to your battery.", "control": "This plan controls your battery.", "saves": "Expected saving compared with normal use:", "none": "There is no plan right now.", "missing": "Choose the planned mode sensor.", "edit": "Change", "done": "Done", "hint": "Drag a block, or tap it for more options.", "addc": "+ Charge", "addd": "+ Discharge", "earlier": "Earlier", "later": "Later", "shorter": "Shorter", "longer": "Longer", "remove": "Remove", "reset": "Back to suggested plan", "changed": "You changed this plan.", "costs": "This plan costs {m} more than the suggested one.", "failed": "That did not work. Try again.", "lane": "Blocks", "about": "Prices, plan and expected battery level", "today": "Today", "tomorrow": "Tomorrow", "both": "Both", "nowl": "Now", "past": "Before now you see what the battery really did."},
+  nl: {"title": "Batterijplan", "self": "Normaal gebruik", "hold": "Vasthouden", "charge": "Laden", "discharge": "Ontladen", "until": "tot", "then": "daarna", "price": "Stroomprijs", "level": "Verwacht batterijniveau", "tap": "Tik op de grafiek voor details", "buy": "kopen", "sell": "verkopen", "full": "vol", "observe": "Meekijkstand: dit plan wordt niet naar je batterij gestuurd.", "control": "Dit plan stuurt je batterij aan.", "saves": "Verwachte besparing vergeleken met normaal gebruik:", "none": "Er is nu geen plan.", "missing": "Kies de sensor met de geplande stand.", "edit": "Aanpassen", "done": "Klaar", "hint": "Sleep een blok, of tik erop voor meer opties.", "addc": "+ Laden", "addd": "+ Ontladen", "earlier": "Eerder", "later": "Later", "shorter": "Korter", "longer": "Langer", "remove": "Weghalen", "reset": "Terug naar het voorstel", "changed": "Je hebt dit plan aangepast.", "costs": "Dit plan kost {m} meer dan het voorstel.", "failed": "Dat is niet gelukt. Probeer het opnieuw.", "lane": "Blokken", "about": "Prijzen, plan en verwacht batterijniveau", "today": "Vandaag", "tomorrow": "Morgen", "both": "Beide", "nowl": "Nu", "past": "Vóór nu zie je wat de batterij echt deed."},
+  de: {"title": "Batterieplan", "self": "Normalbetrieb", "hold": "Halten", "charge": "Laden", "discharge": "Entladen", "until": "bis", "then": "danach", "price": "Strompreis", "level": "Erwarteter Batteriestand", "tap": "Für Details auf das Diagramm tippen", "buy": "kaufen", "sell": "verkaufen", "full": "voll", "observe": "Nur beobachten: Dieser Plan wird nicht an deine Batterie gesendet.", "control": "Dieser Plan steuert deine Batterie.", "saves": "Erwartete Ersparnis gegenüber dem Normalbetrieb:", "none": "Zurzeit gibt es keinen Plan.", "missing": "Wähle den Sensor mit dem geplanten Modus.", "edit": "Ändern", "done": "Fertig", "hint": "Ziehe einen Block oder tippe darauf für mehr Optionen.", "addc": "+ Laden", "addd": "+ Entladen", "earlier": "Früher", "later": "Später", "shorter": "Kürzer", "longer": "Länger", "remove": "Entfernen", "reset": "Zurück zum Vorschlag", "changed": "Du hast diesen Plan geändert.", "costs": "Dieser Plan kostet {m} mehr als der Vorschlag.", "failed": "Das hat nicht geklappt. Versuche es noch einmal.", "lane": "Blöcke", "about": "Preise, Plan und erwarteter Batteriestand", "today": "Heute", "tomorrow": "Morgen", "both": "Beide", "nowl": "Jetzt", "past": "Vor „Jetzt“ siehst du, was die Batterie wirklich gemacht hat."},
+  fr: {"title": "Plan de la batterie", "self": "Usage normal", "hold": "Maintien", "charge": "Charge", "discharge": "Décharge", "until": "jusqu’à", "then": "puis", "price": "Prix de l’électricité", "level": "Niveau prévu de la batterie", "tap": "Touchez le graphique pour les détails", "buy": "achat", "sell": "vente", "full": "de charge", "observe": "Observation : ce plan n’est pas envoyé à votre batterie.", "control": "Ce plan pilote votre batterie.", "saves": "Économie prévue par rapport à l’usage normal :", "none": "Il n’y a pas de plan pour le moment.", "missing": "Choisissez le capteur du mode prévu.", "edit": "Modifier", "done": "Terminé", "hint": "Faites glisser un bloc, ou touchez-le pour plus d’options.", "addc": "+ Charge", "addd": "+ Décharge", "earlier": "Plus tôt", "later": "Plus tard", "shorter": "Plus court", "longer": "Plus long", "remove": "Supprimer", "reset": "Revenir au plan proposé", "changed": "Vous avez modifié ce plan.", "costs": "Ce plan coûte {m} de plus que celui proposé.", "failed": "Cela n’a pas fonctionné. Réessayez.", "lane": "Blocs", "about": "Prix, plan et niveau prévu de la batterie", "today": "Aujourd’hui", "tomorrow": "Demain", "both": "Les deux", "nowl": "Maint.", "past": "Avant maintenant, vous voyez ce que la batterie a réellement fait."},
+  es: {"title": "Plan de la batería", "self": "Uso normal", "hold": "Mantener", "charge": "Cargar", "discharge": "Descargar", "until": "hasta las", "then": "después", "price": "Precio de la electricidad", "level": "Nivel previsto de la batería", "tap": "Toca el gráfico para ver los detalles", "buy": "compra", "sell": "venta", "full": "de carga", "observe": "Solo observar: este plan no se envía a tu batería.", "control": "Este plan controla tu batería.", "saves": "Ahorro previsto respecto al uso normal:", "none": "Ahora no hay ningún plan.", "missing": "Elige el sensor del modo previsto.", "edit": "Cambiar", "done": "Listo", "hint": "Arrastra un bloque, o tócalo para ver más opciones.", "addc": "+ Cargar", "addd": "+ Descargar", "earlier": "Antes", "later": "Después", "shorter": "Más corto", "longer": "Más largo", "remove": "Quitar", "reset": "Volver al plan propuesto", "changed": "Has cambiado este plan.", "costs": "Este plan cuesta {m} más que el propuesto.", "failed": "No ha funcionado. Inténtalo de nuevo.", "lane": "Bloques", "about": "Precios, plan y nivel previsto de la batería", "today": "Hoy", "tomorrow": "Mañana", "both": "Ambos", "nowl": "Ahora", "past": "Antes de ahora ves lo que la batería hizo de verdad."},
+  it: {"title": "Piano della batteria", "self": "Uso normale", "hold": "Mantieni", "charge": "Carica", "discharge": "Scarica", "until": "fino alle", "then": "poi", "price": "Prezzo dell’elettricità", "level": "Livello previsto della batteria", "tap": "Tocca il grafico per i dettagli", "buy": "acquisto", "sell": "vendita", "full": "di carica", "observe": "Solo osservazione: questo piano non viene inviato alla batteria.", "control": "Questo piano controlla la batteria.", "saves": "Risparmio previsto rispetto all’uso normale:", "none": "Al momento non c’è un piano.", "missing": "Scegli il sensore della modalità prevista.", "edit": "Modifica", "done": "Fatto", "hint": "Trascina un blocco, o toccalo per altre opzioni.", "addc": "+ Carica", "addd": "+ Scarica", "earlier": "Prima", "later": "Dopo", "shorter": "Più corto", "longer": "Più lungo", "remove": "Togli", "reset": "Torna al piano proposto", "changed": "Hai modificato questo piano.", "costs": "Questo piano costa {m} in più di quello proposto.", "failed": "Non ha funzionato. Riprova.", "lane": "Blocchi", "about": "Prezzi, piano e livello previsto della batteria", "today": "Oggi", "tomorrow": "Domani", "both": "Entrambi", "nowl": "Ora", "past": "Prima di adesso vedi che cosa ha fatto davvero la batteria."},
+  pl: {"title": "Plan magazynu energii", "self": "Normalna praca", "hold": "Wstrzymanie", "charge": "Ładowanie", "discharge": "Rozładowanie", "until": "do", "then": "potem", "price": "Cena energii", "level": "Przewidywany poziom naładowania", "tap": "Dotknij wykresu, aby zobaczyć szczegóły", "buy": "zakup", "sell": "sprzedaż", "full": "naładowania", "observe": "Tylko podgląd: ten plan nie jest wysyłany do magazynu energii.", "control": "Ten plan steruje magazynem energii.", "saves": "Przewidywana oszczędność względem normalnej pracy:", "none": "Obecnie nie ma planu.", "missing": "Wybierz czujnik planowanego trybu.", "edit": "Zmień", "done": "Gotowe", "hint": "Przeciągnij blok albo dotknij go, aby zobaczyć więcej opcji.", "addc": "+ Ładowanie", "addd": "+ Rozładowanie", "earlier": "Wcześniej", "later": "Później", "shorter": "Krócej", "longer": "Dłużej", "remove": "Usuń", "reset": "Wróć do proponowanego planu", "changed": "Ten plan został przez Ciebie zmieniony.", "costs": "Ten plan kosztuje o {m} więcej niż proponowany.", "failed": "Nie udało się. Spróbuj ponownie.", "lane": "Bloki", "about": "Ceny, plan i przewidywany poziom naładowania", "today": "Dzisiaj", "tomorrow": "Jutro", "both": "Oba dni", "nowl": "Teraz", "past": "Przed chwilą obecną widać, co magazyn naprawdę robił."},
+  sv: {"title": "Batteriplan", "self": "Normal drift", "hold": "Håll", "charge": "Ladda", "discharge": "Ladda ur", "until": "till", "then": "sedan", "price": "Elpris", "level": "Förväntad batterinivå", "tap": "Tryck på diagrammet för detaljer", "buy": "köp", "sell": "sälj", "full": "laddat", "observe": "Endast visning: planen skickas inte till ditt batteri.", "control": "Planen styr ditt batteri.", "saves": "Förväntad besparing jämfört med normal drift:", "none": "Det finns ingen plan just nu.", "missing": "Välj sensorn med planerat läge.", "edit": "Ändra", "done": "Klar", "hint": "Dra ett block, eller tryck på det för fler alternativ.", "addc": "+ Ladda", "addd": "+ Ladda ur", "earlier": "Tidigare", "later": "Senare", "shorter": "Kortare", "longer": "Längre", "remove": "Ta bort", "reset": "Tillbaka till föreslagen plan", "changed": "Du har ändrat planen.", "costs": "Planen kostar {m} mer än den föreslagna.", "failed": "Det fungerade inte. Försök igen.", "lane": "Block", "about": "Priser, plan och förväntad batterinivå", "today": "I dag", "tomorrow": "I morgon", "both": "Båda", "nowl": "Nu", "past": "Före nu ser du vad batteriet faktiskt gjorde."},
+  da: {"title": "Batteriplan", "self": "Normal drift", "hold": "Hold", "charge": "Oplad", "discharge": "Aflad", "until": "indtil", "then": "derefter", "price": "Elpris", "level": "Forventet batteriniveau", "tap": "Tryk på diagrammet for detaljer", "buy": "køb", "sell": "salg", "full": "opladet", "observe": "Kun visning: planen sendes ikke til dit batteri.", "control": "Planen styrer dit batteri.", "saves": "Forventet besparelse i forhold til normal drift:", "none": "Der er ingen plan lige nu.", "missing": "Vælg sensoren med den planlagte tilstand.", "edit": "Ændr", "done": "Færdig", "hint": "Træk i en blok, eller tryk på den for flere muligheder.", "addc": "+ Oplad", "addd": "+ Aflad", "earlier": "Tidligere", "later": "Senere", "shorter": "Kortere", "longer": "Længere", "remove": "Fjern", "reset": "Tilbage til den foreslåede plan", "changed": "Du har ændret planen.", "costs": "Planen koster {m} mere end den foreslåede.", "failed": "Det virkede ikke. Prøv igen.", "lane": "Blokke", "about": "Priser, plan og forventet batteriniveau", "today": "I dag", "tomorrow": "I morgen", "both": "Begge", "nowl": "Nu", "past": "Før nu ser du, hvad batteriet faktisk gjorde."},
+  nb: {"title": "Batteriplan", "self": "Normal drift", "hold": "Hold", "charge": "Lad", "discharge": "Lad ut", "until": "til", "then": "deretter", "price": "Strømpris", "level": "Forventet batterinivå", "tap": "Trykk på diagrammet for detaljer", "buy": "kjøp", "sell": "salg", "full": "ladet", "observe": "Bare visning: planen sendes ikke til batteriet ditt.", "control": "Planen styrer batteriet ditt.", "saves": "Forventet besparelse sammenlignet med normal drift:", "none": "Det finnes ingen plan akkurat nå.", "missing": "Velg sensoren med planlagt modus.", "edit": "Endre", "done": "Ferdig", "hint": "Dra en blokk, eller trykk på den for flere valg.", "addc": "+ Lad", "addd": "+ Lad ut", "earlier": "Tidligere", "later": "Senere", "shorter": "Kortere", "longer": "Lengre", "remove": "Fjern", "reset": "Tilbake til den foreslåtte planen", "changed": "Du har endret planen.", "costs": "Planen koster {m} mer enn den foreslåtte.", "failed": "Det virket ikke. Prøv igjen.", "lane": "Blokker", "about": "Priser, plan og forventet batterinivå", "today": "I dag", "tomorrow": "I morgen", "both": "Begge", "nowl": "Nå", "past": "Før nå ser du hva batteriet faktisk gjorde."},
 };
 const words = (hass) => TEXT[(hass?.language || navigator.language || 'en').slice(0, 2)] || TEXT.en;
 // German writes nouns with a capital.
@@ -28,8 +28,13 @@ ha-card { padding: 16px; color: var(--ink); box-sizing: border-box; height: 100%
 .note { margin: 10px 0 0; line-height: 1.45; }
 .read { min-height: 36px; margin-top: 10px; font-size: 13px; line-height: 18px; color: var(--soft); font-variant-numeric: tabular-nums; }
 .chart { position: relative; touch-action: pan-y; cursor: crosshair; }
-.label { font-size: 12px; color: var(--soft); margin: 8px 0 4px; }
-svg { display: block; width: 100%; overflow: visible; }
+.label { position: relative; z-index: 1; width: fit-content; padding-right: 4px; background: var(--card-background-color, #fff); font-size: 12px; color: var(--soft); margin: 8px 0 4px; }
+svg { display: block; width: 100%; overflow: hidden; }
+.past { opacity: .5; } .none { fill: var(--line); opacity: .6; }
+.days { display: flex; gap: 8px; margin-top: 12px; } .days button { min-height: 36px; }
+.nowline { position: absolute; top: 0; bottom: 0; border-left: 2px dashed var(--ink); margin-left: -1px; pointer-events: none; }
+.nowline span { position: absolute; top: -2px; left: 5px; font-size: 12px; font-weight: 600; background: var(--card-background-color, #fff); padding: 0 3px; border-radius: 3px; }
+.nowline.end span { left: auto; right: 6px; }
 .price { height: 110px; } .soc { height: 72px; background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat; }
 .self { fill: var(--line); } .hold { fill: var(--soft); opacity: .55; } .charge { fill: var(--charge); } .discharge { fill: var(--discharge); }
 .band { opacity: .2; } .band.self { opacity: 0; } .band.hold { opacity: .12; }
@@ -66,12 +71,13 @@ class PlanCard extends HTMLElement {
     if (!this.shadowRoot) {
       this.attachShadow({ mode: 'open' }).innerHTML = `<style>${STYLE}</style><ha-card>
         <div class="top"><div><div class="title"></div><div class="now"></div><div class="sub"></div></div><button class="edit"></button></div>
-        <div class="body"><div class="read"></div><div class="chart"><div class="label l1"></div><div class="price"></div><div class="label l2"></div><div class="soc"></div><div class="pick" hidden></div></div>
-        <div class="lane" role="group" hidden></div><div class="axis"></div><div class="panel" hidden></div><div class="legend"></div><p class="note saving"></p><p class="note changed" hidden></p><button class="reset" hidden></button></div><p class="note observe"></p></ha-card>`;
+        <div class="body"><div class="days" role="group" hidden></div><div class="read"></div><div class="chart"><div class="label l1"></div><div class="price"></div><div class="label l2"></div><div class="soc"></div><div class="nowline" hidden><span></span></div><div class="pick" hidden></div></div>
+        <div class="lane" role="group" hidden></div><div class="axis"></div><div class="panel" hidden></div><div class="legend"></div><p class="note past-note"></p><p class="note saving"></p><p class="note changed" hidden></p><button class="reset" hidden></button></div><p class="note observe"></p></ha-card>`;
       const chart = this._$('.chart');
       const point = (e) => { const r = chart.getBoundingClientRect(); this._pick = (e.clientX - r.left) / r.width; this._read(); };
       chart.addEventListener('pointermove', point);
       chart.addEventListener('pointerdown', point);
+      this._$('.days').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { this._view = b.dataset.view; this._pick = this._selected = null; this._draw(this._drawn.state); } });
       this._$('.edit').addEventListener('click', () => { this._editing = !this._editing; this._selected = null; this._drawEdit(); });
       this._$('.reset').addEventListener('click', () => { this._selected = null; this._act('reset_plan', {}); });
       this._$('.panel').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) this._press(b.dataset.do); });
@@ -104,8 +110,16 @@ class PlanCard extends HTMLElement {
   _time(date) { return date.toLocaleTimeString(this._hass.language, { hour: '2-digit', minute: '2-digit', timeZone: this._zone, hour12: this._hour12 }); }
   _money(value) { return new Intl.NumberFormat(this._hass.language, { style: 'currency', currency: this._hass.config.currency || 'EUR', maximumFractionDigits: 3 }).format(value); }
 
+  // Join today until now and the plan into one time line.
+  _whole(a) {
+    const f = a?.forecast, p = a?.past;
+    this._now = p?.buy.length || 0;
+    if (!f || !this._now) return f;
+    return { ...f, begin: p.begin, buy: [...p.buy, ...f.buy], sell: [...p.sell, ...f.sell], mode: [...p.mode, ...f.mode], soc: [...p.soc, ...f.soc] };
+  }
+
   _draw(state) {
-    const t = this._t = words(this._hass), a = state?.attributes, f = a?.forecast;
+    const t = this._t = words(this._hass), a = state?.attributes, f = this._whole(a);
     // Follow the time zone and clock that the user chose in Home Assistant.
     const locale = this._hass.locale || {};
     this._zone = locale.time_zone === 'local' ? undefined : this._hass.config.time_zone;
@@ -121,28 +135,54 @@ class PlanCard extends HTMLElement {
       this._$('.sub').textContent = '';
       return;
     }
-    const n = f.buy.length, begin = this._begin = new Date(f.begin), at = this._at = (i) => new Date(+begin + i * f.minutes * 60000);
+    const n = f.buy.length;
+    this._begin = new Date(f.begin);
+    this._at = (i) => new Date(+this._begin + i * f.minutes * 60000);
+    const at = this._at, now = this._now;
     const [current, next] = a.plan;
     this._$('.now').textContent = `${t[current.mode]} ${t.until} ${this._time(new Date(current.end))}`;
     this._$('.sub').textContent = next ? `${t.then} ${lower(t[next.mode])} ${t.until} ${this._time(new Date(next.end))}` : '';
     this._$('.l1').textContent = t.price;
     this._$('.l2').textContent = t.level;
 
-    const top = Math.max(...f.buy, 0.001), low = Math.min(0, ...f.buy), y = (v) => (top - v) / (top - low) * 100;
-    const gap = n > 100 ? 0.12 : 0.08;
-    this._$('.price').innerHTML = `<svg class="price" viewBox="0 0 ${n} 100" preserveAspectRatio="none" role="img" aria-label="${t.price}">${f.buy.map((v, i) =>
-      `<rect class="${f.mode[i]}" x="${i + gap / 2}" width="${1 - gap}" y="${Math.min(y(v), y(0)).toFixed(2)}" height="${Math.max(0.6, Math.abs(y(v) - y(0))).toFixed(2)}"/>`).join('')}${low < 0 ? `<line class="zero" x1="0" x2="${n}" y1="${y(0)}" y2="${y(0)}"/>` : ''}</svg>`;
-    const bands = a.plan.map((b) => { const x = (new Date(b.start) - begin) / 60000 / f.minutes, w = (new Date(b.end) - new Date(b.start)) / 60000 / f.minutes; return `<rect class="band ${b.mode}" x="${x}" width="${w}" y="0" height="100"/>`; }).join('');
-    this._$('.soc').innerHTML = `<svg class="soc" viewBox="0 0 ${n} 100" preserveAspectRatio="none" role="img" aria-label="${t.level}">${bands}<polyline class="level" points="${f.soc.map((v, i) => `${i},${(100 - v).toFixed(1)}`).join(' ')}"/></svg>`;
+    // The part of the time line that is shown: today, tomorrow or both.
+    const day = (i) => at(i).toLocaleDateString('en-CA', { timeZone: this._zone }), today = day(now);
+    let midnight = now;
+    while (midnight < n && day(midnight) === today) midnight++;
+    if (midnight === n) this._view = 'today';
+    const view = this._view = this._view || 'today';
+    this._range = { today: [0, midnight], tomorrow: [midnight, n], both: [0, n] }[view];
+    const [from, to] = this._range, size = to - from, where = (i) => (i - from) / size * 100;
+    this._$('.days').hidden = midnight === n;
+    this._$('.days').innerHTML = ['today', 'tomorrow', 'both'].map((v) => `<button data-view="${v}" aria-pressed="${v === view}">${t[v]}</button>`).join('');
 
-    const every = n * f.minutes > 1800 ? 6 : 4, marks = [];
-    for (let i = 0; i < n; i++) {
+    const seen = f.buy.slice(from, to).filter((v) => v != null);
+    const top = Math.max(...seen, 0.001), low = Math.min(0, ...seen), y = (v) => (top - v) / (top - low) * 100;
+    const gap = size > 100 ? 0.12 : 0.08;
+    const bar = (v, i) => (v == null || i < from || i >= to ? '' : `<rect class="${f.mode[i] || 'none'}" x="${i + gap / 2}" width="${1 - gap}" y="${Math.min(y(v), y(0)).toFixed(2)}" height="${Math.max(0.6, Math.abs(y(v) - y(0))).toFixed(2)}"/>`);
+    const bars = f.buy.map(bar);
+    this._$('.price').innerHTML = `<svg class="price" viewBox="${from} 0 ${size} 100" preserveAspectRatio="none" role="img" aria-label="${t.price}"><g class="past">${bars.slice(0, now).join('')}</g>${bars.slice(now).join('')}${low < 0 ? `<line class="zero" x1="${from}" x2="${to}" y1="${y(0)}" y2="${y(0)}"/>` : ''}</svg>`;
+    const bands = f.mode.map((m, i) => (m ? `<rect class="band ${m}" x="${i}" width="1.02" y="0" height="100"/>` : '')).join('');
+    // Lift the pen where the level is not known.
+    let pen = 'M';
+    const line = f.soc.map((v, i) => { if (v == null) { pen = 'M'; return ''; } const step = `${pen}${i} ${(100 - v).toFixed(1)}`; pen = 'L'; return step; }).join('');
+    this._$('.soc').innerHTML = `<svg class="soc" viewBox="${from} 0 ${size} 100" preserveAspectRatio="none" role="img" aria-label="${t.level}">${bands}<path class="level" d="${line}"/></svg>`;
+    const mark = this._$('.nowline');
+    mark.hidden = !(now > from && now < to);
+    mark.style.left = `${where(now)}%`;
+    mark.classList.toggle('end', where(now) > 85);
+    mark.firstElementChild.textContent = t.nowl;
+    this._$('.past-note').textContent = t.past;
+    this._$('.past-note').hidden = mark.hidden;
+
+    const every = size * f.minutes > 1800 ? 6 : 4, marks = [];
+    for (let i = from; i < to; i++) {
       const [h, m] = at(i).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: this._zone }).split(':').map(Number);
       // Leave out labels that would be cut off at the edges.
-      if (m === 0 && h % every === 0 && i / n > 0.04 && i / n < 0.96) marks.push(`<span style="left:${i / n * 100}%">${h === 0 ? at(i).toLocaleDateString(this._hass.language, { weekday: 'short', timeZone: this._zone }) : this._time(at(i))}</span>`);
+      if (m === 0 && h % every === 0 && where(i) > 4 && where(i) < 96) marks.push(`<span style="left:${where(i)}%">${h === 0 ? at(i).toLocaleDateString(this._hass.language, { weekday: 'short', timeZone: this._zone }) : this._time(at(i))}</span>`);
     }
     this._$('.axis').innerHTML = marks.join('');
-    this._$('.legend').innerHTML = ['charge', 'discharge', 'hold', 'self'].filter((m) => f.mode.includes(m)).map((m) => `<span><svg viewBox="0 0 10 10"><rect class="${m}" width="10" height="10" rx="3"/></svg>${t[m]}</span>`).join('');
+    this._$('.legend').innerHTML = ['charge', 'discharge', 'hold', 'self'].filter((m) => f.mode.slice(from, to).includes(m)).map((m) => `<span><svg viewBox="0 0 10 10"><rect class="${m}" width="10" height="10" rx="3"/></svg>${t[m]}</span>`).join('');
     const saving = Object.keys(this._hass.states).find((id) => this._hass.entities?.[id]?.translation_key === 'expected_saving' && this._hass.entities[id].device_id === this._hass.entities[this._id]?.device_id);
     const amount = parseFloat(this._hass.states[saving]?.state);
     this._$('.saving').textContent = Number.isFinite(amount) ? `${t.saves} ${new Intl.NumberFormat(this._hass.language, { style: 'currency', currency: this._hass.config.currency || 'EUR' }).format(amount)}.` : '';
@@ -155,8 +195,9 @@ class PlanCard extends HTMLElement {
 
   // Changing the plan. Positions are counted in slots from the start of the plan.
   _drawEdit() {
-    const f = this._f, t = this._t, on = !!this._editing, n = f?.buy.length;
+    const f = this._f, t = this._t, on = !!this._editing;
     if (!f) return;
+    const [from, to] = this._range, where = (i) => (Math.max(from, Math.min(to, i)) - from) / (to - from) * 100;
     this._$('.edit').textContent = on ? t.done : t.edit;
     this._$('.lane').hidden = this._$('.panel').hidden = !on;
     if (!on) return;
@@ -168,7 +209,7 @@ class PlanCard extends HTMLElement {
     // Find the selected block again after a new plan.
     if (this._selected) this._selected = this._blocks.find((b) => b.mode === this._selected.mode && b.from < this._selected.to && b.to > this._selected.from) || (this._busy ? this._selected : null);
     this._$('.lane').setAttribute('aria-label', t.lane);
-    this._$('.lane').innerHTML = this._blocks.map((b, i) => `<button class="block ${b.mode}${b.mine ? ' mine' : ''}${b === this._selected ? ' on' : ''}" data-i="${i}" aria-label="${this._label(b)}" style="left:${b.from / n * 100}%;width:${(b.to - b.from) / n * 100}%"></button>`).join('');
+    this._$('.lane').innerHTML = this._blocks.map((b, i) => (b.to <= from || b.from >= to ? '' : `<button class="block ${b.mode}${b.mine ? ' mine' : ''}${b === this._selected ? ' on' : ''}" data-i="${i}" aria-label="${this._label(b)}" style="left:${where(b.from)}%;width:${where(b.to) - where(b.from)}%"></button>`)).join('');
     this._panel();
   }
 
@@ -182,7 +223,7 @@ class PlanCard extends HTMLElement {
     const button = (action, text, disabled, extra = '') => `<button data-do="${action}" ${off(disabled)} ${extra}>${text}</button>`;
     this._$('.panel').innerHTML = (this._error ? `<p role="alert">${t.failed}</p>` : '') + (b
       ? `<p class="what" aria-live="polite">${this._label(b)}</p><div class="row">${['charge', 'discharge', 'hold', 'self'].map((m) => button(m, t[m], false, `aria-pressed="${m === b.mode}"`)).join('')}</div>
-        <div class="row">${button('earlier', t.earlier, b.from <= 0)}${button('later', t.later, b.to >= n)}${button('shorter', t.shorter, b.to - b.from < 2)}${button('longer', t.longer, b.to >= n)}${button('remove', t.remove)}</div>`
+        <div class="row">${button('earlier', t.earlier, b.from <= this._now)}${button('later', t.later, b.to >= n)}${button('shorter', t.shorter, b.to - b.from < 2)}${button('longer', t.longer, b.to >= n)}${button('remove', t.remove)}</div>`
       : `<p>${t.hint}</p><div class="row">${button('add_charge', t.addc)}${button('add_discharge', t.addd)}</div>`);
   }
 
@@ -206,6 +247,7 @@ class PlanCard extends HTMLElement {
 
   _place(old, from, to) {
     this._selected = { ...old, from, to };
+    if (from >= this._range[1] || to <= this._range[0]) this._view = 'both'; // Keep it in sight.
     return this._act('move_block', { block: this._at(old.from).toISOString(), start: this._at(from).toISOString(), end: this._at(to).toISOString() });
   }
 
@@ -214,12 +256,16 @@ class PlanCard extends HTMLElement {
     if (what.startsWith('add_')) {
       // Suggest the cheapest or dearest free hour.
       const mode = what.slice(4), size = Math.min(n, 60 / this._f.minutes), sign = mode === 'charge' ? 1 : -1, price = mode === 'charge' ? this._f.buy : this._f.sell;
-      let best = 0, lowest = Infinity;
-      for (let i = 0; i + size <= n; i++) {
-        if (this._f.mode.slice(i, i + size).some((m) => m === 'charge' || m === 'discharge')) continue;
-        const sum = price.slice(i, i + size).reduce((x, y) => x + y, 0) * sign;
-        if (sum < lowest) { lowest = sum; best = i; }
-      }
+      let best = this._now, lowest = Infinity;
+      const look = (first, last) => {
+        for (let i = first; i + size <= last; i++) {
+          if (this._f.mode.slice(i, i + size).some((m) => m === 'charge' || m === 'discharge')) continue;
+          const sum = price.slice(i, i + size).reduce((x, y) => x + y, 0) * sign;
+          if (sum < lowest) { lowest = sum; best = i; }
+        }
+      };
+      look(Math.max(this._now, this._range[0]), this._range[1]);
+      if (lowest === Infinity) { look(this._now, n); this._view = 'both'; }
       this._selected = { from: best, to: best + size, mode };
       this._act('set_block', { start: iso(best), end: iso(best + size), mode });
     } else if (!b) { return;
@@ -238,7 +284,7 @@ class PlanCard extends HTMLElement {
     e.preventDefault();
     this._select(this._blocks[el.dataset.i]);
     const box = this._$('.lane').getBoundingClientRect(), b = this._selected;
-    const left = box.left + b.from / this._f.buy.length * box.width, right = box.left + b.to / this._f.buy.length * box.width;
+    const [from, to] = this._range, left = box.left + (b.from - from) / (to - from) * box.width, right = box.left + (b.to - from) / (to - from) * box.width;
     // Wide blocks can also be made longer or shorter at the edges.
     const edge = right - left > 48 ? (e.clientX - left < 12 ? 'from' : right - e.clientX < 12 ? 'to' : null) : null;
     this._hold = { x: e.clientX, width: box.width, b, edge, from: b.from, to: b.to };
@@ -248,13 +294,15 @@ class PlanCard extends HTMLElement {
   _drag(e) {
     const h = this._hold;
     if (!h) return;
-    const n = this._f.buy.length, length = h.b.to - h.b.from, by = Math.round((e.clientX - h.x) / h.width * n);
-    if (h.edge === 'from') h.from = Math.max(0, Math.min(h.b.to - 1, h.b.from + by));
-    else if (h.edge === 'to') h.to = Math.min(n, Math.max(h.b.from + 1, h.b.to + by));
-    else { h.from = Math.max(0, Math.min(n - length, h.b.from + by)); h.to = h.from + length; }
+    const [from, to] = this._range, length = h.b.to - h.b.from, by = Math.round((e.clientX - h.x) / h.width * (to - from));
+    // Stay in sight and out of the past.
+    const first = Math.min(h.b.from, Math.max(from, this._now)), last = Math.max(h.b.to, to);
+    if (h.edge === 'from') h.from = Math.max(first, Math.min(h.b.to - 1, h.b.from + by));
+    else if (h.edge === 'to') h.to = Math.min(last, Math.max(h.b.from + 1, h.b.to + by));
+    else { h.from = Math.max(first, Math.min(last - length, h.b.from + by)); h.to = h.from + length; }
     const el = this._$('.block.on');
-    el.style.left = `${h.from / n * 100}%`;
-    el.style.width = `${(h.to - h.from) / n * 100}%`;
+    el.style.left = `${(h.from - from) / (to - from) * 100}%`;
+    el.style.width = `${(h.to - h.from) / (to - from) * 100}%`;
     this._$('.what').textContent = this._label({ ...h.b, from: h.from, to: h.to });
   }
 
@@ -272,10 +320,16 @@ class PlanCard extends HTMLElement {
     if (!f) return;
     pick.hidden = this._pick == null;
     if (this._pick == null) { this._$('.read').textContent = this._t.tap; return; }
-    const i = Math.max(0, Math.min(f.buy.length - 1, Math.floor(this._pick * f.buy.length))), t = this._t;
-    pick.style.left = `${(i + 0.5) / f.buy.length * 100}%`;
+    const [from, to] = this._range, t = this._t;
+    const i = Math.max(from, Math.min(to - 1, from + Math.floor(this._pick * (to - from))));
+    pick.style.left = `${(i + 0.5 - from) / (to - from) * 100}%`;
     const day = this._at(i).toLocaleDateString(this._hass.language, { weekday: 'short', timeZone: this._zone });
-    this._$('.read').textContent = `${day} ${this._time(this._at(i))}–${this._time(this._at(i + 1))}: ${lower(t[f.mode[i]])} · ${t.buy} ${this._money(f.buy[i])}, ${t.sell} ${this._money(f.sell[i])} · ${Math.round(f.soc[i])}% ${t.full}`;
+    const parts = [
+      f.mode[i] && lower(t[f.mode[i]]),
+      f.buy[i] != null && `${t.buy} ${this._money(f.buy[i])}${f.sell[i] == null ? '' : `, ${t.sell} ${this._money(f.sell[i])}`}`,
+      f.soc[i] != null && `${Math.round(f.soc[i])}% ${t.full}`,
+    ];
+    this._$('.read').textContent = `${day} ${this._time(this._at(i))}–${this._time(this._at(i + 1))}: ${parts.filter(Boolean).join(' · ')}`;
   }
 }
 

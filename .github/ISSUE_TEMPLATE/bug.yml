@@ -1,0 +1,48 @@
+name: Something does not work
+description: Report a problem
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**Do not post your API token or serial number.** Check your screenshots too."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of the integration
+      placeholder: 0.6.0
+    validations:
+      required: true
+  - type: input
+    id: ha
+    attributes:
+      label: Version of Home Assistant
+    validations:
+      required: true
+  - type: input
+    id: inverter
+    attributes:
+      label: Inverter and battery
+      placeholder: MOD 10KTL3-HU with APX 20 kWh
+  - type: input
+    id: prices
+    attributes:
+      label: Where do your prices come from?
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Settings > System > Logs, search for battery_price_planner
+      render: text
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: Check
+      options:
+        - label: There is no API token or serial number in this report
+          required: true

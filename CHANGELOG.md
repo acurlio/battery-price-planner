@@ -1,0 +1,21 @@
+# Changelog
+
+## 0.6.0
+
+- The card shows the whole day. Before now you see what the battery really did.
+- Buttons for today, tomorrow or both. In a single day, the blocks are larger and easier to drag.
+- Much more documentation.
+
+## 0.5.1
+
+- The integration is found by searching for *Growatt*.
+- Pictures in the README.
+
+## 0.5.0
+
+First public version.
+
+- Pairing with only the Growatt API token.
+- Plan per quarter of an hour, and a card on which you can change it.
+- Ten languages.
+- Experimental control of the battery.

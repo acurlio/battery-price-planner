@@ -46,6 +46,14 @@ def _plan_attributes(data: PlanData) -> dict[str, Any]:
             "mode": [p.mode.value for p in data.plan.slots],
             "soc": [round(p.soc_start * 100, 1) for p in data.plan.slots] + [round(data.plan.slots[-1].soc_end * 100, 1)],
         },
+        # Today until now: what the battery really did.
+        "past": {
+            "begin": data.past.begin.isoformat(),
+            "buy": [None if v is None else round(v, 5) for v in data.past.buy],
+            "sell": [None if v is None else round(v, 5) for v in data.past.sell],
+            "mode": data.past.modes,
+            "soc": [None if v is None else round(v * 100, 1) for v in data.past.soc],
+        },
     }
 
 
@@ -99,7 +107,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: PlannerEntry, async_add_
 
 class PlannerSensor(CoordinatorEntity[PlannerCoordinator], SensorEntity):
     _attr_has_entity_name = True
-    _unrecorded_attributes = frozenset({"plan", "forecast", "changes"})
+    _unrecorded_attributes = frozenset({"plan", "forecast", "changes", "past"})
     entity_description: PlannerSensorDescription
 
     def __init__(self, coordinator: PlannerCoordinator, description: PlannerSensorDescription) -> None:
