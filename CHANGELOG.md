@@ -6,6 +6,7 @@
 - A discharge stops at the lowest level that you chose, also in a block that you made yourself. The level is checked at least every five minutes while discharging.
 - Empty answers from Growatt count as a failure, so control stops and tells you. Failed checks are no longer forgotten when the next command succeeds.
 - Ending a discharge is tried again after a minute if it fails. Nothing is sent any more after control was closed.
+- The duration of a command is sent before and after its power, so a command never starts with an old duration.
 - Diagnostics with the model and firmware of your inverter, without token or serial number.
 
 ## 0.6.1

@@ -1,9 +1,11 @@
 """Carry out the plan with Growatt's remote control (VPP), through the Growatt cloud.
 
-Found on a MOD 10KTL3-HU with an APX battery, 30 December 2026:
+Found by hand on a MOD 10KTL3-HU with an APX battery, 30 and 31 December 2026:
 
 * With remote control on and no power command, the battery covers the house: normal use.
-* A power command starts when its *duration* is written, so that comes last.
+* A power command can start when its power is written, and at the latest when its *duration* is written.
+  So the duration is sent both before and after the power: a command never starts with an old duration.
+* A power command ends by itself after its duration. The battery then does its normal work.
 * While remote control is on, Growatt's own schedule waits. It continues within seconds after remote
   control is switched off, and is not changed.
 
@@ -246,11 +248,13 @@ class GrowattControl:
         else:
             if self._sent is None:
                 await self.cloud.write(REMOTE, 1)
-            await self.cloud.write(POWER, PERCENT[mode])
             # One minute extra, so that the next command arrives in time.
             minutes = -((dt_util.utcnow() - end) // timedelta(minutes=1)) + 1
             self._draining = self._draining or mode is Mode.DISCHARGE  # Also if the answer gets lost.
-            await self.cloud.write(MINUTES, max(1, min(1440, minutes)))
+            minutes = max(1, min(1440, minutes))
+            await self.cloud.write(MINUTES, minutes)
+            await self.cloud.write(POWER, PERCENT[mode])
+            await self.cloud.write(MINUTES, minutes)
             self._draining = mode is Mode.DISCHARGE
         self._sent = mode, end
 

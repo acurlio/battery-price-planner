@@ -365,3 +365,22 @@ async def test_diagnostics_hold_no_secrets(home, growatt):
     report = await async_get_config_entry_diagnostics(home, entry)
     assert report["inverter"] == {"batteryCapacity": 20, "batteryNominalPower": 10000, "model": "TEST"}
     assert "ABC" not in str(report) and "good" not in str(report)
+
+
+async def test_never_starts_with_an_old_duration(home, growatt, monkeypatch):
+    """A command can start when its power is written. The write after that can get lost."""
+    growatt.settings[26] = 1440
+    entry = await discharge_block(home, growatt, 40)
+    write = entry.runtime_data.cloud.write
+
+    async def lost_after_power(number, value):
+        if number == 26 and growatt.settings[27] == -100:
+            raise HomeAssistantError("lost")
+        await write(number, value)
+
+    ended = []
+    monkeypatch.setattr(entry.runtime_data.control, "_end", lambda *_: ended.append(1) or home.async_add_executor_job(int))
+    monkeypatch.setattr(entry.runtime_data.cloud, "write", lost_after_power)
+    with pytest.raises(HomeAssistantError):
+        await entry.runtime_data.control.turn_on()
+    assert growatt.mode == "discharge" and growatt.command[1] <= dt_util.utcnow() + timedelta(hours=3, minutes=1)

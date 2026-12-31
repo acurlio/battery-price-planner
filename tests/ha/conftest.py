@@ -97,8 +97,8 @@ class FakeGrowatt:
             self.settings[number] = value
             if number == 25 and value == 0:
                 self.command = None
-            elif number == 26 and self.settings[25] == 1:
-                self.command = self.settings[27], dt_util.utcnow() + timedelta(minutes=value)
+            elif number in (26, 27) and self.settings[25] == 1 and self.settings[27] in (100, 0, -100):
+                self.command = self.settings[27], dt_util.utcnow() + timedelta(minutes=self.settings[26])
         return {"code": 0, "message": "success", "data": data}
 
     @property

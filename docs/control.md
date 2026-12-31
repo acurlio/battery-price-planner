@@ -18,7 +18,7 @@ The first table counts. The second one is only a start.
 
 | Inverter | Date | Normal use | Discharge | Charge | Hold | Command ends by itself | Give back to Growatt |
 |---|---|---|---|---|---|---|---|
-| MOD 10KTL3-HU with APX battery | 30 December 2026 | Yes, about 0 W at the meter | Yes, about 8.1 kW to the grid | Not tried | Not tried | Not tried | Yes, within about 5 seconds, schedule unchanged |
+| MOD 10KTL3-HU with APX battery | 30 and 31 December 2026 | Yes, about 0 W at the meter | Yes, 6.6 to 8.9 kW to the grid | Not tried | Not tried | Yes, for a discharge: a command of 3 minutes stopped after 3 minutes and 15 seconds, and nothing else was sent. Normal use followed | Yes, within about 5 seconds, schedule unchanged. The meter showed one short peak of 13.8 kW |
 
 SPH, SPA, WIT and other MIN, MOD and MID models have not been tried.
 
@@ -34,7 +34,7 @@ It uses Growatt's remote control (VPP). Growatt's own schedule is not changed.
 | Discharge | -100% |
 
 - A command that was not tested on your model is not sent. The battery does its normal work instead.
-- Every power command has a duration, and should end with the planned block.
+- Every power command has a duration and ends with the planned block. The duration is sent before and after the power, so a command never starts with an old one.
 - A discharge stops at the level of *Never discharge below*, also in a block that you made yourself. The level is checked at least every five minutes. Growatt's level can be a few minutes old, so the battery can end slightly lower. Is the level unknown, then the battery is not discharged.
 - In normal use, the limit in your inverter counts.
 - Your settings are saved first. They are put back when you turn the switch off, and while Home Assistant restarts.
