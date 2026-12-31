@@ -17,7 +17,7 @@ body:
     id: firmware
     attributes:
       label: Firmware
-      description: You find it in the ShinePhone app, with the details of your inverter.
+      description: You find it on server.growatt.com, with the mark behind the serial number.
   - type: input
     id: battery
     attributes:

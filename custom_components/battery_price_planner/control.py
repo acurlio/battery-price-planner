@@ -50,7 +50,9 @@ LOOK = 310  # Seconds between two looks at the battery level while discharging.
 # the fields of Growatt's device information that identify the inverter, and its commands. Add a command
 # only after its effect *and* its end without Home Assistant were seen, and describe it in docs/control.md.
 # Every entry needs normal use, because that ends a command.
-TESTED: list[tuple[dict[str, Any], frozenset[Mode]]] = []
+TESTED: list[tuple[dict[str, Any], frozenset[Mode]]] = [
+    ({"deviceModel": "MOD 10KTL3-HU"}, frozenset(Mode)),  # Firmware DOAA060303, 31 December 2026.
+]
 
 PERCENT = {Mode.CHARGE: 100, Mode.DISCHARGE: -100, Mode.HOLD: 0}
 

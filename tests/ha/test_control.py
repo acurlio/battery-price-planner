@@ -1,6 +1,5 @@
 """Control, tested on a fake Growatt cloud."""
 
-import re
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -17,6 +16,7 @@ from custom_components.battery_price_planner.control import GrowattControl
 from custom_components.battery_price_planner.core.planner import Mode, make_plan
 from custom_components.battery_price_planner.diagnostics import async_get_config_entry_diagnostics
 
+REAL_TESTED = control.TESTED
 SWITCH = "switch.battery_planner_control_battery"
 START = {1: 1, 23: 12, 25: 0, 26: 15, 27: 9}
 
@@ -308,9 +308,17 @@ async def test_empty_answers_stop_control_and_tell_the_user(home, growatt, freez
     assert ir.async_get(home).async_get_issue(c.DOMAIN, f"control_failed_{entry.entry_id}")
 
 
-def test_nothing_is_offered_without_a_test():
-    """Remove this only together with a described test on a real inverter in docs/control.md."""
-    assert re.search(r"^TESTED: .* = \[\]$", Path(control.__file__).read_text(), re.MULTILINE)
+def test_every_offered_inverter_is_described():
+    """An inverter is only added together with a described test in docs/control.md."""
+    table = (Path(__file__).parents[2] / "docs" / "control.md").read_text().split("## How it works")[0]
+    for fields, modes in REAL_TESTED:
+        assert f"| {fields['deviceModel']} " in table and Mode.SELF in modes
+
+
+@pytest.mark.parametrize(("model", "allowed"), [("MOD 10KTL3-HU", 4), ("MOD 9KTL3-HU", 0), ("MOD 10KTL3-XH", 0), (None, 0)])
+def test_only_the_tested_model_is_offered(monkeypatch, model, allowed):
+    monkeypatch.setattr(control, "TESTED", REAL_TESTED)
+    assert len(control.tested_modes({"deviceModel": model} if model else {})) == allowed
 
 
 async def test_untested_inverter_is_refused(home, growatt, monkeypatch):

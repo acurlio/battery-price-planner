@@ -28,7 +28,7 @@ Yes, if a more expensive hour comes later. The energy is worth more then.
 Then the price difference is smaller than the losses and the wear cost. With a fixed price and net metering there is nothing to gain.
 
 **Does it work together with Growatt's smart schedule?**
-Yes. The planner only watches for now, so Growatt's schedule just continues. See [Control](control.md).
+Yes. While the switch *Control battery* is on, Growatt's schedule waits. Turn it off and Growatt continues. See [Control](control.md).
 
 **Is my token safe?**
 It is stored in your Home Assistant, like other passwords there. It is sent only to Growatt, and never written to the log. Never share it: with the token, someone can control your inverter.
