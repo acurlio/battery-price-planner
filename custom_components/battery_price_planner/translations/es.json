@@ -27,7 +27,7 @@
       },
       "battery": {
         "title": "Batería",
-        "description": "Growatt ha rellenado todo lo posible. Revisa los valores.",
+        "description": "Growatt rellena lo que sabe. Busca el resto.",
         "data": {
           "capacity_kwh": "Capacidad",
           "max_charge_kw": "Potencia máxima de carga",
@@ -39,6 +39,8 @@
           "allow_battery_export": "Vender energía de la batería"
         },
         "data_description": {
+          "max_charge_kw": "Consulta las fichas técnicas de la batería y del inversor, y usa el valor más bajo de los dos.",
+          "max_discharge_kw": "Consulta las fichas técnicas de la batería y del inversor, y usa el valor más bajo de los dos.",
           "round_trip_efficiency": "Cuánta de la energía almacenada vuelve a salir. Lo habitual es entre el 85 y el 90 %.",
           "wear_per_kwh": "Coste por cada kWh que sale de la batería. Deja 0 para no contar el desgaste.",
           "allow_grid_charge": "Desactívalo para cargar solo con energía solar.",
@@ -146,7 +148,8 @@
       "cannot_connect": "Ahora no se puede conectar con Growatt. Inténtalo más tarde.",
       "too_often": "Growatt pide que esperes un momento. Inténtalo dentro de cinco minutos.",
       "no_battery": "No se ha encontrado ningún inversor con batería para este token.",
-      "other_battery": "Este token es de otra batería."
+      "other_battery": "Este token es de otra batería.",
+      "fill_in": "Introduce este valor."
     },
     "abort": {
       "already_configured": "Esta batería ya está configurada.",
@@ -167,7 +170,7 @@
       },
       "battery": {
         "title": "Batería",
-        "description": "Growatt ha rellenado todo lo posible. Revisa los valores.",
+        "description": "Growatt rellena lo que sabe. Busca el resto.",
         "data": {
           "capacity_kwh": "Capacidad",
           "max_charge_kw": "Potencia máxima de carga",
@@ -179,6 +182,8 @@
           "allow_battery_export": "Vender energía de la batería"
         },
         "data_description": {
+          "max_charge_kw": "Consulta las fichas técnicas de la batería y del inversor, y usa el valor más bajo de los dos.",
+          "max_discharge_kw": "Consulta las fichas técnicas de la batería y del inversor, y usa el valor más bajo de los dos.",
           "round_trip_efficiency": "Cuánta de la energía almacenada vuelve a salir. Lo habitual es entre el 85 y el 90 %.",
           "wear_per_kwh": "Coste por cada kWh que sale de la batería. Deja 0 para no contar el desgaste.",
           "allow_grid_charge": "Desactívalo para cargar solo con energía solar.",
@@ -290,7 +295,8 @@
       "no_forecast": "Este sensor no tiene precios para las próximas horas.",
       "no_answer": "La integración no ha dado precios. Inténtalo más tarde.",
       "not_supported": "Growatt no permite controlar este inversor con tu token.",
-      "not_tested": "El control aún no se ha probado con tu inversor, por lo que no está disponible. El planificador sigue observando y planificando."
+      "not_tested": "El control aún no se ha probado con tu inversor, por lo que no está disponible. El planificador sigue observando y planificando.",
+      "fill_in": "Introduce este valor."
     }
   },
   "entity": {

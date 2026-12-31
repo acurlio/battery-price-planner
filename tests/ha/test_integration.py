@@ -4,6 +4,7 @@ from datetime import timedelta
 from pathlib import Path
 
 import pytest
+import voluptuous as vol
 from aiohttp import ClientError
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.data_entry_flow import FlowResultType
@@ -320,3 +321,22 @@ async def test_price_per_quarter_or_hour(home, period):
     f = home.states.get("sensor.battery_planner_planned_mode").attributes["forecast"]
     expected = [0.25] * 4 if period == "hour" else [0.1, 0.2, 0.3, 0.4]
     assert f["buy"][:4] == pytest.approx(expected) and f["sell"][:4] == pytest.approx(expected)
+
+
+async def test_nothing_is_made_up_when_growatt_does_not_know_it(home, growatt):
+    """A MOD 10KTL3-HU gives 0 as its power."""
+    growatt.info = {"batteryCapacity": 0.0, "batteryNominalPower": 0.0}
+    flow = await pair(home)
+    names = (c.CAPACITY, c.CHARGE_KW, c.DISCHARGE_KW)
+    for key in flow["data_schema"].schema:
+        if key in names:
+            assert not key.description and isinstance(key, vol.Optional)
+    left = {k: v for k, v in BATTERY.items() if k not in names}
+    flow = await go(home, flow, {**left, c.CHARGE_KW: 7})
+    assert flow["step_id"] == "battery" and flow["errors"] == {c.CAPACITY: "fill_in", c.DISCHARGE_KW: "fill_in"}
+    shown = {str(k): (k.description or {}).get("suggested_value") for k in flow["data_schema"].schema}
+    assert shown[c.CHARGE_KW] == 7
+    flow = await go(home, flow, BATTERY)
+    flow = await go(home, flow, {"next_step_id": "price_fixed"})
+    flow = await go(home, flow, {c.NIGHT_START: "23:00:00", c.NIGHT_END: "07:00:00", c.WEEKEND_NIGHT: False})
+    assert flow["errors"] == {c.DAY_PRICE: "fill_in", c.NIGHT_PRICE: "fill_in"}

@@ -1,4 +1,4 @@
-"""Details for a report: the inverter model and firmware. Without token, serial number or address."""
+"""Details for a report: the model of the inverter and battery. Without token, serial number or address."""
 
 from __future__ import annotations
 

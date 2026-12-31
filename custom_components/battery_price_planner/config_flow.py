@@ -36,12 +36,7 @@ from .core.tariff import ExportMode
 from .sources import forecast_sensors, points_from_integration, points_from_sensors, price_integrations, solar_platforms
 
 DEFAULTS: dict[str, Any] = {
-    # Without a value, Home Assistant fills in the lowest number that is allowed.
-    c.CAPACITY: 10.0,
-    c.CHARGE_KW: 5.0,
-    c.DISCHARGE_KW: 5.0,
-    c.DAY_PRICE: 0.30,
-    c.NIGHT_PRICE: 0.20,
+    # Only values that are reasonable for everyone. The user looks up the rest, see `_missing`.
     c.MIN_SOC: 10,
     c.EFFICIENCY: 88,
     c.WEAR: 0.0,
@@ -86,21 +81,34 @@ class _Steps:
             step_id=step, data_schema=schema, errors=errors or {}, last_step=step == "house" or not self.several_steps
         )
 
+    def _missing(self, user_input: dict[str, Any], *names: str) -> dict[str, str]:
+        """Errors for values that only the user knows.
+
+        These fields are optional in the form, because Home Assistant fills in the lowest number that
+        is allowed when a required number has no value.
+        """
+        for name in names:
+            self.settings.pop(name, None)
+        self.settings.update(user_input)
+        return {name: "fill_in" for name in names if name not in user_input}
+
     async def async_step_battery(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        errors = {}
         if user_input is not None:
-            self.settings.update(user_input)
-            return await self._done("battery")
+            errors = self._missing(user_input, c.CAPACITY, c.CHARGE_KW, c.DISCHARGE_KW)
+            if not errors:
+                return await self._done("battery")
         fields = {
-            vol.Required(c.CAPACITY): _number(0.5, 1000, unit="kWh"),
-            vol.Required(c.CHARGE_KW): _number(0.1, 500, unit="kW"),
-            vol.Required(c.DISCHARGE_KW): _number(0.1, 500, unit="kW"),
+            vol.Optional(c.CAPACITY): _number(0.5, 1000, unit="kWh"),
+            vol.Optional(c.CHARGE_KW): _number(0.1, 500, unit="kW"),
+            vol.Optional(c.DISCHARGE_KW): _number(0.1, 500, unit="kW"),
             vol.Required(c.MIN_SOC): _number(0, 95, 1, "%"),
             vol.Required(c.EFFICIENCY): _number(50, 100, 1, "%"),
             vol.Required(c.WEAR): _number(0, 10, unit=f"{self.hass.config.currency}/kWh"),
             vol.Required(c.GRID_CHARGE): BooleanSelector(),
             vol.Required(c.BATTERY_EXPORT): BooleanSelector(),
         }
-        return self._form("battery", fields)
+        return self._form("battery", fields, errors)
 
     async def async_step_prices(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         options = ["price_sensor", "price_fixed"]
@@ -150,19 +158,21 @@ class _Steps:
         return self._form("price_integration", fields | self._adjust(), errors)
 
     async def async_step_price_fixed(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        errors = {}
         if user_input is not None:
-            self.settings.update(user_input)
-            self.settings[c.PRICE_SOURCE] = "fixed"
-            return await self._done("prices")
+            errors = self._missing(user_input, c.DAY_PRICE, c.NIGHT_PRICE)
+            if not errors:
+                self.settings[c.PRICE_SOURCE] = "fixed"
+                return await self._done("prices")
         price = _number(-10, 1000, unit=f"{self.hass.config.currency}/kWh")
         fields = {
-            vol.Required(c.DAY_PRICE): price,
-            vol.Required(c.NIGHT_PRICE): price,
+            vol.Optional(c.DAY_PRICE): price,
+            vol.Optional(c.NIGHT_PRICE): price,
             vol.Required(c.NIGHT_START): TimeSelector(),
             vol.Required(c.NIGHT_END): TimeSelector(),
             vol.Required(c.WEEKEND_NIGHT): BooleanSelector(),
         }
-        return self._form("price_fixed", fields)
+        return self._form("price_fixed", fields, errors)
 
     async def async_step_export(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return self.async_show_menu(step_id="export", menu_options=["export_net", "export_fixed", "export_sensor"])

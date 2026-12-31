@@ -27,7 +27,7 @@
       },
       "battery": {
         "title": "Batterie",
-        "description": "Soweit möglich von Growatt ausgefüllt. Prüfe die Werte.",
+        "description": "Growatt trägt ein, was es weiß. Schlage den Rest nach.",
         "data": {
           "capacity_kwh": "Kapazität",
           "max_charge_kw": "Maximale Ladeleistung",
@@ -39,6 +39,8 @@
           "allow_battery_export": "Strom aus der Batterie verkaufen"
         },
         "data_description": {
+          "max_charge_kw": "Sieh in den Datenblättern von Batterie und Wechselrichter nach und nimm den niedrigeren der beiden Werte.",
+          "max_discharge_kw": "Sieh in den Datenblättern von Batterie und Wechselrichter nach und nimm den niedrigeren der beiden Werte.",
           "round_trip_efficiency": "Wie viel der eingespeicherten Energie wieder herauskommt. Üblich sind 85 bis 90 %.",
           "wear_per_kwh": "Kosten pro kWh, die aus der Batterie kommt. Mit 0 wird der Verschleiß nicht berücksichtigt.",
           "allow_grid_charge": "Ausschalten, um nur mit Solarstrom zu laden.",
@@ -146,7 +148,8 @@
       "cannot_connect": "Growatt ist gerade nicht erreichbar. Versuche es später noch einmal.",
       "too_often": "Growatt bittet dich, kurz zu warten. Versuche es in fünf Minuten noch einmal.",
       "no_battery": "Zu diesem Token wurde kein Wechselrichter mit Batterie gefunden.",
-      "other_battery": "Dieser Token gehört zu einer anderen Batterie."
+      "other_battery": "Dieser Token gehört zu einer anderen Batterie.",
+      "fill_in": "Trage diesen Wert ein."
     },
     "abort": {
       "already_configured": "Diese Batterie ist bereits eingerichtet.",
@@ -167,7 +170,7 @@
       },
       "battery": {
         "title": "Batterie",
-        "description": "Soweit möglich von Growatt ausgefüllt. Prüfe die Werte.",
+        "description": "Growatt trägt ein, was es weiß. Schlage den Rest nach.",
         "data": {
           "capacity_kwh": "Kapazität",
           "max_charge_kw": "Maximale Ladeleistung",
@@ -179,6 +182,8 @@
           "allow_battery_export": "Strom aus der Batterie verkaufen"
         },
         "data_description": {
+          "max_charge_kw": "Sieh in den Datenblättern von Batterie und Wechselrichter nach und nimm den niedrigeren der beiden Werte.",
+          "max_discharge_kw": "Sieh in den Datenblättern von Batterie und Wechselrichter nach und nimm den niedrigeren der beiden Werte.",
           "round_trip_efficiency": "Wie viel der eingespeicherten Energie wieder herauskommt. Üblich sind 85 bis 90 %.",
           "wear_per_kwh": "Kosten pro kWh, die aus der Batterie kommt. Mit 0 wird der Verschleiß nicht berücksichtigt.",
           "allow_grid_charge": "Ausschalten, um nur mit Solarstrom zu laden.",
@@ -290,7 +295,8 @@
       "no_forecast": "Dieser Sensor hat keine Preise für die kommenden Stunden.",
       "no_answer": "Die Integration hat keine Preise geliefert. Versuche es später noch einmal.",
       "not_supported": "Growatt erlaubt nicht, dass dieser Wechselrichter mit deinem Token gesteuert wird.",
-      "not_tested": "Die Steuerung wurde mit deinem Wechselrichter noch nicht getestet und ist deshalb nicht verfügbar. Der Planer beobachtet und plant weiter."
+      "not_tested": "Die Steuerung wurde mit deinem Wechselrichter noch nicht getestet und ist deshalb nicht verfügbar. Der Planer beobachtet und plant weiter.",
+      "fill_in": "Trage diesen Wert ein."
     }
   },
   "entity": {

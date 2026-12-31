@@ -27,7 +27,7 @@
       },
       "battery": {
         "title": "Magazyn energii",
-        "description": "Growatt uzupełnił tyle, ile mógł. Sprawdź wartości.",
+        "description": "Growatt uzupełnia to, co wie. Resztę sprawdź samodzielnie.",
         "data": {
           "capacity_kwh": "Pojemność",
           "max_charge_kw": "Maksymalna moc ładowania",
@@ -39,6 +39,8 @@
           "allow_battery_export": "Sprzedaż energii z magazynu"
         },
         "data_description": {
+          "max_charge_kw": "Sprawdź w kartach katalogowych baterii i falownika i wpisz niższą z tych dwóch wartości.",
+          "max_discharge_kw": "Sprawdź w kartach katalogowych baterii i falownika i wpisz niższą z tych dwóch wartości.",
           "round_trip_efficiency": "Ile z włożonej energii wraca. Zwykle od 85 do 90%.",
           "wear_per_kwh": "Koszt każdej kWh pobranej z magazynu. Zostaw 0, aby pominąć zużycie.",
           "allow_grid_charge": "Wyłącz, aby ładować tylko energią słoneczną.",
@@ -146,7 +148,8 @@
       "cannot_connect": "Nie można teraz połączyć się z Growatt. Spróbuj ponownie później.",
       "too_often": "Growatt prosi o chwilę cierpliwości. Spróbuj ponownie za pięć minut.",
       "no_battery": "Dla tego tokena nie znaleziono falownika z magazynem energii.",
-      "other_battery": "Ten token należy do innego magazynu energii."
+      "other_battery": "Ten token należy do innego magazynu energii.",
+      "fill_in": "Wpisz tę wartość."
     },
     "abort": {
       "already_configured": "Ten magazyn energii jest już skonfigurowany.",
@@ -167,7 +170,7 @@
       },
       "battery": {
         "title": "Magazyn energii",
-        "description": "Growatt uzupełnił tyle, ile mógł. Sprawdź wartości.",
+        "description": "Growatt uzupełnia to, co wie. Resztę sprawdź samodzielnie.",
         "data": {
           "capacity_kwh": "Pojemność",
           "max_charge_kw": "Maksymalna moc ładowania",
@@ -179,6 +182,8 @@
           "allow_battery_export": "Sprzedaż energii z magazynu"
         },
         "data_description": {
+          "max_charge_kw": "Sprawdź w kartach katalogowych baterii i falownika i wpisz niższą z tych dwóch wartości.",
+          "max_discharge_kw": "Sprawdź w kartach katalogowych baterii i falownika i wpisz niższą z tych dwóch wartości.",
           "round_trip_efficiency": "Ile z włożonej energii wraca. Zwykle od 85 do 90%.",
           "wear_per_kwh": "Koszt każdej kWh pobranej z magazynu. Zostaw 0, aby pominąć zużycie.",
           "allow_grid_charge": "Wyłącz, aby ładować tylko energią słoneczną.",
@@ -290,7 +295,8 @@
       "no_forecast": "Ten czujnik nie ma cen na najbliższe godziny.",
       "no_answer": "Integracja nie podała cen. Spróbuj ponownie później.",
       "not_supported": "Growatt nie pozwala sterować tym falownikiem za pomocą Twojego tokena.",
-      "not_tested": "Sterowanie nie zostało jeszcze przetestowane z Twoim falownikiem, dlatego jest niedostępne. Planer nadal obserwuje i planuje."
+      "not_tested": "Sterowanie nie zostało jeszcze przetestowane z Twoim falownikiem, dlatego jest niedostępne. Planer nadal obserwuje i planuje.",
+      "fill_in": "Wpisz tę wartość."
     }
   },
   "entity": {

@@ -27,7 +27,7 @@
       },
       "battery": {
         "title": "Batteri",
-        "description": "Fylt inn av Growatt så langt det går. Kontroller verdiene.",
+        "description": "Growatt fyller inn det den vet. Slå opp resten.",
         "data": {
           "capacity_kwh": "Kapasitet",
           "max_charge_kw": "Maksimal ladeeffekt",
@@ -39,6 +39,8 @@
           "allow_battery_export": "Selg strøm fra batteriet"
         },
         "data_description": {
+          "max_charge_kw": "Se i databladene for batteriet og vekselretteren, og bruk den laveste av de to verdiene.",
+          "max_discharge_kw": "Se i databladene for batteriet og vekselretteren, og bruk den laveste av de to verdiene.",
           "round_trip_efficiency": "Hvor mye av den lagrede energien som kommer ut igjen. 85 til 90 % er vanlig.",
           "wear_per_kwh": "Kostnad per kWh som tas ut av batteriet. La stå på 0 for å se bort fra slitasje.",
           "allow_grid_charge": "Slå av for å lade bare med solstrøm.",
@@ -146,7 +148,8 @@
       "cannot_connect": "Growatt kan ikke nås akkurat nå. Prøv igjen senere.",
       "too_often": "Growatt ber deg vente litt. Prøv igjen om fem minutter.",
       "no_battery": "Fant ingen vekselretter med batteri for dette tokenet.",
-      "other_battery": "Dette tokenet hører til et annet batteri."
+      "other_battery": "Dette tokenet hører til et annet batteri.",
+      "fill_in": "Fyll inn denne verdien."
     },
     "abort": {
       "already_configured": "Dette batteriet er allerede satt opp.",
@@ -167,7 +170,7 @@
       },
       "battery": {
         "title": "Batteri",
-        "description": "Fylt inn av Growatt så langt det går. Kontroller verdiene.",
+        "description": "Growatt fyller inn det den vet. Slå opp resten.",
         "data": {
           "capacity_kwh": "Kapasitet",
           "max_charge_kw": "Maksimal ladeeffekt",
@@ -179,6 +182,8 @@
           "allow_battery_export": "Selg strøm fra batteriet"
         },
         "data_description": {
+          "max_charge_kw": "Se i databladene for batteriet og vekselretteren, og bruk den laveste av de to verdiene.",
+          "max_discharge_kw": "Se i databladene for batteriet og vekselretteren, og bruk den laveste av de to verdiene.",
           "round_trip_efficiency": "Hvor mye av den lagrede energien som kommer ut igjen. 85 til 90 % er vanlig.",
           "wear_per_kwh": "Kostnad per kWh som tas ut av batteriet. La stå på 0 for å se bort fra slitasje.",
           "allow_grid_charge": "Slå av for å lade bare med solstrøm.",
@@ -290,7 +295,8 @@
       "no_forecast": "Denne sensoren har ingen priser for de neste timene.",
       "no_answer": "Integrasjonen ga ingen priser. Prøv igjen senere.",
       "not_supported": "Growatt tillater ikke at denne vekselretteren styres med tokenet ditt.",
-      "not_tested": "Styring er ikke testet på vekselretteren din ennå og er derfor ikke tilgjengelig. Planleggeren fortsetter å følge med og planlegge."
+      "not_tested": "Styring er ikke testet på vekselretteren din ennå og er derfor ikke tilgjengelig. Planleggeren fortsetter å følge med og planlegge.",
+      "fill_in": "Fyll inn denne verdien."
     }
   },
   "entity": {

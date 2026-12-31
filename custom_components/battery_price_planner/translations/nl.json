@@ -27,7 +27,7 @@
       },
       "battery": {
         "title": "Batterij",
-        "description": "Zo veel mogelijk al ingevuld door Growatt. Controleer de waarden.",
+        "description": "Growatt vult in wat het weet. Zoek de rest zelf op.",
         "data": {
           "capacity_kwh": "Capaciteit",
           "max_charge_kw": "Maximaal laadvermogen",
@@ -39,6 +39,8 @@
           "allow_battery_export": "Stroom uit de batterij verkopen"
         },
         "data_description": {
+          "max_charge_kw": "Zoek dit op in de specificaties van je batterij en je omvormer, en neem de laagste van de twee.",
+          "max_discharge_kw": "Zoek dit op in de specificaties van je batterij en je omvormer, en neem de laagste van de twee.",
           "round_trip_efficiency": "Hoeveel er weer uitkomt van wat je erin stopt. 85 tot 90% is gebruikelijk.",
           "wear_per_kwh": "Kosten per kWh die uit de batterij komt. Laat op 0 staan om slijtage niet mee te rekenen.",
           "allow_grid_charge": "Zet uit om alleen met zonnestroom te laden.",
@@ -146,7 +148,8 @@
       "cannot_connect": "Growatt is nu niet bereikbaar. Probeer het later opnieuw.",
       "too_often": "Growatt vraagt je even te wachten. Probeer het over vijf minuten opnieuw.",
       "no_battery": "Er is geen omvormer met batterij gevonden bij deze token.",
-      "other_battery": "Deze token hoort bij een andere batterij."
+      "other_battery": "Deze token hoort bij een andere batterij.",
+      "fill_in": "Vul deze waarde in."
     },
     "abort": {
       "already_configured": "Deze batterij is al ingesteld.",
@@ -167,7 +170,7 @@
       },
       "battery": {
         "title": "Batterij",
-        "description": "Zo veel mogelijk al ingevuld door Growatt. Controleer de waarden.",
+        "description": "Growatt vult in wat het weet. Zoek de rest zelf op.",
         "data": {
           "capacity_kwh": "Capaciteit",
           "max_charge_kw": "Maximaal laadvermogen",
@@ -179,6 +182,8 @@
           "allow_battery_export": "Stroom uit de batterij verkopen"
         },
         "data_description": {
+          "max_charge_kw": "Zoek dit op in de specificaties van je batterij en je omvormer, en neem de laagste van de twee.",
+          "max_discharge_kw": "Zoek dit op in de specificaties van je batterij en je omvormer, en neem de laagste van de twee.",
           "round_trip_efficiency": "Hoeveel er weer uitkomt van wat je erin stopt. 85 tot 90% is gebruikelijk.",
           "wear_per_kwh": "Kosten per kWh die uit de batterij komt. Laat op 0 staan om slijtage niet mee te rekenen.",
           "allow_grid_charge": "Zet uit om alleen met zonnestroom te laden.",
@@ -290,7 +295,8 @@
       "no_forecast": "Deze sensor heeft geen prijzen voor de komende uren.",
       "no_answer": "De integratie gaf geen prijzen terug. Probeer het later opnieuw.",
       "not_supported": "Growatt staat niet toe dat deze omvormer met jouw token wordt aangestuurd.",
-      "not_tested": "Aansturen is nog niet getest op jouw omvormer en is daarom niet beschikbaar. De planner blijft wel meekijken en plannen."
+      "not_tested": "Aansturen is nog niet getest op jouw omvormer en is daarom niet beschikbaar. De planner blijft wel meekijken en plannen.",
+      "fill_in": "Vul deze waarde in."
     }
   },
   "entity": {

@@ -44,4 +44,4 @@ Does another company control your battery, such as your energy supplier? Two sys
 
 ## For developers
 
-The list of tested inverters is `TESTED` in `control.py`. An entry needs the model, the firmware and the seen effect of each command in the first table above. The model and firmware are in the diagnostics of the integration: **Settings > Devices & services > Growatt Battery Price Planner**, the three dots, **Download diagnostics**. They hold no token or serial number.
+The list of tested inverters is `TESTED` in `control.py`. An entry needs the model, the firmware and the seen effect of each command in the first table above. The model of the inverter and battery is in the diagnostics of the integration: **Settings > Devices & services > Growatt Battery Price Planner**, the three dots, **Download diagnostics**. They hold no token or serial number. Growatt does not give the firmware there, so look it up in the ShinePhone app.

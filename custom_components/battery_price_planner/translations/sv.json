@@ -27,7 +27,7 @@
       },
       "battery": {
         "title": "Batteri",
-        "description": "Ifyllt av Growatt så långt det går. Kontrollera värdena.",
+        "description": "Growatt fyller i det som är känt. Slå upp resten.",
         "data": {
           "capacity_kwh": "Kapacitet",
           "max_charge_kw": "Högsta laddeffekt",
@@ -39,6 +39,8 @@
           "allow_battery_export": "Sälj el från batteriet"
         },
         "data_description": {
+          "max_charge_kw": "Se efter i databladen för batteriet och växelriktaren och använd det lägsta av de två värdena.",
+          "max_discharge_kw": "Se efter i databladen för batteriet och växelriktaren och använd det lägsta av de två värdena.",
           "round_trip_efficiency": "Hur mycket av den lagrade energin som kommer ut igen. 85 till 90 % är vanligt.",
           "wear_per_kwh": "Kostnad per kWh som tas ur batteriet. Låt stå på 0 för att bortse från slitage.",
           "allow_grid_charge": "Stäng av för att bara ladda med solel.",
@@ -146,7 +148,8 @@
       "cannot_connect": "Growatt kan inte nås just nu. Försök igen senare.",
       "too_often": "Growatt ber dig vänta en stund. Försök igen om fem minuter.",
       "no_battery": "Ingen växelriktare med batteri hittades för denna token.",
-      "other_battery": "Denna token hör till ett annat batteri."
+      "other_battery": "Denna token hör till ett annat batteri.",
+      "fill_in": "Fyll i det här värdet."
     },
     "abort": {
       "already_configured": "Batteriet är redan konfigurerat.",
@@ -167,7 +170,7 @@
       },
       "battery": {
         "title": "Batteri",
-        "description": "Ifyllt av Growatt så långt det går. Kontrollera värdena.",
+        "description": "Growatt fyller i det som är känt. Slå upp resten.",
         "data": {
           "capacity_kwh": "Kapacitet",
           "max_charge_kw": "Högsta laddeffekt",
@@ -179,6 +182,8 @@
           "allow_battery_export": "Sälj el från batteriet"
         },
         "data_description": {
+          "max_charge_kw": "Se efter i databladen för batteriet och växelriktaren och använd det lägsta av de två värdena.",
+          "max_discharge_kw": "Se efter i databladen för batteriet och växelriktaren och använd det lägsta av de två värdena.",
           "round_trip_efficiency": "Hur mycket av den lagrade energin som kommer ut igen. 85 till 90 % är vanligt.",
           "wear_per_kwh": "Kostnad per kWh som tas ur batteriet. Låt stå på 0 för att bortse från slitage.",
           "allow_grid_charge": "Stäng av för att bara ladda med solel.",
@@ -290,7 +295,8 @@
       "no_forecast": "Den här sensorn har inga priser för de kommande timmarna.",
       "no_answer": "Integrationen gav inga priser. Försök igen senare.",
       "not_supported": "Growatt tillåter inte att växelriktaren styrs med din token.",
-      "not_tested": "Styrningen har inte testats på din växelriktare än och är därför inte tillgänglig. Planeraren fortsätter att bevaka och planera."
+      "not_tested": "Styrningen har inte testats på din växelriktare än och är därför inte tillgänglig. Planeraren fortsätter att bevaka och planera.",
+      "fill_in": "Fyll i det här värdet."
     }
   },
   "entity": {

@@ -8,12 +8,12 @@ In the ShinePhone app: **Me**, your user name, **API Token**. The token stays in
 
 ## Battery
 
-Filled in from Growatt as far as possible.
+Growatt fills in what it knows, usually the model and the capacity. Look up the rest: the planner does not guess.
 
 | Setting | Meaning |
 |---|---|
 | Capacity | Usable size of the battery in kWh |
-| Maximum charge and discharge power | The lowest limit of battery and inverter |
+| Maximum charge and discharge power | Look it up in the datasheets of your battery and inverter, and use the lowest of the two |
 | Never discharge below | A plan does not discharge below this. In normal use the limit in your inverter counts, so keep this the same or higher |
 | Round-trip efficiency | How much of the energy comes out again. 85 to 90% is common |
 | Wear cost | Cost per kWh taken out. With 0 the planner also uses small price differences |

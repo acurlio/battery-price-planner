@@ -27,7 +27,7 @@
       },
       "battery": {
         "title": "Batterie",
-        "description": "Rempli autant que possible par Growatt. Vérifiez les valeurs.",
+        "description": "Growatt remplit ce qu’il connaît. Cherchez le reste.",
         "data": {
           "capacity_kwh": "Capacité",
           "max_charge_kw": "Puissance de charge maximale",
@@ -39,6 +39,8 @@
           "allow_battery_export": "Vendre l’énergie de la batterie"
         },
         "data_description": {
+          "max_charge_kw": "Consultez les fiches techniques de la batterie et de l’onduleur, et prenez la valeur la plus basse des deux.",
+          "max_discharge_kw": "Consultez les fiches techniques de la batterie et de l’onduleur, et prenez la valeur la plus basse des deux.",
           "round_trip_efficiency": "Part de l’énergie stockée qui ressort. 85 à 90 % est courant.",
           "wear_per_kwh": "Coût par kWh tiré de la batterie. Laissez 0 pour ignorer l’usure.",
           "allow_grid_charge": "Désactivez pour charger uniquement avec le solaire.",
@@ -146,7 +148,8 @@
       "cannot_connect": "Growatt est injoignable pour le moment. Réessayez plus tard.",
       "too_often": "Growatt vous demande de patienter. Réessayez dans cinq minutes.",
       "no_battery": "Aucun onduleur avec batterie n’a été trouvé pour ce jeton.",
-      "other_battery": "Ce jeton correspond à une autre batterie."
+      "other_battery": "Ce jeton correspond à une autre batterie.",
+      "fill_in": "Indiquez cette valeur."
     },
     "abort": {
       "already_configured": "Cette batterie est déjà configurée.",
@@ -167,7 +170,7 @@
       },
       "battery": {
         "title": "Batterie",
-        "description": "Rempli autant que possible par Growatt. Vérifiez les valeurs.",
+        "description": "Growatt remplit ce qu’il connaît. Cherchez le reste.",
         "data": {
           "capacity_kwh": "Capacité",
           "max_charge_kw": "Puissance de charge maximale",
@@ -179,6 +182,8 @@
           "allow_battery_export": "Vendre l’énergie de la batterie"
         },
         "data_description": {
+          "max_charge_kw": "Consultez les fiches techniques de la batterie et de l’onduleur, et prenez la valeur la plus basse des deux.",
+          "max_discharge_kw": "Consultez les fiches techniques de la batterie et de l’onduleur, et prenez la valeur la plus basse des deux.",
           "round_trip_efficiency": "Part de l’énergie stockée qui ressort. 85 à 90 % est courant.",
           "wear_per_kwh": "Coût par kWh tiré de la batterie. Laissez 0 pour ignorer l’usure.",
           "allow_grid_charge": "Désactivez pour charger uniquement avec le solaire.",
@@ -290,7 +295,8 @@
       "no_forecast": "Ce capteur n’a pas de prix pour les prochaines heures.",
       "no_answer": "L’intégration n’a renvoyé aucun prix. Réessayez plus tard.",
       "not_supported": "Growatt n’autorise pas le pilotage de cet onduleur avec votre jeton.",
-      "not_tested": "Le pilotage n’a pas encore été testé sur votre onduleur et n’est donc pas disponible. Le planificateur continue d’observer et de planifier."
+      "not_tested": "Le pilotage n’a pas encore été testé sur votre onduleur et n’est donc pas disponible. Le planificateur continue d’observer et de planifier.",
+      "fill_in": "Indiquez cette valeur."
     }
   },
   "entity": {

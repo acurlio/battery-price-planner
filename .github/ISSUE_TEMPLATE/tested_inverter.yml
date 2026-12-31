@@ -17,7 +17,7 @@ body:
     id: firmware
     attributes:
       label: Firmware
-      description: You find it in the diagnostics of the integration.
+      description: You find it in the ShinePhone app, with the details of your inverter.
   - type: input
     id: battery
     attributes:

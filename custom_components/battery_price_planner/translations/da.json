@@ -27,7 +27,7 @@
       },
       "battery": {
         "title": "Batteri",
-        "description": "Udfyldt af Growatt så vidt muligt. Kontrollér værdierne.",
+        "description": "Growatt udfylder det, den kender. Slå resten op.",
         "data": {
           "capacity_kwh": "Kapacitet",
           "max_charge_kw": "Maksimal ladeeffekt",
@@ -39,6 +39,8 @@
           "allow_battery_export": "Sælg strøm fra batteriet"
         },
         "data_description": {
+          "max_charge_kw": "Se i databladene for batteriet og inverteren, og brug den laveste af de to værdier.",
+          "max_discharge_kw": "Se i databladene for batteriet og inverteren, og brug den laveste af de to værdier.",
           "round_trip_efficiency": "Hvor meget af den lagrede energi der kommer ud igen. 85 til 90 % er almindeligt.",
           "wear_per_kwh": "Omkostning pr. kWh, der tages ud af batteriet. Lad stå på 0 for at se bort fra slid.",
           "allow_grid_charge": "Slå fra for kun at oplade med solstrøm.",
@@ -146,7 +148,8 @@
       "cannot_connect": "Growatt kan ikke nås lige nu. Prøv igen senere.",
       "too_often": "Growatt beder dig vente et øjeblik. Prøv igen om fem minutter.",
       "no_battery": "Der blev ikke fundet en inverter med batteri til dette token.",
-      "other_battery": "Dette token hører til et andet batteri."
+      "other_battery": "Dette token hører til et andet batteri.",
+      "fill_in": "Udfyld denne værdi."
     },
     "abort": {
       "already_configured": "Dette batteri er allerede sat op.",
@@ -167,7 +170,7 @@
       },
       "battery": {
         "title": "Batteri",
-        "description": "Udfyldt af Growatt så vidt muligt. Kontrollér værdierne.",
+        "description": "Growatt udfylder det, den kender. Slå resten op.",
         "data": {
           "capacity_kwh": "Kapacitet",
           "max_charge_kw": "Maksimal ladeeffekt",
@@ -179,6 +182,8 @@
           "allow_battery_export": "Sælg strøm fra batteriet"
         },
         "data_description": {
+          "max_charge_kw": "Se i databladene for batteriet og inverteren, og brug den laveste af de to værdier.",
+          "max_discharge_kw": "Se i databladene for batteriet og inverteren, og brug den laveste af de to værdier.",
           "round_trip_efficiency": "Hvor meget af den lagrede energi der kommer ud igen. 85 til 90 % er almindeligt.",
           "wear_per_kwh": "Omkostning pr. kWh, der tages ud af batteriet. Lad stå på 0 for at se bort fra slid.",
           "allow_grid_charge": "Slå fra for kun at oplade med solstrøm.",
@@ -290,7 +295,8 @@
       "no_forecast": "Denne sensor har ingen priser for de kommende timer.",
       "no_answer": "Integrationen gav ingen priser. Prøv igen senere.",
       "not_supported": "Growatt tillader ikke, at denne inverter styres med dit token.",
-      "not_tested": "Styring er endnu ikke testet på din inverter og er derfor ikke tilgængelig. Planlæggeren bliver ved med at følge med og planlægge."
+      "not_tested": "Styring er endnu ikke testet på din inverter og er derfor ikke tilgængelig. Planlæggeren bliver ved med at følge med og planlægge.",
+      "fill_in": "Udfyld denne værdi."
     }
   },
   "entity": {
