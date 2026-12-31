@@ -4,7 +4,7 @@ The planner chooses between four modes that real inverters offer, rather than fr
 power levels, so a plan can always be carried out:
 
 * SELF       cover the house, store solar surplus (normal self-consumption)
-* HOLD       keep the energy for later; solar surplus is still stored
+* HOLD       the battery stands still; solar surplus is sold, not stored
 * CHARGE     charge at full power, from the grid where solar falls short
 * DISCHARGE  discharge at full power, exporting what the house does not use; solar is sold, not stored
 """
@@ -87,13 +87,11 @@ def step(b: Battery, s: Slot, energy: float, mode: Mode, hours: float) -> tuple[
     room = max(0.0, b.ceiling - energy) / b.charge_efficiency
     stock = max(0.0, energy - b.floor) * b.discharge_efficiency
     most_in, most_out = min(b.max_charge_kw * hours, room), min(b.max_discharge_kw * hours, stock)
-    if mode is Mode.SELF or (mode is Mode.DISCHARGE and not b.allow_export):
+    if mode is Mode.SELF or (mode is Mode.DISCHARGE and not b.allow_export) or (mode is Mode.CHARGE and not b.allow_grid_charge):
         into, out = min(most_in, max(0.0, surplus)), min(most_out, max(0.0, -surplus))
-    elif mode is Mode.HOLD or (mode is Mode.CHARGE and not b.allow_grid_charge):
-        into = min(most_in, max(0.0, surplus))
     elif mode is Mode.CHARGE:
         into = most_in
-    else:
+    elif mode is Mode.DISCHARGE:
         out = most_out
     grid = into - out - surplus
     taken = out / b.discharge_efficiency
@@ -155,7 +153,7 @@ def make_plan(
                 totals[mode] = float("inf")
                 continue
             after, _, cost = step(b, s, energy, mode, hours)
-            # A full battery is not charging. An empty one is not discharging, unless that sells solar.
+            # A full battery is not charging and an empty one is not discharging.
             idle = mode in (Mode.CHARGE, Mode.DISCHARGE) and limit != {mode} and abs(after - kept) < b.capacity_kwh / 1000
             totals[mode] = float("inf") if idle else cost + ahead(after_mode[mode], after)
         choice = Mode.SELF

@@ -410,3 +410,16 @@ async def test_level_is_remembered_after_a_restart(home, growatt, freezer):
     await home.async_block_till_done()
     assert home.states.get(PLANNED).state != "unavailable"
     assert len([1 for _, endpoint in growatt.asked if endpoint == "queryLastData"]) == asked
+
+
+@pytest.mark.parametrize("mode", [Mode.CHARGE, Mode.DISCHARGE, Mode.HOLD])
+async def test_normal_use_ends_a_running_command(home, growatt, mode):
+    """Seen on a real inverter: switching remote control off and on lets the command continue."""
+    entry = await add_planner(home)
+    now = dt_util.utcnow()
+    await entry.runtime_data.set_block(now, now + timedelta(hours=1), mode)
+    await entry.runtime_data.control.turn_on()
+    assert growatt.mode == mode
+    await entry.runtime_data.set_block(now, now + timedelta(hours=1), Mode.SELF)
+    await home.async_block_till_done()
+    assert growatt.mode == "self" and growatt.command[1] <= dt_util.utcnow() + timedelta(minutes=1)

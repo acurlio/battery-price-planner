@@ -100,9 +100,8 @@ class FakeGrowatt:
             number, value = int(params["setType"].removeprefix("set_param_")), params["value"]
             self.writes.append((number, value))
             self.settings[number] = value
-            if number == 25 and value == 0:
-                self.command = None
-            elif number in (26, 27) and self.settings[25] == 1 and self.settings[27] in (100, 0, -100):
+            # Switching remote control off (25) only pauses a command that is running.
+            if number in (26, 27) and self.settings[25] == 1 and self.settings[27] in (100, 0, -100):
                 self.command = self.settings[27], dt_util.utcnow() + timedelta(minutes=self.settings[26])
         return {"code": 0, "message": "success", "data": data}
 
@@ -111,7 +110,8 @@ class FakeGrowatt:
         """What the battery would do now."""
         if self.settings[25] == 0:
             return "growatt"
-        if self.command and dt_util.utcnow() < self.command[1]:
+        left = self.command[1] - dt_util.utcnow() if self.command else timedelta(0)
+        if left > timedelta(0) and not (self.command[0] == 0 and left <= timedelta(minutes=1)):  # 0% for a minute ends a command.
             return {100: "charge", 0: "hold", -100: "discharge"}[self.command[0]]
         return "self"
 

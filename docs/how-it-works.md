@@ -5,7 +5,7 @@ Every quarter of an hour, and when the prices change, the planner looks as far a
 | Mode | What the battery does |
 |---|---|
 | Normal use | Stores solar that is left over, and covers the house |
-| Hold | Keeps the energy for later. Solar that is left over is still stored |
+| Hold | The battery stands still. Solar that is left over goes to the grid |
 | Charge | Charges at full power, also from the grid |
 | Discharge | Discharges at full power. What the house does not use is sold |
 

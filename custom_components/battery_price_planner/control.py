@@ -1,11 +1,14 @@
 """Carry out the plan with Growatt's remote control (VPP), through the Growatt cloud.
 
-Found by hand on a MOD 10KTL3-HU with an APX battery, 30 and 31 December 2026:
+Found on a MOD 10KTL3-HU with an APX battery, 30 and 31 December 2026:
 
 * With remote control on and no power command, the battery covers the house: normal use.
 * A power command can start when its power is written, and at the latest when its *duration* is written.
-  So the duration is sent both before and after the power: a command never starts with an old duration.
+  So the duration goes first when no command is running: a command never starts with an old duration.
 * A power command ends by itself after its duration. The battery then does its normal work.
+* Switching remote control off and on does NOT end a power command: it continues. To end one, a command
+  of 0% for one minute takes its place.
+* 0% keeps the battery still. Solar surplus goes to the grid.
 * While remote control is on, Growatt's own schedule waits. It continues within seconds after remote
   control is switched off, and is not changed.
 
@@ -227,9 +230,7 @@ class GrowattControl:
         for start, end, name in self._blocks():
             if start <= begin < end:
                 mode = Mode(name)
-                if mode is Mode.CHARGE and not s[c.GRID_CHARGE]:
-                    mode = Mode.HOLD
-                elif mode is Mode.DISCHARGE and not s[c.BATTERY_EXPORT]:
+                if (mode is Mode.CHARGE and not s[c.GRID_CHARGE]) or (mode is Mode.DISCHARGE and not s[c.BATTERY_EXPORT]):
                     mode = Mode.SELF
                 if mode not in self.modes:
                     mode = Mode.SELF
@@ -261,24 +262,24 @@ class GrowattControl:
         mode, begin, end = self._wanted()
         if self._sent and self._sent[0] is mode and (mode is Mode.SELF or self._sent[1] >= begin + c.SLOT):
             return
-        if mode is Mode.SELF:
-            # Off and on again ends a power command that is still running.
-            await self.cloud.write(REMOTE, 0)
-            self._drained()
+        fresh = self._sent is None
+        if fresh:
             await self.cloud.write(REMOTE, 1)
+        if mode is Mode.SELF:
+            power, minutes = 0, 1  # Ends a command that is still running.
         else:
-            if self._sent is None:
-                await self.cloud.write(REMOTE, 1)
+            power = PERCENT[mode]
             # One minute extra, so that the next command arrives in time.
             minutes = -((dt_util.utcnow() - end) // timedelta(minutes=1)) + 1
-            if mode is Mode.DISCHARGE:  # Also if the answer gets lost.
-                self._draining, self._drained_from = True, self._drained_from or dt_util.utcnow()
             minutes = max(1, min(1440, minutes))
-            await self.cloud.write(MINUTES, minutes)
-            await self.cloud.write(POWER, PERCENT[mode])
-            await self.cloud.write(MINUTES, minutes)
-            if mode is not Mode.DISCHARGE:
-                self._drained()
+            if fresh:
+                await self.cloud.write(MINUTES, minutes)
+        if mode is Mode.DISCHARGE:  # Also if the answer gets lost.
+            self._draining, self._drained_from = True, self._drained_from or dt_util.utcnow()
+        await self.cloud.write(POWER, power)
+        if mode is not Mode.DISCHARGE:
+            self._drained()
+        await self.cloud.write(MINUTES, minutes)
         self._sent = mode, end
 
     async def _watch(self) -> None:

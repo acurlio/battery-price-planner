@@ -171,3 +171,8 @@ def test_sells_morning_solar_and_stores_the_cheap_midday_solar():
     slots = [Slot(0.40, 0.40, 0, 4)] * 2 + [Slot(0.05, 0.02, 0, 5)] * 3 + [Slot(0.35, 0.35, 0, 0)] * 2
     plan = make_plan(b, slots, soc=0.10, hours=1)
     assert plan.slots[1].soc_end == pytest.approx(0.10) and plan.slots[4].soc_end > 0.95
+
+
+def test_hold_sells_the_solar_that_is_left_over():
+    """Seen on a MOD 10KTL3-HU: at 0% the battery stands still and the surplus goes to the grid."""
+    assert step(HOME, Slot(0.3, 0.1, load_kwh=0.2, solar_kwh=1.2), 5.0, Mode.HOLD, 0.25)[:2] == (5.0, pytest.approx(-1.0))

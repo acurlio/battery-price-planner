@@ -6,7 +6,7 @@ Control is written, but a command is only offered for an inverter on which it wa
 
 ## What has been tested
 
-The first table counts. The second one is only a start.
+The first table counts. The second one is only a start. A test through the integration with a test version is under way. It showed that switching remote control off and on does not end a command, which is now solved in another way.
 
 **Sent by the integration**
 
@@ -28,8 +28,8 @@ It uses Growatt's remote control (VPP). Growatt's own schedule is not changed.
 
 | Plan | Command |
 |---|---|
-| Normal use | Remote control on, no power command: the battery covers the house |
-| Hold | 0% |
+| Normal use | Remote control on, no power command: the battery covers the house. A command that is running is ended with 0% for one minute |
+| Hold | 0%: the battery stands still, solar surplus goes to the grid |
 | Charge | 100% |
 | Discharge | -100% |
 
