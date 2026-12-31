@@ -289,7 +289,8 @@
     "error": {
       "no_forecast": "Denne sensoren har ingen priser for de neste timene.",
       "no_answer": "Integrasjonen ga ingen priser. Prøv igjen senere.",
-      "not_supported": "Growatt tillater ikke at denne vekselretteren styres med tokenet ditt."
+      "not_supported": "Growatt tillater ikke at denne vekselretteren styres med tokenet ditt.",
+      "not_tested": "Styring er ikke testet på vekselretteren din ennå og er derfor ikke tilgjengelig. Planleggeren fortsetter å følge med og planlegge."
     }
   },
   "entity": {

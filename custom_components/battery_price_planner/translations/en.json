@@ -289,7 +289,8 @@
     "error": {
       "no_forecast": "This sensor has no prices for the coming hours.",
       "no_answer": "The integration did not return any prices. Try again later.",
-      "not_supported": "Growatt does not allow this inverter to be controlled with your token."
+      "not_supported": "Growatt does not allow this inverter to be controlled with your token.",
+      "not_tested": "Control has not been tested on your inverter yet, so it is not available. The planner keeps watching and planning."
     }
   },
   "entity": {

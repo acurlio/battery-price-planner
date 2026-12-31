@@ -289,7 +289,8 @@
     "error": {
       "no_forecast": "Deze sensor heeft geen prijzen voor de komende uren.",
       "no_answer": "De integratie gaf geen prijzen terug. Probeer het later opnieuw.",
-      "not_supported": "Growatt staat niet toe dat deze omvormer met jouw token wordt aangestuurd."
+      "not_supported": "Growatt staat niet toe dat deze omvormer met jouw token wordt aangestuurd.",
+      "not_tested": "Aansturen is nog niet getest op jouw omvormer en is daarom niet beschikbaar. De planner blijft wel meekijken en plannen."
     }
   },
   "entity": {

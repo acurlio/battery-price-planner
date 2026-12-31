@@ -289,7 +289,8 @@
     "error": {
       "no_forecast": "Dieser Sensor hat keine Preise für die kommenden Stunden.",
       "no_answer": "Die Integration hat keine Preise geliefert. Versuche es später noch einmal.",
-      "not_supported": "Growatt erlaubt nicht, dass dieser Wechselrichter mit deinem Token gesteuert wird."
+      "not_supported": "Growatt erlaubt nicht, dass dieser Wechselrichter mit deinem Token gesteuert wird.",
+      "not_tested": "Die Steuerung wurde mit deinem Wechselrichter noch nicht getestet und ist deshalb nicht verfügbar. Der Planer beobachtet und plant weiter."
     }
   },
   "entity": {

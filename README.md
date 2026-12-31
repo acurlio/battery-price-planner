@@ -15,14 +15,14 @@ You only need your Growatt API token. No extra hardware, no YAML.
 <img src="https://raw.githubusercontent.com/acurlio/battery-price-planner/main/docs/edit.png" alt="The same card while a block is being changed" width="380">
 </p>
 
-> **Early version.** After setup it only watches. Control of the battery is experimental and off by default. See [what has been tested](docs/control.md#what-has-been-tested).
+> **Early version.** It watches and plans. Control of the battery is not available yet, because it has to be tested on real inverters first. See [what has been tested](docs/control.md#what-has-been-tested).
 
 ## What it does
 
 - **Plans per quarter of an hour, up to 48 hours ahead.** Takes prices, solar, your house, losses, wear and power limits into account.
 - **Shows the whole day on one card.** Before now you see what the battery really did, after now you see the plan. Below it, a row with the best choice that was possible today.
 - **You always have the last word.** Drag a block to another time, change it, remove it or add one. The card shows what your change costs.
-- **Controls the battery if you want.** Through Growatt's own cloud, with one switch. Turn it off and Growatt takes over again.
+- **Control is on its way.** Through Growatt's own cloud, with one switch. It is offered per inverter model, after a test.
 - **Ten languages.** English, Dutch, German, French, Spanish, Italian, Polish, Swedish, Danish and Norwegian.
 
 ## Install
@@ -54,7 +54,7 @@ type: custom:battery-price-plan-card
 | | |
 |---|---|
 | [Settings](docs/setup.md) | Every screen of the setup, with examples for your prices |
-| [Control](docs/control.md) | Let the plan control your battery, and what has been tested |
+| [Control](docs/control.md) | How control will work, and what has been tested |
 | [Automations](docs/automations.md) | Sensors, actions and examples |
 | [How it works](docs/how-it-works.md) | How the plan is made |
 | [Questions and problems](docs/faq.md) | Read this first if something is not right |

@@ -14,6 +14,11 @@ body:
     validations:
       required: true
   - type: input
+    id: firmware
+    attributes:
+      label: Firmware
+      description: You find it in the diagnostics of the integration.
+  - type: input
     id: battery
     attributes:
       label: Battery
@@ -28,11 +33,6 @@ body:
         - label: Pairing with the token
         - label: The battery level is right
         - label: Capacity and power were filled in correctly
-        - label: "Control: normal use"
-        - label: "Control: charge"
-        - label: "Control: discharge"
-        - label: "Control: hold (the battery stands still)"
-        - label: After turning the switch off, Growatt takes over again
   - type: textarea
     id: notes
     attributes:

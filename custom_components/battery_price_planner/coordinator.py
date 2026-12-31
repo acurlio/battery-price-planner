@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
+from contextlib import suppress
 from dataclasses import dataclass
 from datetime import datetime, time, timedelta
 from math import sqrt
@@ -185,6 +186,19 @@ class PlannerCoordinator(DataUpdateCoordinator[PlanData]):
                     raise PriceError(str(err)) from err
             self._fetched_at = now
         return self._fetched
+
+    @property
+    def level(self) -> float | None:
+        """The battery level, if it is recent enough to discharge on."""
+        return self._soc[0] if self._soc and dt_util.utcnow() - self._soc[1] < timedelta(minutes=6) else None
+
+    async def renew_level(self) -> None:
+        """Ask for the level between two plans."""
+        now = dt_util.utcnow()
+        if self._soc is None or now - self._soc[1] >= timedelta(seconds=50):
+            with suppress(GrowattError):
+                if (soc := await self.cloud.state_of_charge()) is not None:
+                    self._soc = soc, now
 
     async def _state_of_charge(self, now: datetime) -> float:
         """Growatt has new numbers every five minutes. A short outage does not stop the planner."""

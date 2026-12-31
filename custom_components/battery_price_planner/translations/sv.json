@@ -289,7 +289,8 @@
     "error": {
       "no_forecast": "Den här sensorn har inga priser för de kommande timmarna.",
       "no_answer": "Integrationen gav inga priser. Försök igen senare.",
-      "not_supported": "Growatt tillåter inte att växelriktaren styrs med din token."
+      "not_supported": "Growatt tillåter inte att växelriktaren styrs med din token.",
+      "not_tested": "Styrningen har inte testats på din växelriktare än och är därför inte tillgänglig. Planeraren fortsätter att bevaka och planera."
     }
   },
   "entity": {

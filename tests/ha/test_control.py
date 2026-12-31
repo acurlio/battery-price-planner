@@ -1,17 +1,21 @@
 """Control, tested on a fake Growatt cloud."""
 
+import re
 from datetime import datetime, timedelta
+from pathlib import Path
 
 import pytest
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
 from custom_components.battery_price_planner import const as c
-from custom_components.battery_price_planner import coordinator
+from custom_components.battery_price_planner import control, coordinator
 from custom_components.battery_price_planner.config_flow import DEFAULTS
+from custom_components.battery_price_planner.control import GrowattControl
 from custom_components.battery_price_planner.core.planner import Mode, make_plan
+from custom_components.battery_price_planner.diagnostics import async_get_config_entry_diagnostics
 
 SWITCH = "switch.battery_planner_control_battery"
 START = {1: 1, 23: 12, 25: 0, 26: 15, 27: 9}
@@ -45,8 +49,9 @@ async def move(hass, freezer, entry, moment):
 
 
 @pytest.fixture(autouse=True)
-def _level(growatt):
+def _level(growatt, monkeypatch):
     growatt.soc = 40
+    monkeypatch.setattr(control, "TESTED", [({"model": "TEST"}, frozenset(Mode))])
 
 
 async def test_no_switch_without_permission_and_nothing_written(home, growatt):
@@ -235,3 +240,128 @@ async def test_change_is_quick(home, growatt, freezer, monkeypatch):
     await act(home, "set_block", **span, mode="discharge")
     assert growatt.asked == []
     assert len(made) == 1
+
+
+async def discharge_block(home, growatt, soc):
+    """A discharge block of three hours that the user made, with 20% as the lowest level."""
+    growatt.soc = soc
+    entry = await add_planner(home, **{c.MIN_SOC: 20})
+    now = dt_util.utcnow()
+    await entry.runtime_data.set_block(now, now.replace(minute=0, second=0) + timedelta(hours=3), Mode.DISCHARGE)
+    return entry
+
+
+async def later(home, freezer, **span):
+    freezer.tick(timedelta(**span))
+    async_fire_time_changed(home, dt_util.utcnow())
+    await home.async_block_till_done(wait_background_tasks=True)
+
+
+@pytest.mark.parametrize("soc", [20, 15, None])
+async def test_own_block_does_not_discharge_at_the_lowest_level(home, growatt, freezer, soc):
+    entry = await discharge_block(home, growatt, 40)
+    growatt.soc = soc
+    freezer.tick(timedelta(minutes=6))
+    await entry.runtime_data.control.turn_on()
+    assert growatt.mode == "self" and (27, -100) not in growatt.writes
+
+
+async def test_discharge_stops_between_two_plans(home, growatt, freezer):
+    entry = await discharge_block(home, growatt, 40)
+    await entry.runtime_data.control.turn_on()
+    assert growatt.mode == "discharge"
+    growatt.soc = 30
+    await later(home, freezer, minutes=2)
+    assert growatt.mode == "discharge"
+    growatt.soc = 20
+    await later(home, freezer, minutes=5, seconds=1)  # 00:14, before the plan of 00:15.
+    assert growatt.mode == "self"
+
+
+async def test_ending_a_discharge_is_tried_again_soon(home, growatt, freezer):
+    entry = await discharge_block(home, growatt, 40)
+    await entry.runtime_data.control.turn_on()
+    growatt.soc, growatt.problem = 20, 6
+    await later(home, freezer, minutes=5, seconds=1)
+    await later(home, freezer, minutes=1, seconds=1)
+    assert growatt.mode == "discharge"
+    growatt.problem = None
+    await later(home, freezer, minutes=1, seconds=1)
+    assert growatt.mode == "self"
+
+
+async def test_empty_answer_when_turning_on(home, growatt):
+    entry = await add_planner(home)
+    growatt.empty = True
+    with pytest.raises(HomeAssistantError):
+        await entry.runtime_data.control.turn_on()
+    assert not entry.runtime_data.control.active and growatt.writes == []
+
+
+async def test_empty_answers_stop_control_and_tell_the_user(home, growatt, freezer):
+    entry = await add_planner(home)
+    await entry.runtime_data.control.turn_on()
+    growatt.empty = True
+    for _ in range(5):
+        await move(home, freezer, entry, dt_util.utcnow() + c.SLOT)
+    assert not entry.runtime_data.control.active and growatt.settings == START
+    assert ir.async_get(home).async_get_issue(c.DOMAIN, f"control_failed_{entry.entry_id}")
+
+
+def test_nothing_is_offered_without_a_test():
+    """Remove this only together with a described test on a real inverter in docs/control.md."""
+    assert re.search(r"^TESTED: .* = \[\]$", Path(control.__file__).read_text(), re.MULTILINE)
+
+
+async def test_untested_inverter_is_refused(home, growatt, monkeypatch):
+    monkeypatch.setattr(control, "TESTED", [({"model": "OTHER"}, frozenset(Mode))])
+    entry = await add_planner(home, **{c.ALLOW_CONTROL: False})
+    options = home.config_entries.options
+    flow = await options.async_init(entry.entry_id)
+    flow = await options.async_configure(flow["flow_id"], {"next_step_id": "control"})
+    flow = await options.async_configure(flow["flow_id"], {c.ALLOW_CONTROL: True})
+    assert flow["errors"] == {"base": "not_tested"} and growatt.writes == []
+
+
+async def test_untested_inverter_that_was_controlled_is_handed_back(home, growatt, monkeypatch):
+    entry = await add_planner(home)
+    await entry.runtime_data.control.turn_on()
+    monkeypatch.setattr(GrowattControl, "pause", GrowattControl._save)  # As after a crash.
+    assert await home.config_entries.async_unload(entry.entry_id)
+    monkeypatch.setattr(control, "TESTED", [])
+    assert growatt.settings != START
+    await home.config_entries.async_setup(entry.entry_id)
+    await home.async_block_till_done()
+    assert growatt.settings == START and not entry.runtime_data.control.active
+    assert home.states.get(SWITCH) is None or home.states.get(SWITCH).state == "unavailable"
+
+
+async def test_nothing_is_sent_after_closing(home, growatt):
+    entry = await add_planner(home)
+    running = entry.runtime_data.control
+    await running.turn_on()
+    await running.pause()
+    await running._follow()  # A task that was still waiting.
+    assert growatt.settings == START
+
+
+async def test_only_tested_commands_are_sent(home, growatt, monkeypatch):
+    monkeypatch.setattr(control, "TESTED", [({"model": "TEST"}, frozenset({Mode.SELF, Mode.DISCHARGE}))])
+    entry = await add_planner(home)
+    now = dt_util.utcnow()
+    end = now + timedelta(hours=1)
+    await entry.runtime_data.control.turn_on()
+    for mode in (Mode.CHARGE, Mode.HOLD):
+        await entry.runtime_data.set_block(now, end, mode)
+        await home.async_block_till_done()
+        assert growatt.mode == "self"
+    await entry.runtime_data.set_block(now, end, Mode.DISCHARGE)
+    await home.async_block_till_done()
+    assert growatt.mode == "discharge"
+
+
+async def test_diagnostics_hold_no_secrets(home, growatt):
+    entry = await add_planner(home)
+    report = await async_get_config_entry_diagnostics(home, entry)
+    assert report["inverter"] == {"batteryCapacity": 20, "batteryNominalPower": 10000, "model": "TEST"}
+    assert "ABC" not in str(report) and "good" not in str(report)

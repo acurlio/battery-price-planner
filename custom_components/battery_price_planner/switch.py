@@ -17,7 +17,7 @@ from .coordinator import PlannerCoordinator, PlannerEntry
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: PlannerEntry, async_add_entities: AddConfigEntryEntitiesCallback) -> None:
-    if entry.runtime_data.control:
+    if entry.runtime_data.control and entry.runtime_data.control.modes:
         async_add_entities([ControlSwitch(entry.runtime_data, entry.runtime_data.control)])
 
 

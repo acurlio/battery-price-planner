@@ -62,6 +62,8 @@ class GrowattCloud:
 
     async def _ask(self, endpoint: str, params: dict[str, Any]) -> Any:
         answer = await self._request(endpoint, params)
+        if not isinstance(answer, dict):
+            raise NoConnection("No usable answer from Growatt")
         code = answer.get("code", answer.get("error_code"))
         if code == 0:
             return answer.get("data")
@@ -96,7 +98,11 @@ class GrowattCloud:
                 self._last = time.monotonic()
 
     async def read(self, number: int) -> int:
-        value = int(await self._setting("readVppParameter", number))
+        answer = await self._setting("readVppParameter", number)
+        try:
+            value = int(answer)
+        except (TypeError, ValueError):
+            raise GrowattError(f"Growatt gave no value for setting {number}") from None
         return value - 65536 if value > 32767 else value  # Negative numbers come back unsigned.
 
     async def write(self, number: int, value: int) -> None:

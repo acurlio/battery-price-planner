@@ -289,7 +289,8 @@
     "error": {
       "no_forecast": "Denne sensor har ingen priser for de kommende timer.",
       "no_answer": "Integrationen gav ingen priser. Prøv igen senere.",
-      "not_supported": "Growatt tillader ikke, at denne inverter styres med dit token."
+      "not_supported": "Growatt tillader ikke, at denne inverter styres med dit token.",
+      "not_tested": "Styring er endnu ikke testet på din inverter og er derfor ikke tilgængelig. Planlæggeren bliver ved med at følge med og planlægge."
     }
   },
   "entity": {

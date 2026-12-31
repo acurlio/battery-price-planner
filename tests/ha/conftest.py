@@ -67,8 +67,9 @@ class FakeGrowatt:
     def __init__(self):
         self.soc, self.token, self.server = 11, "good", "https://openapi.growatt.com"
         self.devices = [{"deviceSn": "ABC", "deviceType": "min"}, {"deviceSn": "LOG", "deviceType": "other"}]
-        self.info = {"batteryCapacity": 20, "batteryNominalPower": 10000}
+        self.info = {"batteryCapacity": 20, "batteryNominalPower": 10000, "model": "TEST", "serialNum": "ABC"}
         self.settings = {1: 1, 23: 12, 25: 0, 26: 15, 27: 9}
+        self.empty = False  # Answers without a value when a setting is read.
         self.problem = None  # A code for every answer, or an exception.
         self.writes, self.asked, self.command = [], [], None
 
@@ -89,7 +90,7 @@ class FakeGrowatt:
             data = {"min": [{"bmsSoc": 0, "bdc1Soc": self.soc, "soc1": 0}]} if self.soc is not None else {"min": []}
         elif endpoint == "readVppParameter":
             value = self.settings[int(params["setType"].removeprefix("set_param_"))]
-            data = value % 65536
+            data = "" if self.empty else value % 65536
         elif endpoint == "setVppParameter":
             number, value = int(params["setType"].removeprefix("set_param_")), params["value"]
             self.writes.append((number, value))

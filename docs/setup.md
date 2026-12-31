@@ -14,7 +14,7 @@ Filled in from Growatt as far as possible.
 |---|---|
 | Capacity | Usable size of the battery in kWh |
 | Maximum charge and discharge power | The lowest limit of battery and inverter |
-| Never discharge below | The planner stops here. Keep it the same as in your inverter, or higher |
+| Never discharge below | A plan does not discharge below this. In normal use the limit in your inverter counts, so keep this the same or higher |
 | Round-trip efficiency | How much of the energy comes out again. 85 to 90% is common |
 | Wear cost | Cost per kWh taken out. With 0 the planner also uses small price differences |
 | Charge from the grid | Turn off to charge from solar only |

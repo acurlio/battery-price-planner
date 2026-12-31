@@ -30,6 +30,7 @@ from homeassistant.helpers.selector import (
 
 from . import const as c
 from .api import Device, GrowattCloud, GrowattError, NoConnection, TooOften, connect
+from .control import tested_modes
 from .core.prices import PriceError
 from .core.tariff import ExportMode
 from .sources import forecast_sensors, points_from_integration, points_from_sensors, price_integrations, solar_platforms
@@ -324,9 +325,13 @@ class PlannerOptionsFlow(_Steps, OptionsFlow):
         errors = {}
         if user_input is not None:
             if user_input[c.ALLOW_CONTROL] and not self.settings.get(c.ALLOW_CONTROL):
+                cloud = self.config_entry.runtime_data.cloud
                 try:
-                    await self.config_entry.runtime_data.cloud.read(1)
-                except (GrowattError, TypeError, ValueError):
+                    if tested_modes(await cloud.details()):
+                        await cloud.read(1)
+                    else:
+                        errors["base"] = "not_tested"
+                except GrowattError:
                     errors["base"] = "not_supported"
             if not errors:
                 self.settings.update(user_input)

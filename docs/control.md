@@ -1,14 +1,28 @@
-# Control your battery (experimental)
+# Control your battery
 
-## Turn it on
+**Not available yet.** The planner watches, plans and shows what it would do. It does not send anything to your inverter.
 
-1. Does another company control your battery, such as your energy supplier? **Turn that off first.** Two systems at once work against each other. Growatt's own smart schedule can stay on, it waits.
-2. Go to **Settings > Devices & services > Growatt Battery Price Planner**, press the gear, and choose **Control (experimental)**. The integration checks if Growatt allows it for your inverter.
-3. Open the device and turn on the switch **Control battery**. This takes about half a minute, because Growatt accepts one command every five seconds.
+Control is written, but a command is only offered for an inverter on which it was tried **through this integration**, including what happens when Home Assistant goes down. That has not been done for any inverter yet. If you choose **Control (experimental)** in the settings, the integration tells you so.
 
-The card then says *This plan controls your battery*. Turn the switch off and Growatt takes over again.
+## What has been tested
 
-## What it sends
+The first table counts. The second one is only a start.
+
+**Sent by the integration**
+
+| Inverter | Firmware | Normal use | Discharge | Charge | Hold | Command ends by itself | Give back to Growatt |
+|---|---|---|---|---|---|---|---|
+| None yet | | | | | | | |
+
+**Sent by hand, with the same commands**
+
+| Inverter | Date | Normal use | Discharge | Charge | Hold | Command ends by itself | Give back to Growatt |
+|---|---|---|---|---|---|---|---|
+| MOD 10KTL3-HU with APX battery | 30 December 2026 | Yes, about 0 W at the meter | Yes, about 8.1 kW to the grid | Not tried | Not tried | Not tried | Yes, within about 5 seconds, schedule unchanged |
+
+SPH, SPA, WIT and other MIN, MOD and MID models have not been tried.
+
+## How it will work
 
 It uses Growatt's remote control (VPP). Growatt's own schedule is not changed.
 
@@ -19,17 +33,15 @@ It uses Growatt's remote control (VPP). Growatt's own schedule is not changed.
 | Charge | 100% |
 | Discharge | -100% |
 
+- A command that was not tested on your model is not sent. The battery does its normal work instead.
 - Every power command has a duration, and should end with the planned block.
+- A discharge stops at the level of *Never discharge below*, also in a block that you made yourself. The level is checked at least every five minutes. Growatt's level can be a few minutes old, so the battery can end slightly lower. Is the level unknown, then the battery is not discharged.
+- In normal use, the limit in your inverter counts.
 - Your settings are saved first. They are put back when you turn the switch off, and while Home Assistant restarts.
-- It stops and tells you when changes keep failing, or when something else keeps changing the same settings.
-- If Home Assistant stops suddenly, for example in a power cut, the last command can stay active until Home Assistant runs again.
+- It stops and tells you when requests to Growatt keep failing, also when Growatt gives an empty answer, or when something else keeps changing the same settings.
 
-## What has been tested
+Does another company control your battery, such as your energy supplier? Two systems at once work against each other, so turn that off before you use control.
 
-| Inverter | Pairing and level | Discharge | Normal use | Give back to Growatt | Charge | Hold | Command ends by itself |
-|---|---|---|---|---|---|---|---|
-| MOD 10KTL3-HU with APX battery | Yes | Yes | Yes | Yes | Not yet | Not yet | Not yet |
+## For developers
 
-The commands were sent by hand in this test, not by the integration. SPH, SPA, WIT and other MIN, MOD and MID models have not been tried.
-
-Did you try it? [Tell us how it went](https://github.com/acurlio/battery-price-planner/issues/new?template=tested_inverter.yml).
+The list of tested inverters is `TESTED` in `control.py`. An entry needs the model, the firmware and the seen effect of each command in the first table above. The model and firmware are in the diagnostics of the integration: **Settings > Devices & services > Growatt Battery Price Planner**, the three dots, **Download diagnostics**. They hold no token or serial number.

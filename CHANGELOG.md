@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.2
+
+- Control of the battery is only offered for inverters and commands that were tested through this integration. There are none yet, so for now the planner only watches. Was control on? Then your inverter gets its own settings back.
+- A discharge stops at the lowest level that you chose, also in a block that you made yourself. The level is checked at least every five minutes while discharging.
+- Empty answers from Growatt count as a failure, so control stops and tells you. Failed checks are no longer forgotten when the next command succeeds.
+- Ending a discharge is tried again after a minute if it fails. Nothing is sent any more after control was closed.
+- Diagnostics with the model and firmware of your inverter, without token or serial number.
+
 ## 0.6.1
 
 - The battery level is a solid line for what really happened, and a dashed line for what is expected.

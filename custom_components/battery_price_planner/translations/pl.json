@@ -289,7 +289,8 @@
     "error": {
       "no_forecast": "Ten czujnik nie ma cen na najbliższe godziny.",
       "no_answer": "Integracja nie podała cen. Spróbuj ponownie później.",
-      "not_supported": "Growatt nie pozwala sterować tym falownikiem za pomocą Twojego tokena."
+      "not_supported": "Growatt nie pozwala sterować tym falownikiem za pomocą Twojego tokena.",
+      "not_tested": "Sterowanie nie zostało jeszcze przetestowane z Twoim falownikiem, dlatego jest niedostępne. Planer nadal obserwuje i planuje."
     }
   },
   "entity": {

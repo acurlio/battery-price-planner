@@ -7,7 +7,8 @@ Found on a MOD 10KTL3-HU with an APX battery, 30 December 2026:
 * While remote control is on, Growatt's own schedule waits. It continues within seconds after remote
   control is switched off, and is not changed.
 
-A power command never lasts longer than the planned block. The settings found at the start are saved
+Only inverters and commands in `TESTED` are used. A power command never lasts longer than the planned
+block, and a discharge stops at the lowest level that the user chose. The settings found at the start are saved
 to disk and put back when control ends.
 """
 
@@ -20,9 +21,10 @@ from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
-from homeassistant.core import callback
+from homeassistant.core import CALLBACK_TYPE, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
@@ -36,11 +38,28 @@ _LOGGER = logging.getLogger(__name__)
 AUTHORITY, REMOTE, MINUTES, POWER = 1, 25, 26, 27  # Numbers of the settings.
 MAX_FAILURES = 4
 MAX_OVERRULED = 3
+LOOK = 300  # Seconds between two looks at the battery level while discharging.
+
+# What was seen to work on a real inverter, with the commands sent by this integration. Each entry holds
+# the fields of Growatt's device information that identify the inverter, and its commands. Add a command
+# only after its effect *and* its end without Home Assistant were seen, and describe it in docs/control.md.
+# Every entry needs normal use, because that ends a command.
+TESTED: list[tuple[dict[str, Any], frozenset[Mode]]] = []
+
 PERCENT = {Mode.CHARGE: 100, Mode.DISCHARGE: -100, Mode.HOLD: 0}
 
 
+def tested_modes(info: dict[str, Any]) -> frozenset[Mode]:
+    """The commands that may be used on the inverter with this device information."""
+    return next((modes for fields, modes in TESTED if fields.items() <= info.items()), frozenset())
+
+
 class GrowattControl:
-    def __init__(self, coordinator: PlannerCoordinator) -> None:
+    def __init__(self, coordinator: PlannerCoordinator, modes: frozenset[Mode]) -> None:
+        self.modes = modes
+        self._timer: CALLBACK_TYPE | None = None
+        self._draining = False  # A discharge was sent and not ended yet.
+        self._closed = False  # Nothing may be sent any more, also not by a task that still waits.
         self.hass, self.coordinator, self.cloud = coordinator.hass, coordinator, coordinator.cloud
         self.active = False
         self._saved: dict[str, int] | None = None
@@ -55,8 +74,13 @@ class GrowattControl:
         """Continue after a restart, or clean up if the last run was cut off."""
         data = await self._store.async_load() or {}
         self.active, self._saved = data.get("active", False), data.get("saved")
+        if self.active and not self.modes:
+            _LOGGER.warning("Control is off: it has not been tested on this inverter")
+            self.active = False
+            await self._save()
         entry = self.coordinator.config_entry
         entry.async_on_unload(self.coordinator.async_add_listener(self._plan_changed))
+        entry.async_on_unload(self._close)
         entry.async_on_unload(self.hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, self._stopping))
         self._plan_changed()
 
@@ -71,6 +95,8 @@ class GrowattControl:
     async def _follow(self) -> None:
         reason = None
         async with self._lock:
+            if self._closed:
+                return
             try:
                 if self.active:
                     await self._apply()
@@ -88,6 +114,32 @@ class GrowattControl:
                     reason = "overruled"
             if reason:
                 await self._end(reason)
+            self._look_again()
+
+    @callback
+    def _close(self) -> None:
+        self._closed = True
+        self._stop_looking()
+
+    def _stop_looking(self) -> None:
+        if self._timer:
+            self._timer()
+            self._timer = None
+
+    def _look_again(self) -> None:
+        """Keep an eye on a discharge between two plans. Try again soon if it could not be ended."""
+        self._stop_looking()
+        if self._closed or not self._draining or not (self.active or self._saved):
+            return
+        s, level = self.coordinator.settings, self.coordinator.level or 0.0
+        left = (level - s[c.MIN_SOC] / 100) * s[c.CAPACITY] / s[c.DISCHARGE_KW] * 3600
+
+        @callback
+        def look(_: datetime) -> None:
+            self._timer = None
+            self._plan_changed()
+
+        self._timer = async_call_later(self.hass, max(60, min(LOOK if self._sent else 0, left)), look)
 
     async def turn_on(self) -> None:
         async with self._lock:
@@ -101,6 +153,7 @@ class GrowattControl:
             except HomeAssistantError:
                 await self._end()
                 raise
+            self._look_again()
         self.coordinator.async_update_listeners()
 
     async def turn_off(self) -> None:
@@ -110,10 +163,12 @@ class GrowattControl:
             try:
                 await self._put_back()
             finally:
+                self._look_again()
                 self.coordinator.async_update_listeners()
 
     async def pause(self) -> None:
         """Hand the inverter back while Home Assistant or this integration stops."""
+        self._close()
         async with self._lock:
             with suppress(HomeAssistantError):
                 await self._put_back()
@@ -138,20 +193,27 @@ class GrowattControl:
     async def _save(self) -> None:
         await self._store.async_save({"active": self.active, "saved": self._saved})
 
+    def _blocks(self) -> list[tuple[datetime, datetime, str]]:
+        return self.coordinator.data.blocks if self.coordinator.last_update_success and self.coordinator.data else []
+
     def _wanted(self) -> tuple[Mode, datetime, datetime]:
         """What the battery should do now, and until when."""
         begin = dt_util.utcnow()
         begin = begin.replace(minute=begin.minute // 15 * 15, second=0, microsecond=0)
-        data, s = self.coordinator.data, self.coordinator.settings
-        if self.coordinator.last_update_success and data:
-            for start, end, name in data.blocks:
-                if start <= begin < end:
-                    mode = Mode(name)
-                    if mode is Mode.CHARGE and not s[c.GRID_CHARGE]:
-                        mode = Mode.HOLD
-                    elif mode is Mode.DISCHARGE and not s[c.BATTERY_EXPORT]:
-                        mode = Mode.SELF
-                    return mode, begin, end
+        s = self.coordinator.settings
+        for start, end, name in self._blocks():
+            if start <= begin < end:
+                mode = Mode(name)
+                if mode is Mode.CHARGE and not s[c.GRID_CHARGE]:
+                    mode = Mode.HOLD
+                elif mode is Mode.DISCHARGE and not s[c.BATTERY_EXPORT]:
+                    mode = Mode.SELF
+                if mode not in self.modes:
+                    mode = Mode.SELF
+                # Also for a block that the user made. An unknown level counts as empty.
+                if mode is Mode.DISCHARGE and (self.coordinator.level or 0.0) <= s[c.MIN_SOC] / 100:
+                    mode = Mode.SELF
+                return mode, begin, end
         return Mode.SELF, begin, begin + c.SLOT  # Without a plan the battery does its normal work.
 
     async def _apply(self) -> None:
@@ -160,13 +222,26 @@ class GrowattControl:
             await self._save()
             if self._saved[str(AUTHORITY)] != 1:
                 await self.cloud.write(AUTHORITY, 1)
-        await self._watch()
+        problem = None
+        try:
+            await self._watch()
+        except HomeAssistantError as err:
+            # The command below still goes out, because it may end a discharge. It counts as a failure.
+            problem, self._sent = err, None
+        await self._send()
+        if problem:
+            raise problem
+
+    async def _send(self) -> None:
+        if any(start <= dt_util.utcnow() < end and name == Mode.DISCHARGE for start, end, name in self._blocks()):
+            await self.coordinator.renew_level()
         mode, begin, end = self._wanted()
         if self._sent and self._sent[0] is mode and (mode is Mode.SELF or self._sent[1] >= begin + c.SLOT):
             return
         if mode is Mode.SELF:
             # Off and on again ends a power command that is still running.
             await self.cloud.write(REMOTE, 0)
+            self._draining = False
             await self.cloud.write(REMOTE, 1)
         else:
             if self._sent is None:
@@ -174,25 +249,33 @@ class GrowattControl:
             await self.cloud.write(POWER, PERCENT[mode])
             # One minute extra, so that the next command arrives in time.
             minutes = -((dt_util.utcnow() - end) // timedelta(minutes=1)) + 1
+            self._draining = self._draining or mode is Mode.DISCHARGE  # Also if the answer gets lost.
             await self.cloud.write(MINUTES, max(1, min(1440, minutes)))
+            self._draining = mode is Mode.DISCHARGE
         self._sent = mode, end
 
     async def _watch(self) -> None:
         """Notice another system that keeps changing the same settings."""
         slot = self._wanted()[1]
-        if self._sent is None or self._checked == slot:
+        if self._checked == slot or (self._sent is None and not self._failures):
             return
-        self._checked = slot
+        remote = await self.cloud.read(REMOTE)
+        if self._sent is None:  # After a failure: only see if Growatt answers again.
+            self._checked = slot
+            return
         mode = self._sent[0]
-        same = await self.cloud.read(REMOTE) == 1 and (mode is Mode.SELF or await self.cloud.read(POWER) == PERCENT[mode])
+        same = remote == 1 and (mode is Mode.SELF or await self.cloud.read(POWER) == PERCENT[mode])
+        self._checked = slot
         self._overruled = 0 if same else self._overruled + 1
         if not same:
             self._sent = None
 
     async def _put_back(self) -> None:
+        self._stop_looking()
         if self._saved is None:
             return
         await self.cloud.write(REMOTE, 0)  # First, because this hands the battery back at once.
+        self._draining = False
         await self.cloud.write(POWER, self._saved[str(POWER)])
         await self.cloud.write(MINUTES, self._saved[str(MINUTES)])
         for number in (REMOTE, AUTHORITY):

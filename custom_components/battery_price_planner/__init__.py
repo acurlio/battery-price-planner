@@ -8,12 +8,14 @@ from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
+from .api import GrowattError
 from .const import ALLOW_CONTROL, DOMAIN
-from .control import GrowattControl
+from .control import GrowattControl, tested_modes
 from .coordinator import PlannerCoordinator, PlannerEntry
 
 PLATFORMS = [Platform.SENSOR, Platform.SWITCH]
@@ -36,7 +38,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: PlannerEntry) -> bool:
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     if entry.options.get(ALLOW_CONTROL):
-        coordinator.control = GrowattControl(coordinator)
+        try:
+            modes = tested_modes(await coordinator.cloud.details())
+        except GrowattError as err:
+            raise ConfigEntryNotReady(str(err)) from err
+        coordinator.control = GrowattControl(coordinator, modes)
     coordinator.start()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_reload))

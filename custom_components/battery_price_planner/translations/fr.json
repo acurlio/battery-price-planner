@@ -289,7 +289,8 @@
     "error": {
       "no_forecast": "Ce capteur n’a pas de prix pour les prochaines heures.",
       "no_answer": "L’intégration n’a renvoyé aucun prix. Réessayez plus tard.",
-      "not_supported": "Growatt n’autorise pas le pilotage de cet onduleur avec votre jeton."
+      "not_supported": "Growatt n’autorise pas le pilotage de cet onduleur avec votre jeton.",
+      "not_tested": "Le pilotage n’a pas encore été testé sur votre onduleur et n’est donc pas disponible. Le planificateur continue d’observer et de planifier."
     }
   },
   "entity": {
