@@ -261,7 +261,7 @@ async def later(home, freezer, **span):
 async def test_own_block_does_not_discharge_at_the_lowest_level(home, growatt, freezer, soc):
     entry = await discharge_block(home, growatt, 40)
     growatt.soc = soc
-    freezer.tick(timedelta(minutes=6))
+    freezer.tick(timedelta(minutes=6 if soc else 9))
     await entry.runtime_data.control.turn_on()
     assert growatt.mode == "self" and (27, -100) not in growatt.writes
 
@@ -274,7 +274,7 @@ async def test_discharge_stops_between_two_plans(home, growatt, freezer):
     await later(home, freezer, minutes=2)
     assert growatt.mode == "discharge"
     growatt.soc = 20
-    await later(home, freezer, minutes=5, seconds=1)  # 00:14, before the plan of 00:15.
+    await later(home, freezer, minutes=5, seconds=15)  # 00:14, before the plan of 00:15.
     assert growatt.mode == "self"
 
 
@@ -384,3 +384,29 @@ async def test_never_starts_with_an_old_duration(home, growatt, monkeypatch):
     with pytest.raises(HomeAssistantError):
         await entry.runtime_data.control.turn_on()
     assert growatt.mode == "discharge" and growatt.command[1] <= dt_util.utcnow() + timedelta(hours=3, minutes=1)
+
+
+async def test_counts_along_until_growatt_gives_a_new_level(home, growatt, freezer):
+    """From 23 to 20% of 20 kWh is 3.6 minutes at 10 kW. A new level comes after 5."""
+    entry = await discharge_block(home, growatt, 23)
+    await entry.runtime_data.control.turn_on()
+    assert growatt.mode == "discharge"
+    await later(home, freezer, seconds=218)
+    assert growatt.mode == "self"
+
+
+async def test_does_not_start_for_a_moment(home, growatt):
+    entry = await discharge_block(home, growatt, 21)
+    await entry.runtime_data.control.turn_on()
+    assert growatt.mode == "self"
+
+
+async def test_level_is_remembered_after_a_restart(home, growatt, freezer):
+    """Growatt does not answer twice within five minutes."""
+    entry = await add_planner(home)
+    asked = len([1 for _, endpoint in growatt.asked if endpoint == "queryLastData"])
+    freezer.tick(timedelta(minutes=1))
+    await home.config_entries.async_reload(entry.entry_id)
+    await home.async_block_till_done()
+    assert home.states.get(PLANNED).state != "unavailable"
+    assert len([1 for _, endpoint in growatt.asked if endpoint == "queryLastData"]) == asked

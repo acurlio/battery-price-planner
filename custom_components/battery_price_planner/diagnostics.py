@@ -17,7 +17,8 @@ USEFUL = re.compile(r"model|version|devicetype|dtc|nominalpower|capacity", re.IG
 
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: PlannerEntry) -> dict[str, Any]:
-    coordinator = entry.runtime_data
+    if (coordinator := getattr(entry, "runtime_data", None)) is None:
+        return {"error": "not loaded"}
     try:
         info = await coordinator.cloud.details()
     except GrowattError as err:

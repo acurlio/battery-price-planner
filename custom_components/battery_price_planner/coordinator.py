@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
-from contextlib import suppress
 from dataclasses import dataclass
 from datetime import datetime, time, timedelta
 from math import sqrt
@@ -85,6 +84,9 @@ def battery_from(s: dict[str, Any]) -> Battery:
     )
 
 
+LEVEL_EVERY = timedelta(minutes=5, seconds=5)
+
+
 class PlannerCoordinator(DataUpdateCoordinator[PlanData]):
     """Reads everything and plans. Only `control` may touch the battery."""
 
@@ -108,8 +110,12 @@ class PlannerCoordinator(DataUpdateCoordinator[PlanData]):
         # Level, buying and selling price at the start of each quarter of today.
         self._log: dict[datetime, list[float | None]] = {}
         self._log_store: Store[dict[str, list[float | None]]] = Store(hass, 1, f"{c.DOMAIN}.{entry.entry_id}.today")
+        # Kept for after a restart, because Growatt may not answer again yet.
+        self._level_store: Store[dict[str, Any]] = Store(hass, 1, f"{c.DOMAIN}.{entry.entry_id}.level")
 
     async def _async_setup(self) -> None:
+        if known := await self._level_store.async_load():
+            self._soc = known["level"], datetime.fromisoformat(known["at"])
         self._changes = [Change.from_dict(x) for x in await self._store.async_load() or []]
         self._log = {datetime.fromisoformat(k): v for k, v in (await self._log_store.async_load() or {}).items()}
         midnight = dt_util.as_utc(dt_util.start_of_local_day())
@@ -188,28 +194,28 @@ class PlannerCoordinator(DataUpdateCoordinator[PlanData]):
         return self._fetched
 
     @property
-    def level(self) -> float | None:
-        """The battery level, if it is recent enough to discharge on."""
-        return self._soc[0] if self._soc and dt_util.utcnow() - self._soc[1] < timedelta(minutes=6) else None
+    def level(self) -> tuple[float, datetime] | None:
+        """The battery level and its time, if it is recent enough to discharge on."""
+        return self._soc if self._soc and dt_util.utcnow() - self._soc[1] < timedelta(minutes=8) else None
 
-    async def renew_level(self) -> None:
-        """Ask for the level between two plans."""
-        now = dt_util.utcnow()
-        if self._soc is None or now - self._soc[1] >= timedelta(seconds=50):
-            with suppress(GrowattError):
-                if (soc := await self.cloud.state_of_charge()) is not None:
-                    self._soc = soc, now
+    async def renew_level(self, now: datetime | None = None) -> None:
+        """Ask for the level. Growatt refuses to answer more than once every five minutes."""
+        now = now or dt_util.utcnow()
+        if self._soc and now - self._soc[1] < LEVEL_EVERY:
+            return
+        try:
+            if (soc := await self.cloud.state_of_charge()) is not None:
+                self._soc = soc, now
+                await self._level_store.async_save({"level": soc, "at": now.isoformat()})
+        except InvalidToken as err:
+            raise ConfigEntryAuthFailed(str(err)) from err
+        except GrowattError as err:
+            _LOGGER.debug("No battery level: %s", err)
 
     async def _state_of_charge(self, now: datetime) -> float:
-        """Growatt has new numbers every five minutes. A short outage does not stop the planner."""
-        if self._soc is None or now - self._soc[1] >= timedelta(minutes=20 if self._quick else 5):
-            try:
-                if (soc := await self.cloud.state_of_charge()) is not None:
-                    self._soc = soc, now
-            except InvalidToken as err:
-                raise ConfigEntryAuthFailed(str(err)) from err
-            except GrowattError as err:
-                _LOGGER.debug("No battery level: %s", err)
+        """A short outage does not stop the planner."""
+        if not (self._quick and self._soc and now - self._soc[1] < timedelta(minutes=20)):
+            await self.renew_level(now)
         if self._soc is None or now - self._soc[1] > timedelta(minutes=40):
             raise UpdateFailed(translation_domain=c.DOMAIN, translation_key="no_soc")
         return self._soc[0]

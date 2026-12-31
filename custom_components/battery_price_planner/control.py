@@ -40,7 +40,7 @@ _LOGGER = logging.getLogger(__name__)
 AUTHORITY, REMOTE, MINUTES, POWER = 1, 25, 26, 27  # Numbers of the settings.
 MAX_FAILURES = 4
 MAX_OVERRULED = 3
-LOOK = 300  # Seconds between two looks at the battery level while discharging.
+LOOK = 310  # Seconds between two looks at the battery level while discharging.
 
 # What was seen to work on a real inverter, with the commands sent by this integration. Each entry holds
 # the fields of Growatt's device information that identify the inverter, and its commands. Add a command
@@ -61,6 +61,8 @@ class GrowattControl:
         self.modes = modes
         self._timer: CALLBACK_TYPE | None = None
         self._draining = False  # A discharge was sent and not ended yet.
+        self._drained_from: datetime | None = None
+        self._used: dict[datetime, float] = {}  # Seconds of discharge since the level of that time.
         self._closed = False  # Nothing may be sent any more, also not by a task that still waits.
         self.hass, self.coordinator, self.cloud = coordinator.hass, coordinator, coordinator.cloud
         self.active = False
@@ -133,15 +135,13 @@ class GrowattControl:
         self._stop_looking()
         if self._closed or not self._draining or not (self.active or self._saved):
             return
-        s, level = self.coordinator.settings, self.coordinator.level or 0.0
-        left = (level - s[c.MIN_SOC] / 100) * s[c.CAPACITY] / s[c.DISCHARGE_KW] * 3600
 
         @callback
         def look(_: datetime) -> None:
             self._timer = None
             self._plan_changed()
 
-        self._timer = async_call_later(self.hass, max(60, min(LOOK if self._sent else 0, left)), look)
+        self._timer = async_call_later(self.hass, max(30 if self._sent else 60, min(LOOK if self._sent else 0, self._seconds_left())), look)
 
     async def turn_on(self) -> None:
         async with self._lock:
@@ -198,6 +198,27 @@ class GrowattControl:
     def _blocks(self) -> list[tuple[datetime, datetime, str]]:
         return self.coordinator.data.blocks if self.coordinator.last_update_success and self.coordinator.data else []
 
+    def _seconds_left(self) -> float:
+        """How long the battery can discharge before the lowest level. An unknown level counts as empty.
+
+        Growatt gives a new level every five minutes at most. In between, count with full power.
+        """
+        if self.coordinator.level is None:
+            return 0.0
+        s, (level, at) = self.coordinator.settings, self.coordinator.level
+        left = (level - s[c.MIN_SOC] / 100) * s[c.CAPACITY] / s[c.DISCHARGE_KW] * 3600
+        return left - self._used.get(at, 0.0) - self._running(at)
+
+    def _running(self, at: datetime) -> float:
+        return (dt_util.utcnow() - max(at, self._drained_from)).total_seconds() if self._drained_from else 0.0
+
+    def _drained(self) -> None:
+        """The discharge has ended. Remember it until there is a new level."""
+        if self.coordinator.level and self._drained_from:
+            at = self.coordinator.level[1]
+            self._used = {at: self._used.get(at, 0.0) + self._running(at)}
+        self._draining, self._drained_from = False, None
+
     def _wanted(self) -> tuple[Mode, datetime, datetime]:
         """What the battery should do now, and until when."""
         begin = dt_util.utcnow()
@@ -212,8 +233,8 @@ class GrowattControl:
                     mode = Mode.SELF
                 if mode not in self.modes:
                     mode = Mode.SELF
-                # Also for a block that the user made. An unknown level counts as empty.
-                if mode is Mode.DISCHARGE and (self.coordinator.level or 0.0) <= s[c.MIN_SOC] / 100:
+                # Also for a block that the user made. Starting for only a moment has no use.
+                if mode is Mode.DISCHARGE and self._seconds_left() <= (0 if self._draining else 120):
                     mode = Mode.SELF
                 return mode, begin, end
         return Mode.SELF, begin, begin + c.SLOT  # Without a plan the battery does its normal work.
@@ -243,19 +264,21 @@ class GrowattControl:
         if mode is Mode.SELF:
             # Off and on again ends a power command that is still running.
             await self.cloud.write(REMOTE, 0)
-            self._draining = False
+            self._drained()
             await self.cloud.write(REMOTE, 1)
         else:
             if self._sent is None:
                 await self.cloud.write(REMOTE, 1)
             # One minute extra, so that the next command arrives in time.
             minutes = -((dt_util.utcnow() - end) // timedelta(minutes=1)) + 1
-            self._draining = self._draining or mode is Mode.DISCHARGE  # Also if the answer gets lost.
+            if mode is Mode.DISCHARGE:  # Also if the answer gets lost.
+                self._draining, self._drained_from = True, self._drained_from or dt_util.utcnow()
             minutes = max(1, min(1440, minutes))
             await self.cloud.write(MINUTES, minutes)
             await self.cloud.write(POWER, PERCENT[mode])
             await self.cloud.write(MINUTES, minutes)
-            self._draining = mode is Mode.DISCHARGE
+            if mode is not Mode.DISCHARGE:
+                self._drained()
         self._sent = mode, end
 
     async def _watch(self) -> None:
@@ -279,7 +302,7 @@ class GrowattControl:
         if self._saved is None:
             return
         await self.cloud.write(REMOTE, 0)  # First, because this hands the battery back at once.
-        self._draining = False
+        self._drained()
         await self.cloud.write(POWER, self._saved[str(POWER)])
         await self.cloud.write(MINUTES, self._saved[str(MINUTES)])
         for number in (REMOTE, AUTHORITY):

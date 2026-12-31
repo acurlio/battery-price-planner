@@ -69,6 +69,7 @@ class FakeGrowatt:
         self.devices = [{"deviceSn": "ABC", "deviceType": "min"}, {"deviceSn": "LOG", "deviceType": "other"}]
         self.info = {"batteryCapacity": 20, "batteryNominalPower": 10000, "model": "TEST", "serialNum": "ABC"}
         self.settings = {1: 1, 23: 12, 25: 0, 26: 15, 27: 9}
+        self.asked_level = None
         self.empty = False  # Answers without a value when a setting is read.
         self.problem = None  # A code for every answer, or an exception.
         self.writes, self.asked, self.command = [], [], None
@@ -87,6 +88,10 @@ class FakeGrowatt:
         elif endpoint == "queryDeviceInfoParam":
             data = self.info
         elif endpoint == "queryLastData":
+            now = dt_util.utcnow()
+            if self.asked_level and now - self.asked_level < timedelta(minutes=5):
+                return {"code": 102, "message": "FREQUENTLY_ACCESS", "data": None}
+            self.asked_level = now
             data = {"min": [{"bmsSoc": 0, "bdc1Soc": self.soc, "soc1": 0}]} if self.soc is not None else {"min": []}
         elif endpoint == "readVppParameter":
             value = self.settings[int(params["setType"].removeprefix("set_param_"))]
