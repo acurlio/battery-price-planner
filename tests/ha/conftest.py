@@ -73,6 +73,7 @@ class FakeGrowatt:
         self.empty = False  # Answers without a value when a setting is read.
         self.problem = None  # A code for every answer, or an exception.
         self.writes, self.asked, self.command = [], [], None
+        self.started = []  # Every power with its duration, however short.
 
     async def answer(self, cloud, endpoint, params):
         self.asked.append((cloud.server, endpoint))
@@ -103,6 +104,7 @@ class FakeGrowatt:
             # Switching remote control off (25) only pauses a command that is running.
             if number in (26, 27) and self.settings[25] == 1 and self.settings[27] in (100, 0, -100):
                 self.command = self.settings[27], dt_util.utcnow() + timedelta(minutes=self.settings[26])
+                self.started.append((self.settings[27], self.settings[26]))
         return {"code": 0, "message": "success", "data": data}
 
     @property

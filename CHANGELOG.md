@@ -6,7 +6,8 @@
 - A discharge stops at the lowest level that you chose, also in a block that you made yourself. The level is checked at least every five minutes while discharging.
 - Empty answers from Growatt count as a failure, so control stops and tells you. Failed checks are no longer forgotten when the next command succeeds.
 - Ending a discharge is tried again after a minute if it fails. Nothing is sent any more after control was closed.
-- The duration of a command is sent before and after its power, so a command never starts with an old duration.
+- Every change of command goes through 0%, so an old power or an old duration never comes back.
+- After a restart, the switch shows at once that control is on.
 - Growatt gives the battery level once every five minutes at most. The planner no longer asks too soon, and remembers the level for after a restart. While discharging it counts along in between, so it stops in time.
 - Going back to normal use now really ends a running command. Switching remote control off and on turned out not to do that.
 - The plan knows that solar surplus goes to the grid while the battery holds.

@@ -423,3 +423,31 @@ async def test_normal_use_ends_a_running_command(home, growatt, mode):
     await entry.runtime_data.set_block(now, now + timedelta(hours=1), Mode.SELF)
     await home.async_block_till_done()
     assert growatt.mode == "self" and growatt.command[1] <= dt_util.utcnow() + timedelta(minutes=1)
+
+
+async def test_picks_up_after_a_cut_without_the_old_command(home, growatt, freezer, monkeypatch):
+    """Seen on a real inverter: writing a duration starts the last power again."""
+    entry = await discharge_block(home, growatt, 40)
+    await entry.runtime_data.control.turn_on()
+    with monkeypatch.context() as cut:
+        cut.setattr(GrowattControl, "pause", GrowattControl._save)
+        assert await home.config_entries.async_unload(entry.entry_id)
+    freezer.tick(timedelta(hours=4))
+    assert growatt.mode == "self" and growatt.settings[27] == -100
+    growatt.started.clear()
+    growatt.soc = 20
+    await home.config_entries.async_setup(entry.entry_id)
+    await home.async_block_till_done()
+    assert growatt.started and all(power != -100 for power, _ in growatt.started)
+    assert home.states.get(SWITCH).state == "on"
+
+
+@pytest.mark.parametrize("mode", [Mode.CHARGE, Mode.DISCHARGE])
+async def test_a_new_command_never_has_an_old_power_or_duration(home, growatt, mode):
+    entry = await add_planner(home)
+    growatt.settings.update({26: 1440, 27: 100 if mode is Mode.DISCHARGE else -100})
+    now = dt_util.utcnow().replace(minute=0, second=0)
+    await entry.runtime_data.set_block(now, now + timedelta(hours=1), mode)
+    await entry.runtime_data.control.turn_on()
+    assert growatt.mode == mode
+    assert all(power == 0 or (power == {"charge": 100, "discharge": -100}[mode] and minutes <= 61) for power, minutes in growatt.started)

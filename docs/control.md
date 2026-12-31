@@ -34,7 +34,7 @@ It uses Growatt's remote control (VPP). Growatt's own schedule is not changed.
 | Discharge | -100% |
 
 - A command that was not tested on your model is not sent. The battery does its normal work instead.
-- Every power command has a duration and ends with the planned block. The duration is sent before and after the power, so a command never starts with an old one.
+- Every power command has a duration and ends with the planned block. Every change goes through 0%, so an old power or an old duration never comes back.
 - A discharge stops at the level of *Never discharge below*, also in a block that you made yourself. Growatt gives a new level every five minutes. In between, the integration counts along at full power, so it stops in time. Growatt's level can be a few minutes old itself, so the battery can end slightly lower. Is the level unknown, then the battery is not discharged.
 - In normal use, the limit in your inverter counts.
 - Your settings are saved first. They are put back when you turn the switch off, and while Home Assistant restarts.

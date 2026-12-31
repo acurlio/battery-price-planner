@@ -3,8 +3,9 @@
 Found on a MOD 10KTL3-HU with an APX battery, 30 and 31 December 2026:
 
 * With remote control on and no power command, the battery covers the house: normal use.
-* A power command can start when its power is written, and at the latest when its *duration* is written.
-  So the duration goes first when no command is running: a command never starts with an old duration.
+* A power command starts when its power is written AND when its duration is written, each time with the
+  last known value of the other. So every change goes through 0%: first 0%, then the duration, then the
+  power. Whatever gets lost on the way, an old power or an old duration never comes back to life.
 * A power command ends by itself after its duration. The battery then does its normal work.
 * Switching remote control off and on does NOT end a power command: it continues. To end one, a command
   of 0% for one minute takes its place.
@@ -85,6 +86,7 @@ class GrowattControl:
             _LOGGER.warning("Control is off: it has not been tested on this inverter")
             self.active = False
             await self._save()
+        self.coordinator.async_update_listeners()  # The switch was made before this was known.
         entry = self.coordinator.config_entry
         entry.async_on_unload(self.coordinator.async_add_listener(self._plan_changed))
         entry.async_on_unload(self._close)
@@ -262,23 +264,20 @@ class GrowattControl:
         mode, begin, end = self._wanted()
         if self._sent and self._sent[0] is mode and (mode is Mode.SELF or self._sent[1] >= begin + c.SLOT):
             return
-        fresh = self._sent is None
-        if fresh:
+        if self._sent is None:
             await self.cloud.write(REMOTE, 1)
+        # One minute extra, so that the next command arrives in time.
+        minutes = max(1, min(1440, 1 - (dt_util.utcnow() - end) // timedelta(minutes=1)))
         if mode is Mode.SELF:
-            power, minutes = 0, 1  # Ends a command that is still running.
-        else:
-            power = PERCENT[mode]
-            # One minute extra, so that the next command arrives in time.
-            minutes = -((dt_util.utcnow() - end) // timedelta(minutes=1)) + 1
-            minutes = max(1, min(1440, minutes))
-            if fresh:
-                await self.cloud.write(MINUTES, minutes)
-        if mode is Mode.DISCHARGE:  # Also if the answer gets lost.
-            self._draining, self._drained_from = True, self._drained_from or dt_util.utcnow()
-        await self.cloud.write(POWER, power)
-        if mode is not Mode.DISCHARGE:
+            minutes = 1  # A short 0% ends a command that is still running.
+        if self._sent is None or self._sent[0] is not mode:
+            await self.cloud.write(POWER, 0)
             self._drained()
+            if mode in (Mode.CHARGE, Mode.DISCHARGE):
+                await self.cloud.write(MINUTES, minutes)
+                if mode is Mode.DISCHARGE:  # Also if the answer gets lost.
+                    self._draining, self._drained_from = True, dt_util.utcnow()
+                await self.cloud.write(POWER, PERCENT[mode])
         await self.cloud.write(MINUTES, minutes)
         self._sent = mode, end
 
