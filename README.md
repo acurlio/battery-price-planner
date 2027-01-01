@@ -29,7 +29,7 @@ You only need your Growatt API token. No extra hardware, no YAML.
 
 [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=acurlio&repository=battery-price-planner&category=integration)
 
-1. Add `https://github.com/acurlio/battery-price-planner` as a custom repository, type *Integration*: in HACS, or in the built-in Marketplace on Home Assistant 2026.11 and newer.
+1. Search for **Growatt Battery Price Planner** in the Marketplace (**Settings > Marketplace**), or in HACS on Home Assistant 2026.10 and older. The button above takes you straight there.
 2. Download it and **restart Home Assistant**.
 3. Go to **Settings > Devices & services > Add integration** and search for **Growatt**. Choose **Growatt Battery Price Planner**.
 4. Fill in your API token. You find it in the ShinePhone app: **Me**, your user name, **API Token**.
